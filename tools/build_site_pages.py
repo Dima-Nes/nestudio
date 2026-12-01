@@ -602,7 +602,7 @@ def dir_tiles(active, on_home=False):
     def href(d):
         if d["key"] == active:   # already here: go to the works below
             return d["tile_href"] if d["key"] == "video" else "#sayty" if d["key"] == "sites" else "#makety" if d["key"] == "models3d" else d["href"]
-        return "/#works" if d["key"] == "video" else d["href"]
+        return d["href"]
 
     def more(d):
         if d["more"] == "count":
