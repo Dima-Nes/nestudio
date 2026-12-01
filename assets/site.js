@@ -480,3 +480,244 @@
     if (idle < 180) timer = setTimeout(poll, idle < 20 ? 4000 : 10000);
   }
 })();
+
+// 3D mockups: filter bar, stage gallery tabs, compare slider, and fullscreen lightbox
+(() => {
+  const showcase = document.querySelector('.m3d-showcase');
+  const filterBtns = Array.from(document.querySelectorAll('[data-m3d-filter]'));
+  if (showcase && filterBtns.length) {
+    const cards = Array.from(showcase.querySelectorAll('.m3d-case'));
+    filterBtns.forEach(btn => btn.addEventListener('click', () => {
+      const cat = btn.dataset.m3dFilter;
+      filterBtns.forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      cards.forEach(card => {
+        const cats = (card.dataset.cats || '').split(/\s+/);
+        card.hidden = cat !== 'all' && !cats.includes(cat);
+      });
+    }));
+  }
+
+  // Lightbox controller
+  const lbox = document.getElementById('lbox');
+  let lboxItems = [];
+  let lboxIdx = 0;
+  let lboxLastFocus = null;
+  if (lbox) {
+    const lStage = document.getElementById('lboxStage');
+    const lBar = lStage ? lStage.querySelector('.lbox-bar') : null;
+    let lImg = document.getElementById('lboxImg');
+    const lCap = document.getElementById('lboxCap');
+    const lCount = document.getElementById('lboxCount');
+    const prevBtn = lbox.querySelector('[data-lbox-prev]');
+    const nextBtn = lbox.querySelector('[data-lbox-next]');
+    const ensureImg = () => {
+      if (!lImg && lStage) {
+        lImg = document.createElement('img');
+        lImg.className = 'lbox-img';
+        lImg.id = 'lboxImg';
+        lStage.insertBefore(lImg, lBar);
+      }
+      return lImg;
+    };
+    const showAt = idx => {
+      if (!lboxItems.length) return;
+      const imgEl = ensureImg();
+      if (!imgEl) return;
+      lboxIdx = (idx + lboxItems.length) % lboxItems.length;
+      const item = lboxItems[lboxIdx];
+      imgEl.src = item.src;
+      imgEl.alt = item.alt || item.cap || '';
+      imgEl.classList.toggle('is-cad', !!item.cad);
+      lCap.textContent = item.cap || '';
+      lCount.textContent = (lboxIdx + 1) + ' / ' + lboxItems.length;
+      const multi = lboxItems.length > 1;
+      prevBtn.hidden = !multi;
+      nextBtn.hidden = !multi;
+    };
+    window.__openLbox = (items, idx, opener) => {
+      if (!items || !items.length) return;
+      lboxLastFocus = opener || document.activeElement;
+      lboxItems = items;
+      showAt(idx || 0);
+      lbox.hidden = false;
+      document.documentElement.style.overflow = 'hidden';
+      lbox.querySelector('[data-lbox-close]').focus();
+    };
+    const closeLbox = () => {
+      lbox.hidden = true;
+      document.documentElement.style.overflow = '';
+      if (lboxLastFocus && typeof lboxLastFocus.focus === 'function') lboxLastFocus.focus();
+    };
+    lbox.querySelector('[data-lbox-close]').addEventListener('click', closeLbox);
+    prevBtn.addEventListener('click', () => showAt(lboxIdx - 1));
+    nextBtn.addEventListener('click', () => showAt(lboxIdx + 1));
+    lbox.addEventListener('click', e => { if (e.target === lbox) closeLbox(); });
+    document.addEventListener('keydown', e => {
+      if (lbox.hidden) return;
+      if (e.key === 'Escape') closeLbox();
+      else if (e.key === 'ArrowLeft') showAt(lboxIdx - 1);
+      else if (e.key === 'ArrowRight') showAt(lboxIdx + 1);
+    });
+  }
+
+  // Detail gallery lightbox triggers & detail tabs
+  document.querySelectorAll('[data-lbox-open]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const box = btn.closest('[data-lbox]');
+      if (!box || !window.__openLbox) return;
+      try {
+        const items = JSON.parse(box.dataset.lbox || '[]');
+        window.__openLbox(items, parseInt(btn.dataset.lboxOpen || '0', 10) || 0, btn);
+      } catch (err) {}
+    });
+  });
+
+  document.querySelectorAll('[data-m3d-panels]').forEach(wrap => {
+    const tabs = Array.from(wrap.querySelectorAll('[data-m3d-panel-tab]'));
+    const panels = Array.from(wrap.querySelectorAll('[data-m3d-panel]'));
+    tabs.forEach(tab => tab.addEventListener('click', () => {
+      const id = tab.dataset.m3dPanelTab;
+      tabs.forEach(t => {
+        const on = t === tab;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      panels.forEach(p => {
+        const on = p.dataset.m3dPanel === id;
+        p.classList.toggle('is-active', on);
+        p.hidden = !on;
+      });
+    }));
+  });
+
+  // Hub card interactive stages (thumbnails + tabs + lightbox hook)
+  document.querySelectorAll('[data-m3d-stage]').forEach(stage => {
+    const card = stage.closest('[data-lbox]');
+    let allItems = [];
+    try { allItems = JSON.parse(card ? card.dataset.lbox || '[]' : '[]'); } catch (err) {}
+    const wrap = stage.querySelector('.m3d-stage-wrap');
+    const img = stage.querySelector('.m3d-main-img');
+    const cap = stage.querySelector('.m3d-cap');
+    const cnt = stage.querySelector('.m3d-counter');
+    const thumbsBox = stage.querySelector('.m3d-thumbs');
+    const openBtn = stage.querySelector('[data-m3d-open]');
+    const cmpBox = stage.querySelector('[data-ba]');
+    const previewPane = stage.querySelector('.m3d-preview-pane');
+    const cmpBtn = stage.querySelector('[data-m3d-cmp]');
+
+    let tabShots = allItems;
+    let tabOffset = 0;
+    let activeLocal = 0;
+
+    const firstTab = stage.querySelector('[data-m3d-tab].is-active');
+    if (firstTab) {
+      try { tabShots = JSON.parse(firstTab.dataset.shots || '[]'); } catch (err) {}
+      tabOffset = parseInt(firstTab.dataset.offset || '0', 10) || 0;
+    }
+
+    const applyShot = (idx) => {
+      const item = tabShots[idx];
+      if (!item || !img) return;
+      activeLocal = idx;
+      if (cmpBox && previewPane) {
+        cmpBox.hidden = true;
+        previewPane.hidden = false;
+        wrap.classList.remove('has-compare');
+        if (cmpBtn) cmpBtn.classList.remove('is-active');
+      }
+      img.src = item.src;
+      img.alt = item.alt || item.cap || '';
+      img.width = item.w || 1280;
+      img.height = item.h || 854;
+      wrap.classList.toggle('is-cad', !!item.cad);
+      wrap.classList.toggle('is-port', !item.cad && !!item.port);
+      if (cap) cap.textContent = item.cap || '';
+      if (cnt) cnt.textContent = (idx + 1) + ' / ' + tabShots.length;
+      if (thumbsBox) {
+        thumbsBox.querySelectorAll('[data-m3d-thumb]').forEach((b, bi) => {
+          b.classList.toggle('is-active', bi === idx);
+        });
+      }
+    };
+
+    if (cmpBtn && cmpBox && previewPane) {
+      cmpBtn.addEventListener('click', () => {
+        cmpBox.hidden = false;
+        previewPane.hidden = true;
+        wrap.classList.add('has-compare');
+        wrap.classList.remove('is-cad', 'is-port');
+        cmpBtn.classList.add('is-active');
+        if (thumbsBox) thumbsBox.querySelectorAll('[data-m3d-thumb]').forEach(b => b.classList.remove('is-active'));
+        if (cap) cap.textContent = cmpBtn.getAttribute('aria-label') || 'Один ракурс в двух сезонах';
+        if (cnt) cnt.textContent = 'Лето ↔ Зима';
+      });
+    }
+
+    if (thumbsBox) {
+      thumbsBox.addEventListener('click', e => {
+        const b = e.target.closest('[data-m3d-thumb]');
+        if (!b) return;
+        applyShot(parseInt(b.dataset.m3dThumb || '0', 10) || 0);
+      });
+    }
+
+    stage.querySelectorAll('[data-m3d-tab]').forEach(tab => {
+      tab.addEventListener('click', () => {
+        stage.querySelectorAll('[data-m3d-tab]').forEach(t => {
+          const on = t === tab;
+          t.classList.toggle('is-active', on);
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        try { tabShots = JSON.parse(tab.dataset.shots || '[]'); } catch (err) { tabShots = []; }
+        tabOffset = parseInt(tab.dataset.offset || '0', 10) || 0;
+        if (thumbsBox) {
+          thumbsBox.innerHTML = '';
+          tabShots.forEach((s, si) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'm3d-thumb' + (si === 0 ? ' is-active' : '');
+            btn.dataset.m3dThumb = String(si);
+            btn.setAttribute('aria-label', 'Кадр ' + (si + 1) + ': ' + (s.cap || ''));
+            const ti = document.createElement('img');
+            ti.src = s.src;
+            ti.alt = '';
+            ti.loading = 'lazy';
+            ti.decoding = 'async';
+            btn.appendChild(ti);
+            thumbsBox.appendChild(btn);
+          });
+        }
+        applyShot(0);
+      });
+    });
+
+    const triggerLbox = opener => {
+      if (window.__openLbox && allItems.length) {
+        window.__openLbox(allItems, tabOffset + activeLocal, opener);
+      }
+    };
+    if (img) img.addEventListener('click', () => triggerLbox(img));
+    if (openBtn) openBtn.addEventListener('click', () => triggerLbox(openBtn));
+  });
+
+  // Before / After seasonal comparison slider
+  document.querySelectorAll('[data-ba]').forEach(box => {
+    const range = box.querySelector('.ba-range');
+    const pills = Array.from(box.querySelectorAll('[data-ba-set]'));
+    const setVal = v => {
+      const num = Math.max(0, Math.min(100, Number(v)));
+      box.style.setProperty('--ba', num + '%');
+      if (range) range.value = String(num);
+      pills.forEach(p => p.classList.toggle('is-on', Number(p.dataset.baSet) === num));
+    };
+    if (range) range.addEventListener('input', () => setVal(range.value));
+    pills.forEach(p => p.addEventListener('click', e => {
+      e.stopPropagation();
+      setVal(p.dataset.baSet);
+    }));
+  });
+})();

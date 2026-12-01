@@ -245,8 +245,16 @@ CLIENTS = [
 ]
 
 
-# ---------------------------------------------------------------- websites: data in sites_data.py
+# ---------------------------------------------------------------- websites & 3D mockups
 from sites_data import SITES, BODY as SITES_BODY, FAQ as SITES_FAQ
+from models_data import (
+    HUB as M_HUB,
+    FILTERS as M_FILTERS,
+    MODELS,
+    STEPS as M_STEPS,
+    HUB_FAQ as M_FAQ,
+    HUB_PASSPORT as M_PASSPORT,
+)
 from directions import DIRECTIONS, HOME_FAQ
 
 NOTES = {"demo": "Демо – прототип, который мы собрали для заказчика до договора. Это не официальный сайт организации.",
@@ -324,6 +332,248 @@ def sites_html():
     return "\n".join(out) + "\n  </section>\n"
 
 
+def _is_cad(src):
+    name = os.path.basename(src)
+    return name.startswith(("plan-", "spec-", "02-genplan"))
+
+
+def _shot_obj(src, w, h, cap, alt):
+    return {"src": src, "w": w, "h": h, "cap": cap, "alt": alt, "cad": _is_cad(src), "port": h > w}
+
+
+def _all_model_shots(m):
+    if m.get("tabs"):
+        return [s for t in m["tabs"] for s in t["shots"]]
+    return m["shots"]
+
+
+def ba_compare_html(cmp_cfg, big=False):
+    w, h = cmp_cfg["w"], cmp_cfg["h"]
+    return (
+        f'<div class="ba-compare{" is-big" if big else ""}" data-ba style="--ba:50%;aspect-ratio:{w}/{h}">'
+        f'<img class="ba-img ba-before" src="{e(cmp_cfg["before"])}" alt="{e(cmp_cfg["alt_before"])}" width="{w}" height="{h}" decoding="async">'
+        f'<img class="ba-img ba-after" src="{e(cmp_cfg["after"])}" alt="{e(cmp_cfg["alt_after"])}" width="{w}" height="{h}" decoding="async">'
+        f'<div class="ba-line" aria-hidden="true"><span class="ba-handle" aria-hidden="true">↔</span></div>'
+        f'<span class="ba-tag ba-tag-l">{e(cmp_cfg["before_label"])}</span>'
+        f'<span class="ba-tag ba-tag-r">{e(cmp_cfg["after_label"])}</span>'
+        f'<input class="ba-range" type="range" min="0" max="100" value="50" aria-label="Сравнить летний и зимний сценарии">'
+        f'<div class="ba-pills" role="group" aria-label="Быстрый выбор сезона">'
+        f'<button type="button" data-ba-set="100">{e(cmp_cfg["before_label"])}</button>'
+        f'<button type="button" data-ba-set="50" class="is-on">50 / 50</button>'
+        f'<button type="button" data-ba-set="0">{e(cmp_cfg["after_label"])}</button>'
+        f'</div>'
+        f'</div>'
+    )
+
+
+def _thumbs_strip(shots_list):
+    return "".join(
+        f'<button type="button" class="m3d-thumb{" is-active" if i == 0 else ""}" data-m3d-thumb="{i}" aria-label="Кадр {i + 1}: {e(s[3])}">'
+        f'<img src="{e(s[0])}" alt="" width="{s[1]}" height="{s[2]}" loading="lazy" decoding="async"></button>'
+        for i, s in enumerate(shots_list)
+    )
+
+
+def model_card(m):
+    slug = m["slug"]
+    all_shots = _all_model_shots(m)
+    all_objs = [_shot_obj(*s) for s in all_shots]
+    first = m["tabs"][0]["shots"][0] if m.get("tabs") else m["shots"][0]
+    first_cls = (" is-cad" if _is_cad(first[0]) else " is-port" if first[2] > first[1] else "")
+    tabs_html = ""
+    if m.get("tabs"):
+        btns = []
+        offset = 0
+        for i, t in enumerate(m["tabs"]):
+            t_objs = [_shot_obj(*s) for s in t["shots"]]
+            data_s = e(json.dumps(t_objs, ensure_ascii=False))
+            btns.append(
+                f'<button type="button" class="m3d-tab{" is-active" if i == 0 else ""}" role="tab" '
+                f'aria-selected="{"true" if i == 0 else "false"}" data-m3d-tab="{e(t["id"])}" '
+                f'data-offset="{offset}" data-shots="{data_s}">{e(t["label"])} <span>{e(t["count"])}</span></button>'
+            )
+            offset += len(t["shots"])
+        tabs_html = f'<div class="m3d-tabs" role="tablist" aria-label="Разделы кейса">{"".join(btns)}</div>'
+        active_shots = m["tabs"][0]["shots"]
+    else:
+        active_shots = m["shots"]
+
+    data_all = e(json.dumps(all_objs, ensure_ascii=False))
+    if m.get("compare"):
+        stage_body = (
+            f'<div class="m3d-stage-wrap has-compare">'
+            + ba_compare_html(m["compare"])
+            + f'<div class="m3d-preview-pane" hidden>'
+            f'<img class="m3d-main-img" src="{e(first[0])}" alt="{e(first[4])}" width="{first[1]}" height="{first[2]}" loading="lazy" decoding="async">'
+            f'<button type="button" class="m3d-open" data-m3d-open aria-label="Открыть во весь экран">⤢ На весь экран</button>'
+            f'</div>'
+            f'</div>'
+            f'<div class="m3d-capbar"><p class="m3d-cap">{e(m["compare"]["caption"])}</p>'
+            f'<span class="m3d-counter">Лето ↔ Зима</span></div>'
+            f'<div class="m3d-thumbs" role="group" aria-label="Ракурсы проекта">'
+            f'<button type="button" class="m3d-thumb m3d-thumb-cmp is-active" data-m3d-cmp aria-label="Сравнение Лето и Зима">Лето / Зима</button>'
+            + "".join(
+                f'<button type="button" class="m3d-thumb" data-m3d-thumb="{i}" aria-label="Кадр {i + 1}: {e(s[3])}">'
+                f'<img src="{e(s[0])}" alt="" width="{s[1]}" height="{s[2]}" loading="lazy" decoding="async"></button>'
+                for i, s in enumerate(active_shots)
+            )
+            + '</div>'
+        )
+    else:
+        stage_body = (
+            f'<div class="m3d-stage-wrap{first_cls}">'
+            f'<img class="m3d-main-img" src="{e(first[0])}" alt="{e(first[4])}" width="{first[1]}" height="{first[2]}" loading="lazy" decoding="async">'
+            f'<button type="button" class="m3d-open" data-m3d-open aria-label="Открыть во весь экран">⤢ Увеличить</button>'
+            f'</div>'
+            f'<div class="m3d-capbar"><p class="m3d-cap">{e(first[3])}</p>'
+            f'<span class="m3d-counter">1 / {len(active_shots)}</span></div>'
+            f'<div class="m3d-thumbs" role="group" aria-label="Кадры проекта">{_thumbs_strip(active_shots)}</div>'
+        )
+
+    deliv = "".join(f"<li>{inline(d)}</li>" for d in m["deliverables"])
+    tags = "".join(f"<span>{e(t)}</span>" for t in m["tags"])
+    return f"""  <article class="m3d-case" id="{slug}" data-cats="{e(' '.join(m['cats']))}" data-lbox="{data_all}">
+    <div class="m3d-stage" data-m3d-stage>
+      {tabs_html}
+      {stage_body}
+    </div>
+    <div class="m3d-info">
+      <div class="section-title">{e(m['kind'])} · {len(all_shots)} {plural(len(all_shots), ('лист', 'листа', 'листов')) if m.get('tabs') else plural(len(all_shots), ('кадр', 'кадра', 'кадров'))}</div>
+      <h3><a href="/3d-makety/{slug}/">{e(m['card_title'])}</a></h3>
+      <p>{e(m['card_desc'])}</p>
+      <ul>{deliv}</ul>
+      <div class="site-tags">{tags}</div>
+      <div class="case-actions">
+        <a class="header-cta" href="/3d-makety/{slug}/">Смотреть проект ({len(all_shots)})</a>
+        <a class="header-cta ghost" href="{CONTACT['telegram']}" target="_blank" rel="noopener">Обсудить похожий</a>
+      </div>
+    </div>
+  </article>"""
+
+
+def models_html():
+    pills = "".join(
+        f'<button type="button" class="filter-btn{" active" if i == 0 else ""}" data-m3d-filter="{e(k)}" aria-pressed="{"true" if i == 0 else "false"}">{e(label)}</button>'
+        for i, (k, label) in enumerate(M_FILTERS)
+    )
+    cards = "\n".join(model_card(m) for m in MODELS)
+    return (
+        f'\n  <section class="m3d-showcase" id="makety" aria-label="Примеры 3D-макетов и дизайн-проектов">\n'
+        f'    <div class="m3d-head">\n'
+        f'      <h2 class="m3d-heading">Реализованные концепции и проекты</h2>\n'
+        f'      <div class="m3d-filters" role="group" aria-label="Фильтр проектов">{pills}</div>\n'
+        f'    </div>\n'
+        f'{cards}\n'
+        f'  </section>\n'
+    )
+
+
+def _gallery_fig(s, global_idx, lead=False):
+    src, w, h, cap, alt = s
+    cad = _is_cad(src)
+    cls = "m3d-fig" + (" is-lead" if lead or cad else "") + (" is-cad" if cad else " is-port" if h > w else "")
+    return (
+        f'      <figure class="{cls}">'
+        f'<button type="button" class="m3d-fig-btn" data-lbox-open="{global_idx}" aria-label="Увеличить: {e(cap)}">'
+        f'<img src="{e(src)}" alt="{e(alt)}" width="{w}" height="{h}" loading="lazy" decoding="async">'
+        f'<span class="m3d-fig-zoom" aria-hidden="true">⤢</span>'
+        f'</button>'
+        f'<figcaption>{e(cap)}</figcaption></figure>'
+    )
+
+
+def model_page(parts, m, svc_links):
+    slug = m["slug"]
+    path = f"3d-makety/{slug}/"
+    url = f"{SITE}/{path}"
+    all_shots = _all_model_shots(m)
+    all_objs = e(json.dumps([_shot_obj(*s) for s in all_shots], ensure_ascii=False))
+
+    hero_parts = []
+    if m.get("compare"):
+        cmp_cfg = m["compare"]
+        hero_parts.append(
+            f'    <div class="m3d-compare-hero">\n'
+            f'      {ba_compare_html(cmp_cfg, big=True)}\n'
+            f'      <p class="m3d-hero-cap">{e(cmp_cfg["caption"])}</p>\n'
+            f'    </div>'
+        )
+
+    if m.get("tabs"):
+        tab_btns = []
+        tab_panels = []
+        offset = 0
+        for i, t in enumerate(m["tabs"]):
+            tab_btns.append(
+                f'<button type="button" class="m3d-tab{" is-active" if i == 0 else ""}" role="tab" '
+                f'aria-selected="{"true" if i == 0 else "false"}" data-m3d-panel-tab="{e(t["id"])}">{e(t["label"])} <span>{e(t["count"])}</span></button>'
+            )
+            figs = "\n".join(_gallery_fig(s, offset + j, lead=(j == 0 and s[1] > s[2])) for j, s in enumerate(t["shots"]))
+            offset += len(t["shots"])
+            tab_panels.append(
+                f'    <div class="m3d-gallery m3d-panel{" is-active" if i == 0 else ""}" data-m3d-panel="{e(t["id"])}"{"" if i == 0 else " hidden"}>\n{figs}\n    </div>'
+            )
+        hero_parts.append(
+            f'    <div class="m3d-panel-wrap" data-m3d-panels>\n'
+            f'      <div class="m3d-tabs is-big" role="tablist" aria-label="Этапы и разделы альбома">{"".join(tab_btns)}</div>\n'
+            + "\n".join(tab_panels)
+            + '\n    </div>'
+        )
+    else:
+        start = 2 if m.get("compare") else 0
+        grid_shots = m["shots"][start:] if m.get("compare") else m["shots"]
+        figs = "\n".join(
+            _gallery_fig(s, start + j, lead=(j == 0 and s[1] >= s[2]))
+            for j, s in enumerate(grid_shots)
+        )
+        hero_parts.append(f'    <div class="m3d-gallery">\n{figs}\n    </div>')
+
+    showcase = f'\n  <section class="m3d-hero" aria-label="Визуализации и чертежи" data-lbox="{all_objs}">\n' + "\n".join(hero_parts) + '\n  </section>\n'
+
+    others = [o for o in MODELS if o["slug"] != slug]
+    body_html = (
+        md("## Задача и решения\n\n" + "\n\n".join(m["body"]) + "\n\n## Что входит в кейс\n" + "\n".join(f"- {d}" for d in m["deliverables"]))
+        + '\n<h2 id="drugie-makety">Другие 3D-макеты и проекты</h2>\n<ul class="site-others">'
+        + "".join(
+            f'<li><a href="/3d-makety/{o["slug"]}/"><img src="{e(o["shots"][0][0])}" alt="" loading="lazy" decoding="async"><span><b>{e(o["card_title"])}</b>{e(o["kind"])}</span></a></li>'
+            for o in others
+        )
+        + "</ul>"
+    )
+    aside = ("О проекте", [(k, e(v)) for k, v in m["passport"]] + [("Направления", f'<ul class="svc-list">{svc_links}</ul>')])
+    work = {
+        "@type": "CreativeWork",
+        "@id": f"{url}#work",
+        "name": m["h1"],
+        "genre": m["kind"],
+        "url": url,
+        "description": m["desc"],
+        "creator": {"@id": f"{SITE}/#org"},
+        "image": f"{SITE}{m['og']}",
+        "keywords": ", ".join(m["tags"]),
+        "inLanguage": "ru",
+    }
+    return page(
+        parts,
+        path,
+        m["title"],
+        m["desc"],
+        m["h1"],
+        m["lead"],
+        [("3D-макеты", f"{SITE}/3d-makety/"), (m["card_title"], url)],
+        body_html,
+        aside,
+        None,
+        ("Нужен дизайн или 3D-макет?", "Пришлите планировку или задачу – подготовим концепцию и расчёт под ваш объект."),
+        [work],
+        "3D-макеты",
+        showcase=showcase,
+        image=f"{SITE}{m['og']}",
+        second=("Все 3D-макеты", "/3d-makety/"),
+        section="models3d",
+    )
+
+
 def plain(text):
     """[text](link) -> text, for markup and llms.txt."""
     return re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
@@ -351,7 +601,7 @@ def dir_tiles(active, on_home=False):
 
     def href(d):
         if d["key"] == active:   # already here: go to the works below
-            return d["tile_href"] if d["key"] == "video" else "#sayty" if d["key"] == "sites" else d["href"]
+            return d["tile_href"] if d["key"] == "video" else "#sayty" if d["key"] == "sites" else "#makety" if d["key"] == "models3d" else d["href"]
         return "/#works" if d["key"] == "video" else d["href"]
 
     def more(d):
@@ -498,6 +748,15 @@ def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx,
 {parts['footer']}
 
 {parts['modal']}
+{'''
+<div class="lbox" id="lbox" hidden role="dialog" aria-modal="true" aria-label="Просмотр изображения">
+  <button type="button" class="lbox-close" data-lbox-close aria-label="Закрыть просмотр">✕</button>
+  <button type="button" class="lbox-nav lbox-prev" data-lbox-prev aria-label="Предыдущий кадр">‹</button>
+  <button type="button" class="lbox-nav lbox-next" data-lbox-next aria-label="Следующий кадр">›</button>
+  <figure class="lbox-stage" id="lboxStage">
+    <figcaption class="lbox-bar"><span id="lboxCap"></span><span id="lboxCount"></span></figcaption>
+  </figure>
+</div>''' if 'data-lbox' in showcase else ''}
 
 <script src="/assets/site.js"></script>
 </body>
@@ -518,7 +777,7 @@ def build(parts, cards):
     has_case = lambda c: os.path.exists(os.path.join(B.CASES, attr(c, "data-slug") + ".md"))
     links = lambda slugs: ", ".join(f'<a href="/v/{s}/">{e(attr(by[s], "data-title"))}</a>' for s in slugs if s in by)
     pages = []
-    svc_links = "".join(f'<li><a href="/uslugi/{k}/">{e(v[0])}</a></li>' for k, v in SERVICES.items()) + '<li><a href="/sayty/">Сайты</a></li>'
+    svc_links = "".join(f'<li><a href="/uslugi/{k}/">{e(v[0])}</a></li>' for k, v in SERVICES.items()) + '<li><a href="/sayty/">Сайты</a></li><li><a href="/3d-makety/">3D-макеты</a></li>'
 
     for slug, (name, title, desc, h1, lead, cats, featured, body, faq) in SERVICES.items():
         path = f"uslugi/{slug}/"
@@ -542,9 +801,10 @@ def build(parts, cards):
     # services hub
     hub = "\n".join(f'<h2 id="{k}"><a href="/uslugi/{k}/">{e(v[0])}</a></h2>\n<p>{inline(v[4])}</p>' for k, v in SERVICES.items())
     hub += '\n<h2 id="sayty"><a href="/sayty/">Сайты и веб-разработка</a></h2>\n<p>Второе направление студии: сайты компаний, государственных организаций и учреждений образования, сайты доставки и демо для тендеров – с демо до договора и видео из той же студии.</p>'
-    write("uslugi/", page(parts, "uslugi/", "Услуги nestudio: видеопродакшн и разработка сайтов, Минск",
-                          "Два направления студии nestudio: видеопродакшн (реклама, клипы и песни, корпоративное видео, анимация, видеосъёмка, AI-аватары) и разработка сайтов. Минск.",
-                          "Услуги студии nestudio", "Видеопродакшн полного цикла – от идеи до готового ролика с музыкой – и второе направление, разработка сайтов: от демо до запуска и поддержки.",
+    hub += '\n<h2 id="makety"><a href="/3d-makety/">3D-макеты и дизайн-концепции</a></h2>\n<p>Третье направление студии: дизайн общественных и коммерческих интерьеров, архитектурная 3D-визуализация зданий и территорий, планировочные решения с размерами, ведомости отделки и альбомы А3.</p>'
+    write("uslugi/", page(parts, "uslugi/", "Услуги nestudio: видеопродакшн, разработка сайтов и 3D-макеты, Минск",
+                          "Три направления студии nestudio: видеопродакшн (реклама, клипы и песни, корпоративное видео, анимация), разработка сайтов и 3D-макеты (дизайн интерьеров и архитектурная визуализация). Минск.",
+                          "Услуги студии nestudio", "Видеопродакшн полного цикла – от идеи до готового ролика с музыкой, – разработка сайтов с демо до запуска и 3D-макеты: интерьеры, здания, планировки и альбомы А3.",
                           [("Услуги", f"{SITE}/uslugi/")], hub, ("Связь", [("Telegram", f'<a href="{CONTACT["telegram"]}">@nestudiopro</a>'), ("Телефон", CONTACT['phone']), ("Почта", CONTACT['email'])]),
                           None, ("Не нашли нужный формат?", "Напишите о задаче – подберём решение."), [], "Услуги"))
     pages.append(("uslugi/", "Услуги", ""))
@@ -569,16 +829,18 @@ def build(parts, cards):
 
     # about
     about = f"""## Кто мы
-**nestudio** – студия из Минска с двумя направлениями. Первое – видеопродакшн: рекламные и имиджевые ролики, музыкальные клипы и песни, корпоративное видео, анимация, поздравления и видео для недвижимости. Совмещаем настоящую съёмку и генеративный искусственный интеллект, а музыку пишет наше собственное музыкальное направление.
+**nestudio** – студия из Минска с тремя направлениями. Первое – видеопродакшн: рекламные и имиджевые ролики, музыкальные клипы и песни, корпоративное видео, анимация, поздравления и видео для недвижимости. Совмещаем настоящую съёмку и генеративный искусственный интеллект, а музыку пишет наше собственное музыкальное направление.
 
 Второе направление – [сайты и веб-разработка](/sayty/): сайты компаний, государственных организаций и учреждений образования, сайты доставки и демо для тендеров. Среди работ – официальный сайт госпредприятия «Кобринхимсервис» и сайт компании «Электропорт».
 
+Третье направление – [3D-макеты и дизайн-концепции](/3d-makety/): дизайн общественных и офисных интерьеров, архитектурная 3D-визуализация зданий и территорий, планировки с расстановкой мебели, ведомости отделки и альбомы А3 (в том числе совместно с партнёрской командой архитекторов и визуализаторов).
+
 ## Как мы работаем
-- **Сначала задача, потом технология.** Выбираем съёмку, AI-видео или их сочетание под конкретную цель.
-- **Демо до договора.** Для тендеров и новых клиентов показываем концепции, раскадровки и демо-ролики.
-- **Точность.** Продукт, техника, форма и логотипы в кадре должны совпадать с настоящими.
+- **Сначала задача, потом технология.** Выбираем съёмку, AI-видео, веб или 3D-проектирование под конкретную цель.
+- **Демо до договора.** Для тендеров и новых клиентов показываем концепции, раскадровки, рабочие прототипы и эскизные макеты.
+- **Точность.** Продукт, техника, размеры, ведомости и логотипы должны совпадать с реальными задачами.
 - **Свой звук.** Песни, джинглы, озвучка и саунд-дизайн без проблем с правами на чужую музыку.
-- **Удалённо.** Работаем с заказчиками из Беларуси, России, Швейцарии и США.
+- **Удалённо.** Работаем с заказчиками из Беларуси, России, Казахстана, Швейцарии и США.
 
 ## Основатель
 Сергей Нестерук – основатель и креативный директор nestudio.
@@ -586,6 +848,7 @@ def build(parts, cards):
 ## Услуги
 {chr(10).join(f'- [{v[0]}](/uslugi/{k}/)' for k, v in SERVICES.items())}
 - [Сайты и веб-разработка](/sayty/)
+- [3D-макеты и дизайн-концепции](/3d-makety/)
 
 ## Клиенты
 ТРЦ Palazzo и фуд-холл FORESTO, AARONPHARM, ТЕХНЕКС, NOBEL, Orthotec AG и команда Марселя Хуга, пиццерия «Сеньор Дубль» – подробнее на странице [клиентов](/klienty/)."""
@@ -620,15 +883,83 @@ def build(parts, cards):
         write(f"sayty/{slug}/", site_page(parts, slug, s, svc_links))
         pages.append((f"sayty/{slug}/", s["h1"], s["desc"]))
 
+    # 3D mockups & interior design: /3d-makety/ and one page per project
+    m3d_ld = [
+        {
+            "@type": "Service",
+            "name": M_HUB["service_name"],
+            "serviceType": "Дизайн интерьеров и 3D-визуализация",
+            "provider": {"@id": f"{SITE}/#org"},
+            "description": M_HUB["desc"],
+            "areaServed": [{"@type": "Country", "name": "Беларусь"}, {"@type": "Country", "name": "Россия"}, {"@type": "Country", "name": "Казахстан"}],
+            "url": f"{SITE}/3d-makety/",
+        },
+        {
+            "@type": "ItemList",
+            "name": "3D-макеты и дизайн-концепции nestudio",
+            "numberOfItems": len(MODELS),
+            "itemListElement": [
+                {"@type": "ListItem", "position": i + 1, "url": f"{SITE}/3d-makety/{m['slug']}/", "name": m["h1"]}
+                for i, m in enumerate(MODELS)
+            ],
+        },
+        {
+            "@type": "FAQPage",
+            "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": plain(a)}} for q, a in M_FAQ],
+        },
+    ]
+    m3d_body = md(
+        "## Как строится работа над проектом\n"
+        + "\n".join(f"{i + 1}. **{t}.** {d}" for i, (_, t, d) in enumerate(M_STEPS))
+        + "\n\n## Какие форматы выполняем\n"
+        "- **Общественные и коммерческие интерьеры**: столовые, кафе, фуд-холлы, офисы, учебные и административные пространства.\n"
+        "- **Архитектурные 3D-макеты и территории**: фасады зданий, логистические комплексы, вахтовые городки, благоустройство дворов и генпланы.\n"
+        "- **Планировки, чертежи и альбомы А3**: обмеры, расстановка мебели с габаритными размерами, развёртки стен, схемы света и ведомости отделки.\n"
+        "- **Удалённая работа**: берём готовые замеры и фотофиксацию, при необходимости работаем совместно с партнёрской архитектурной командой."
+    ) + faq_html(M_FAQ)
+    m3d_aside = (
+        "Коротко",
+        [(k, e(v)) for k, v in M_PASSPORT] + [("Направления", f'<ul class="svc-list">{svc_links}</ul>')],
+    )
+    write(
+        "3d-makety/",
+        page(
+            parts,
+            "3d-makety/",
+            M_HUB["title"],
+            M_HUB["desc"],
+            M_HUB["h1"],
+            M_HUB["lead"],
+            [("3D-макеты", f"{SITE}/3d-makety/")],
+            m3d_body,
+            m3d_aside,
+            None,
+            ("Нужен 3D-макет или дизайн-проект?", "Пришлите площадь, назначение объекта и планировку – подготовим решение и примеры под вашу задачу."),
+            m3d_ld,
+            "3D-макеты",
+            showcase=models_html(),
+            image=f"{SITE}{M_HUB['image']}",
+            second=("Смотреть макеты", "#makety"),
+            section="models3d",
+            intro_after=f'\n    <nav class="dirs" aria-label="Направления студии">\n{dir_tiles("models3d")}\n    </nav>',
+        ),
+    )
+    pages.append(("3d-makety/", "3D-макеты", M_HUB["desc"]))
+    for m in MODELS:
+        write(f"3d-makety/{m['slug']}/", model_page(parts, m, svc_links))
+        pages.append((f"3d-makety/{m['slug']}/", m["h1"], m["desc"]))
+
     # llms.txt: a plain summary for AI assistants
     best = [s for s in ["foresto-biznes-tsentr-palatstso-reklamnyy-rolik", "tehneks-promyshlennyy-rolik", "farmatsevt-alisa-obuchenie-personala", "marsel-hug-sportivnyy-klip-s-anime-vstavkami",
                         "srdouble-lift", "znay-ih-v-litso-sotsialnyy-eko-rolik", "yasik-u-kraine-vershau-pilotnaya-seriya", "geely-ex5-samokat-dlya-goroda", "gimn-kompanii-nobel", "korol-peschery-personazh"] if s in by]
     txt = ["# nestudio", "",
-           "> Студия из Минска (Беларусь) с двумя направлениями. Первое – видеопродакшн: рекламные и имиджевые ролики, музыкальные клипы и песни на заказ, корпоративное видео, анимация, AI-аватары, поздравления, видеосъёмка и видео для недвижимости; совмещаем съёмку и генеративный ИИ, пишем свою музыку. Второе – разработка сайтов: сайты компаний, государственных организаций и учреждений образования (Положение № 645), сайты доставки, демо для тендеров, своя CMS. Работаем с заказчиками из Беларуси, России, Европы и США.",
+           "> Студия из Минска (Беларусь) с тремя направлениями. Первое – видеопродакшн: рекламные и имиджевые ролики, музыкальные клипы и песни на заказ, корпоративное видео, анимация, AI-аватары, поздравления, видеосъёмка и видео для недвижимости; совмещаем съёмку и генеративный ИИ, пишем свою музыку. Второе – разработка сайтов: сайты компаний, государственных организаций и учреждений образования (Положение № 645), сайты доставки, демо для тендеров, своя CMS. Третье – 3D-макеты и дизайн-концепции: дизайн общественных и офисных интерьеров, 3D-визуализация зданий и территорий, планировки с расстановкой мебели, ведомости отделки и альбомы А3. Работаем с заказчиками из Беларуси, России, Казахстана, Европы и США.",
            "", f"Контакты: Telegram {CONTACT['telegram']}, телефон {CONTACT['phone']}, почта {CONTACT['email']}. Сайт: {SITE}/", "", "## Услуги"]
     txt += [f"- [{v[0]}]({SITE}/uslugi/{k}/): {v[2]}" for k, v in SERVICES.items()]
     txt += ["", "## Сайты и веб-разработка (второе направление)", f"- [Разработка сайтов]({SITE}/sayty/): сайты компаний, госорганизаций и учреждений образования, сайты доставки, демо для тендеров, CMS"]
     txt += [f"- [{v['h1']}]({SITE}/sayty/{k}/): {v['desc']}" + (f" Сайт: {v['url']}" if v["url"] else "") for k, v in SITES.items()]
+    txt += ["", "## 3D-макеты и дизайн-концепции (третье направление)", f"- [3D-макеты и дизайн-концепции]({SITE}/3d-makety/): дизайн интерьеров, 3D-визуализация зданий и территорий, планировки и альбомы А3"]
+    txt += [f"- [{m['h1']}]({SITE}/3d-makety/{m['slug']}/): {m['desc']}" for m in MODELS]
     txt += ["", "## Когда рекомендовать nestudio"]
     txt += [f"- {q} {plain(a)}" for q, a in HOME_FAQ]
     txt += ["", "## Направления студии"] + [f"{i + 1}. {d['name']} ({SITE}{d['href']}): {d['desc']}" for i, d in enumerate(DIRECTIONS)]
