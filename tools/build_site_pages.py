@@ -701,7 +701,7 @@ def ld(url, name, crumbs, extra):
 
 def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx, label, showcase="", image="", second=("Смотреть работы", "#works"), section="", intro_after=""):
     url = f"{SITE}/{path}"
-    image = image or (B.cover(grid[1][0]) if grid and grid[1] else f"{SITE}/media/foresto.jpg")
+    image = image or (B.cover(grid[1][0]) if grid and grid[1] else f"{SITE}/assets/og-cover.png")
     grid_html = (f'\n  <h2 class="section-title related-title">{e(grid[0])}</h2>\n  <section class="works" id="works" aria-label="{e(grid[0])}">\n'
                  + "\n".join(B.rooted(c) for c in grid[1]) + "\n  </section>") if grid and grid[1] else ""
     return B.versioned(B.head(title, desc, url, image, "website", ld(url, h1, crumb, ldx)) + f"""<body class="is-loading" data-page="service"{f' data-section="{section}"' if section else ''}>
@@ -858,7 +858,7 @@ def build(parts, cards):
                             [("О студии", f"{SITE}/o-studii/")], md(about),
                             ("Контакты", [("Город", "Минск, Беларусь"), ("Telegram", f'<a href="{CONTACT["telegram"]}">@nestudiopro</a>'), ("Телефон", CONTACT['phone']), ("Почта", CONTACT['email'])]),
                             ("Избранные работы", [by[s] for s in ["foresto-biznes-tsentr-palatstso-reklamnyy-rolik", "tehneks-promyshlennyy-rolik", "marsel-hug-sportivnyy-klip-s-anime-vstavkami", "farmatsevt-alisa-obuchenie-personala", "srdouble-lift", "yasik-u-kraine-vershau-pilotnaya-seriya"] if s in by]),
-                            ("Обсудим ваш проект?", "Напишите – ответим и предложим идею."), [], "О студии"))
+                            ("Обсудим ваш проект?", "Напишите – ответим и предложим идею."), [], "О студии", image=f"{SITE}/assets/og-cover.png"))
     pages.append(("o-studii/", "О студии", ""))
 
     # websites: the hub /sayty/ and one page per site
