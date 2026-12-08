@@ -750,9 +750,9 @@ def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx,
 {parts['modal']}
 {'''
 <div class="lbox" id="lbox" hidden role="dialog" aria-modal="true" aria-label="Просмотр изображения">
-  <button type="button" class="lbox-close" data-lbox-close aria-label="Закрыть просмотр">✕</button>
-  <button type="button" class="lbox-nav lbox-prev" data-lbox-prev aria-label="Предыдущий кадр">‹</button>
-  <button type="button" class="lbox-nav lbox-next" data-lbox-next aria-label="Следующий кадр">›</button>
+  <button type="button" class="lbox-close" data-lbox-close aria-label="Закрыть просмотр"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button type="button" class="lbox-nav lbox-prev" data-lbox-prev aria-label="Предыдущий кадр"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5l-7 7 7 7"/></svg></button>
+  <button type="button" class="lbox-nav lbox-next" data-lbox-next aria-label="Следующий кадр"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5l7 7-7 7"/></svg></button>
   <figure class="lbox-stage" id="lboxStage">
     <figcaption class="lbox-bar"><span id="lboxCap"></span><span id="lboxCount"></span></figcaption>
   </figure>
