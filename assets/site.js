@@ -35,6 +35,7 @@
   document.querySelectorAll('.cardimage img').forEach(img => {
     const fail = () => {
       const fb = img.dataset.fallback;
+      img.removeAttribute('srcset');   // the light copy failed or is missing: src (and its fallback) decide
       if (fb && img.src !== fb) { img.src = fb; img.dataset.fallback = ''; return; }
       img.classList.add('broken');
     };
@@ -208,7 +209,14 @@
     });
     return ytReady;
   }
-  if (ONLINE && document.querySelector('.card[data-src="yt"]')) loadYT();   // warm up early so a click starts playback at once
+  // warm up before the first click, so it starts playback at once – but after the page itself has loaded:
+  // when the browser is idle, or as soon as the pointer or a finger reaches a YouTube card
+  if (ONLINE && document.querySelector('.card[data-src="yt"]')) {
+    const warm = e => { if (!e || (e.target.closest && e.target.closest('.card[data-src="yt"]'))) loadYT(); };
+    ['pointerover', 'touchstart', 'focusin'].forEach(t => addEventListener(t, warm, { passive: true }));
+    const idle = () => (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => loadYT(), { timeout: 4000 });
+    if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+  }
 
   function ytVideo(id, start){
     const host = document.createElement('div'); host.className = 'yt-host'; const inner = document.createElement('div'); host.appendChild(inner); frame.prepend(host);
@@ -251,6 +259,7 @@
   function open(card, start){
     stop();
     current = card;
+    if (window.nsTrack) nsTrack('video_play', { video: card.dataset.slug || '' });
     const id = card.dataset.id, src = card.dataset.src, vert = card.dataset.vertical === '1';
     ratio = vert ? 9 / 16 : 16 / 9;
     mt.textContent = card.dataset.title;
@@ -388,7 +397,12 @@
     if (open) { menu.hidden = false; } else { menu.hidden = true; }
   }
   const mail = document.getElementById('mailbox');
-  btn.addEventListener('click', () => { if (!chat.hidden) { closeChat(); return; } if (mail && !mail.hidden) { closeMail(); return; } setMenu(!fab.classList.contains('open')); });
+  btn.addEventListener('click', () => {
+    if (!chat.hidden) { closeChat(); return; } if (mail && !mail.hidden) { closeMail(); return; }
+    const opening = !fab.classList.contains('open');
+    if (opening && window.nsTrack) nsTrack('contacts_open');
+    setMenu(opening);
+  });
   // a click outside the menu (or on the dimmed backdrop, which belongs to the button block) closes it
   document.addEventListener('click', e => { if (fab.classList.contains('open') && (!fab.contains(e.target) || e.target === fab)) setMenu(false); });
   menu.addEventListener('click', e => { if (e.target.closest('a.fab-item')) setTimeout(() => setMenu(false), 150); });
@@ -447,9 +461,11 @@
     send.disabled = true;
     try {
       const r = await fetch(endpoint.replace(/\/$/, '') + '/msg', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sid: S.sid, name: S.name, contact: S.contact, text, page: location.href, website: form.website.value }) });
+        body: JSON.stringify({ sid: S.sid, name: S.name, contact: S.contact, text, page: location.href, website: form.website.value,
+          src: window.nsSource ? nsSource() : '' }) });   // where the visitor came from: ad marks or the referring site (assets/track.js)
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+      if (window.nsTrack) nsTrack('chat');
       S.msgs.push(msg); if (S.msgs.filter(m => m.from === 'me').length === 1) S.msgs.push({ from: 'sys', text: 'Сообщение у нас. Ответим здесь – окно можно закрыть, ответ сохранится, – или напишем на ' + S.contact + '.', t: Date.now() });
       save(); form.text.value = ''; form.text.style.height = ''; render(); poll();
     } catch (x) {

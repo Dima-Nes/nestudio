@@ -14,10 +14,14 @@
 <meta property="og:title" content="Страница не найдена · nestudio">
 <meta property="og:description" content="Такой страницы нет. Все работы nestudio – в видео-портфолио.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="/assets/logo.png">
-<link rel="stylesheet" href="/assets/site.css?v=00230614">
-<meta http-equiv="refresh" content="0;url=/">
-<script>location.replace("/")</script>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<script src="/assets/track.js?v=bf77e53a" defer data-consent="off"></script>
+<link rel="stylesheet" href="/assets/site.css?v=0f5a5fda">
+<script>(function(){var m=location.pathname.match(/^\/cases\/([a-z0-9-]+?)(\.html)?\/?$/);location.replace(m?"/v/"+m[1]+"/":"/")})()</script>
+<noscript><meta http-equiv="refresh" content="0;url=/"></noscript>
 </head>
 <body class="is-loading" data-page="video">
 <header class="site-header">
@@ -79,11 +83,11 @@
     <div class="chat-log" id="chatLog" aria-live="polite"><div class="msg us"><p>Здравствуйте! Расскажите, что нужно: ролик, клип, сайт или что-то другое. Сообщение сразу придёт команде nestudio.</p></div></div>
     <form class="chat-f" id="chatForm" novalidate>
       <div class="chat-who" id="chatWho">
-        <input name="name" autocomplete="name" placeholder="Как к вам обращаться" maxlength="80" aria-label="Имя">
-        <input name="contact" autocomplete="tel" placeholder="Телефон или @telegram для ответа" maxlength="120" aria-label="Телефон или Telegram для ответа">
+        <input class="ym-disable-keys" name="name" autocomplete="name" placeholder="Как к вам обращаться" maxlength="80" aria-label="Имя">
+        <input class="ym-disable-keys" name="contact" autocomplete="tel" placeholder="Телефон или @telegram для ответа" maxlength="120" aria-label="Телефон или Telegram для ответа">
       </div>
       <p class="chat-me" id="chatMe" hidden></p>
-      <div class="chat-row"><textarea name="text" rows="2" placeholder="Ваше сообщение" maxlength="2000" aria-label="Сообщение"></textarea><button type="submit" class="chat-send" aria-label="Отправить"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M231.87,114l-168-95.89A16,16,0,0,0,40.92,37.34L71.55,128,40.92,218.67A16,16,0,0,0,56,240a16.15,16.15,0,0,0,7.93-2.1l167.92-96.05a16,16,0,0,0,.05-27.89ZM56,224a.56.56,0,0,0,0-.12L85.74,136H144a8,8,0,0,0,0-16H85.74L56.06,32.16A.46.46,0,0,0,56,32l168,95.83Z"/></svg></button></div>
+      <div class="chat-row"><textarea class="ym-disable-keys" name="text" rows="2" placeholder="Ваше сообщение" maxlength="2000" aria-label="Сообщение"></textarea><button type="submit" class="chat-send" aria-label="Отправить"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M231.87,114l-168-95.89A16,16,0,0,0,40.92,37.34L71.55,128,40.92,218.67A16,16,0,0,0,56,240a16.15,16.15,0,0,0,7.93-2.1l167.92-96.05a16,16,0,0,0,.05-27.89ZM56,224a.56.56,0,0,0,0-.12L85.74,136H144a8,8,0,0,0,0-16H85.74L56.06,32.16A.46.46,0,0,0,56,32l168,95.83Z"/></svg></button></div>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="chat-err" id="chatErr" role="alert"></p>
       <p class="chat-note">Отправляя сообщение, вы соглашаетесь на обработку имени и контакта только для ответа вам.</p>
@@ -144,6 +148,6 @@
   </div>
 </div>
 
-<script src="/assets/site.js?v=aa12f230"></script>
+<script src="/assets/site.js?v=c6ea99e0" defer></script>
 </body>
 </html>

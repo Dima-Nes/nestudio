@@ -39,7 +39,7 @@
    `https://api.telegram.org/bot<ТОКЕН>/setWebhook?url=https://nestudio-chat.<имя>.workers.dev/tg&secret_token=<WEBHOOK_SECRET>`
 5. **Номер чата.** Напишите боту `/start` (в группе – `/id`). Бот ответит `Chat id: …`. Выполните `npx wrangler secret put CHAT_ID` и вставьте это число.
 6. **Включить на сайте.** В `index.html` в строке `<section class="chat" id="chat" … data-endpoint="">` впишите адрес сервера из шага 3,
-   запустите `python3 -I tools/build_video_pages.py` и выложите (`git push`). Адрес не секретный – его можно просто сообщить тому, кто выкладывает сайт.
+   запустите `python3 -I tools/build_video_pages.py` (на Windows – `python -I …`) и выложите (`git push`). Адрес не секретный – его можно просто сообщить тому, кто выкладывает сайт.
 
 ## Как отвечать
 Сообщение в Telegram выглядит так: «Сообщение с сайта nestudio.by, имя, связь, страница, текст». Нажмите на него «Ответить» и напишите ответ –

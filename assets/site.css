@@ -3578,3 +3578,12 @@ html:has(.vmodal.open) .mailbox{display:none}
   .lbox-close{top:10px;right:10px}
 }
 
+
+/* Cookie notice from assets/track.js. Hidden while tools/site_config.py has CONSENT = "off" (as now):
+   it appears only when counters are on and consent is "notice" or "opt-in". */
+.ns-consent{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483002;max-width:380px;padding:14px 16px;border-radius:var(--radius-md);border:1px solid var(--surface-border);background:var(--nav-bg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,.08);font-size:13px;line-height:1.45}
+.ns-consent p{margin:0 0 10px}
+.ns-consent a{color:inherit;text-decoration:underline}
+.ns-consent-b{display:flex;flex-wrap:wrap;gap:8px}
+.ns-consent .ghost{background:transparent;color:inherit;border-color:var(--surface-border);box-shadow:none}
+@media (max-width:700px){.ns-consent{left:10px;right:10px;max-width:none;bottom:calc(88px + env(safe-area-inset-bottom,0px))}}

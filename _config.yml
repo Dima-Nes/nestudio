@@ -1,0 +1,9 @@
+# GitHub Pages builds this repository with Jekyll. The site itself is plain HTML written by
+# tools/build_video_pages.py, so Jekyll must only copy files. The folders below are sources of the
+# generator, not pages: without this list Jekyll published every cases/<slug>.md as a bare duplicate
+# page at /cases/<slug> (its own canonical, lang en-US) and served the scripts from /tools/.
+exclude:
+  - cases
+  - tools
+include:
+  - .well-known

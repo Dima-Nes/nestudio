@@ -3,7 +3,8 @@
 // When someone in Telegram answers that message with «Ответить / Reply», the answer is stored and the chat on the site
 // picks it up within a few seconds.
 //
-// Routes:  POST /msg   – message from the site {sid, name, contact, text, page, website(honeypot)}
+// Routes:  POST /msg   – message from the site {sid, name, contact, text, page, src, website(honeypot)}
+//                        src: where the visitor came from (ad marks or referring site, assets/track.js)
 //          GET  /msg   – ?sid=…&after=<ms>  replies for this visitor
 //          POST /tg    – Telegram webhook (checked with the secret token)
 // Secrets: BOT_TOKEN, WEBHOOK_SECRET, CHAT_ID (wrangler secret put …).  KV binding: CHAT.  Setup: README.md next to this file.
@@ -58,12 +59,14 @@ async function incoming(req, env, cors, origin) {
   const d = await req.json().catch(() => ({}));
   if (d.website) return json({ ok: true }, cors);                       // honeypot: bots fill the hidden field
   const sid = clean(d.sid, 64), name = clean(d.name, 80), contact = clean(d.contact, 120), text = clean(d.text, 2000), page = clean(d.page, 300);
+  const src = clean(d.src, 300);
   if (!/^[\w-]{8,64}$/.test(sid) || !text || contact.length < 3) return json({ ok: false, error: "fields" }, cors, 400);
   const ip = req.headers.get("CF-Connecting-IP") || "0";
   if (await limited(env, `rl:${ip}`, 8, 600) || await limited(env, `rs:${sid}`, 40, DAY)) return json({ ok: false, error: "limit" }, cors, 429);
   if (!env.CHAT_ID) return json({ ok: false, error: "not configured" }, cors, 503);
 
-  const msg = `Сообщение с сайта nestudio.by\nИмя: ${name || "не указано"}\nСвязь: ${contact}\nСтраница: ${page || "–"}\n\n${text}\n\n` +
+  const msg = `Сообщение с сайта nestudio.by\nИмя: ${name || "не указано"}\nСвязь: ${contact}\nСтраница: ${page || "–"}\n` +
+              (src ? `Источник: ${src}\n` : "") + `\n${text}\n\n` +
               `Чтобы ответить в чат на сайте, нажмите «Ответить» на этом сообщении.`;
   const r = await tg(env, "sendMessage", { chat_id: env.CHAT_ID, text: msg, disable_web_page_preview: true });
   if (!r.ok) return json({ ok: false, error: "telegram" }, cors, 502);

@@ -13,9 +13,15 @@
    sections with frames from the video (a click plays the video from that moment), FAQ and a call to action,
    plus Article, key moments (Clip) and FAQPage markup. The format is described in cases/README.md.
 
-Run after adding or editing cards or cases:  python3 -I tools/build_video_pages.py
+Run after adding or editing cards or cases (on Windows `python` instead of `python3`):
+    python3 -I tools/make_small_covers.py     # light copies of new covers, see that file
+    python3 -I tools/build_video_pages.py
+Everything the build does and how to switch on counters, goals and the chat: tools/README.md
 """
-import hashlib, html, json, os, re, shutil
+import datetime, hashlib, html, json, os, re, shutil, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import site_config as C   # the studio's details, counters, icons
 
 SITE = "https://nestudio.by"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -51,11 +57,11 @@ def attr(card, name):
 
 
 def versioned(text):
-    """/assets/site.css and site.js get ?v=<hash of the file>: after a change browsers load the new file, not a cached one."""
+    """/assets/site.css, site.js and track.js get ?v=<hash of the file>: after a change browsers load the new file, not a cached one."""
     def ver(m):
         with open(os.path.join(ROOT, "assets", m.group(1)), "rb") as f:
             return f'/assets/{m.group(1)}?v={hashlib.sha1(f.read()).hexdigest()[:8]}"'
-    return re.sub(r'/assets/(site\.(?:css|js))(?:\?v=\w+)?"', ver, text)
+    return re.sub(r'/assets/(site\.(?:css|js)|track\.js)(?:\?v=\w+)?"', ver, text)
 
 
 def block(text, start, end):
@@ -196,6 +202,37 @@ def as_link(card):
     return card.replace('<h2 class="cardtitle">', '<h3 class="cardtitle">').replace("</h2>", "</h3>")
 
 
+SIZES = "(max-width: 330px) 100vw, (max-width: 760px) 50vw, (max-width: 1100px) 33vw, (max-width: 1504px) 25vw, 360px"
+
+
+def small_cover(path):
+    """media/x.webp -> media/s/x.webp, the 400 px copy made by tools/make_small_covers.py ('' if there is none)."""
+    d, f = os.path.split(path.lstrip("/"))
+    small = f"{d}/s/{f}" if d else f"s/{f}"
+    return small if os.path.exists(os.path.join(ROOT, small)) else ""
+
+
+def with_srcset(card):
+    """A card is 170-360 px wide, its cover is up to 800 px: phones and narrow columns take the 400 px copy.
+    The full cover stays in src (link previews, the player's poster, old browsers)."""
+    def fix(m):
+        tag = re.sub(r'\s(?:srcset|sizes)="[^"]*"', "", m.group(0))
+        src = re.search(r'\ssrc="(/?media/[^"]+\.webp)"', tag)
+        if not src:
+            return tag
+        path = src.group(1).lstrip("/")
+        small = small_cover(path)
+        if 'decoding="' not in tag:
+            tag = tag.replace(" loading=", ' decoding="async" loading=', 1)
+        if not small:
+            return tag
+        w, ws = webp_size(os.path.join(ROOT, path))[0], webp_size(os.path.join(ROOT, small))[0]
+        if ws >= w:
+            return tag
+        return tag.replace(src.group(0), f'{src.group(0)} srcset="/{small} {ws}w, /{path} {w}w" sizes="{SIZES}"', 1)
+    return re.sub(r"<img\b[^>]*>", fix, card, count=1)
+
+
 def rooted(card):
     """Relative media paths work on the portfolio only; video pages live two folders deeper."""
     return re.sub(r'(?<![\w-])(src|data-file|data-file-m)="(?!https?:|/)([^"]+)"', r'\1="/\2"', card)
@@ -239,13 +276,26 @@ def video_ld(card, slug, title, desc, case=None):
     crumbs = {"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Видео-портфолио", "item": f"{SITE}/"},
         {"@type": "ListItem", "position": 2, "name": title, "item": url}]}
-    org = {"@type": "Organization", "@id": f"{SITE}/#org", "name": "nestudio", "url": f"{SITE}/"}
-    return json.dumps({"@context": "https://schema.org", "@graph": [v, crumbs, org] + graph}, ensure_ascii=False).replace("</", "<\\/")
+    return C.ld_json({"@context": "https://schema.org", "@graph": [v, crumbs, C.org()] + graph})
 
 
 def video_file(card):
     f = attr(card, "data-file")
     return "" if not f else f if f.startswith("http") else f"{SITE}/{f.lstrip('/')}"
+
+
+def meta_desc(s, limit=160):
+    """Search results show about 160 characters of a description: a longer one is cut at the last sentence or clause
+    that fits (only the meta tag; og:description and the page keep the full text)."""
+    s = " ".join(str(s).split())
+    if len(s) <= limit:
+        return s
+    cut = s[:limit + 1]
+    for sep in (". ", "; ", ", "):
+        i = cut.rfind(sep)
+        if i >= limit * 0.6:
+            return cut[:i].rstrip(" ,;:–") + "."
+    return cut[:cut.rfind(" ")].rstrip(" ,;:–") + "…"
 
 
 def head(title, desc, url, image, og_type, extra="", canonical="", video=""):
@@ -260,7 +310,7 @@ def head(title, desc, url, image, og_type, extra="", canonical="", video=""):
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{e(title)}</title>
-<meta name="description" content="{e(desc)}">
+<meta name="description" content="{e(meta_desc(desc))}">
 {f'<link rel="canonical" href="{canonical or url}">' if url else '<meta name="robots" content="noindex">'}
 <meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="nestudio">
@@ -269,8 +319,7 @@ def head(title, desc, url, image, og_type, extra="", canonical="", video=""):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 {img}<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="/assets/logo.png">
-<link rel="stylesheet" href="/assets/site.css">
+{C.head_tags()}<link rel="stylesheet" href="/assets/site.css">
 {extra}</head>
 """
 
@@ -360,7 +409,7 @@ def page(card, slug, related, parts, cats):
 
 {parts['modal']}
 
-<script src="/assets/site.js"></script>
+<script src="/assets/site.js" defer></script>
 </body>
 </html>
 """
@@ -368,7 +417,9 @@ def page(card, slug, related, parts, cats):
 
 def not_found(parts):
     return head("Страница не найдена · nestudio", "Такой страницы нет. Все работы nestudio – в видео-портфолио.", "", "", "website",
-                '<meta http-equiv="refresh" content="0;url=/">\n<script>location.replace("/")</script>\n') + f"""<body class="is-loading" data-page="video">
+                # /cases/<slug>(.html) were bare copies of the cases made by Jekyll until 12.2026 – send them to the work's page
+                '<script>(function(){var m=location.pathname.match(/^\\/cases\\/([a-z0-9-]+?)(\\.html)?\\/?$/);'
+                'location.replace(m?"/v/"+m[1]+"/":"/")})()</script>\n<noscript><meta http-equiv="refresh" content="0;url=/"></noscript>\n') + f"""<body class="is-loading" data-page="video">
 {parts['header']}
 
 <main class="page">
@@ -387,10 +438,35 @@ def not_found(parts):
 
 {parts['modal']}
 
-<script src="/assets/site.js"></script>
+<script src="/assets/site.js" defer></script>
 </body>
 </html>
 """
+
+
+LASTMOD = os.path.join(ROOT, "tools", "lastmod.json")
+
+
+def content_dates(paths):
+    """Date of the last real change of each page for sitemap.xml: a hash of its <main> (without the ?v= marks of
+    styles and scripts) is kept in tools/lastmod.json, and the date moves only when that hash changes.
+    paths: "" for the portfolio, "uslugi/x/" etc. for the others."""
+    try:
+        known = json.load(open(LASTMOD, encoding="utf-8"))
+    except (OSError, ValueError):
+        known = {}
+    today, out = datetime.date.today().isoformat(), {}
+    for p in paths:
+        text = open(os.path.join(ROOT, p, "index.html") if p else PAGE, encoding="utf-8").read()
+        m = re.search(r"<main\b.*?</main>", text, re.S)
+        h = hashlib.sha1(re.sub(r"\?v=\w+", "", m.group(0) if m else text).encode("utf-8")).hexdigest()[:16]
+        old = known.get(p or "/")
+        out[p] = old["date"] if old and old.get("hash") == h else today
+        known[p or "/"] = {"hash": h, "date": out[p]}
+    with open(LASTMOD, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(known, f, ensure_ascii=False, indent=1, sort_keys=True)
+        f.write("\n")
+    return out
 
 
 def lastmod(card):
@@ -403,10 +479,10 @@ def lastmod(card):
     return iso_date(attr(card, "data-date"))[:10]
 
 
-def sitemap(cards, extra=()):
+def sitemap(cards, extra=(), home_date=""):
     """Pages plus a video entry each (Google and Yandex video search): cover, title, description, file or player."""
     x = lambda s: html.escape(s, quote=False)
-    rows = [f"  <url><loc>{SITE}/</loc><lastmod>{max(lastmod(c) for c in cards)}</lastmod></url>\n"]
+    rows = [f"  <url><loc>{SITE}/</loc><lastmod>{home_date or max(lastmod(c) for c in cards)}</lastmod></url>\n"]
     rows += [f"  <url><loc>{SITE}/{p}</loc><lastmod>{d}</lastmod></url>\n" for p, d in extra]
     for c in cards:
         if attr(c, "data-of"):
@@ -436,6 +512,17 @@ def with_item_list(text, cards):
     return text.replace("</head>", tag + "\n</head>", 1)
 
 
+def filter_counts(text):
+    """The numbers on the portfolio filters follow the cards (typed by hand, they fell behind when works were removed)."""
+    cards = re.findall(r'<article class="card[^>]*>', text)
+    count = {}
+    for c in cards:
+        for k in attr(c, "data-cats").split():
+            count[k] = count.get(k, 0) + 1
+    return re.sub(r'(data-filter="(\w+)">[^<]*<span class="cnt">)\d+(</span>)',
+                  lambda m: f"{m.group(1)}{len(cards) if m.group(2) == 'all' else count.get(m.group(2), 0)}{m.group(3)}", text)
+
+
 def main():
     text = open(PAGE, encoding="utf-8").read()
     cards = re.findall(r'<article class="card[^>]*>', text)
@@ -452,10 +539,11 @@ def main():
         return tag.replace(' data-id="', f' data-slug="{slug}" data-id="', 1)
 
     text = re.sub(r'<article class="card[^>]*>', add_slug, text)
-    text = re.sub(r'<article class="card.*?</article>', lambda m: as_link(m.group(0)), text, flags=re.S)
+    text = re.sub(r'<article class="card.*?</article>', lambda m: with_srcset(as_link(m.group(0))), text, flags=re.S)
     import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import build_site_pages   # lines of work in the header, tiles, phone bar and questions on the portfolio
     text = build_site_pages.home(text, re.findall(r'<article class="card.*?</article>', text, flags=re.S))
+    text = filter_counts(text)
     text = versioned(text)
     open(PAGE, "w", encoding="utf-8", newline="\n").write(text)
 
@@ -486,10 +574,11 @@ def main():
     with open(os.path.join(ROOT, "404.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(versioned(not_found(parts)))
     urls = [f"{SITE}/"] + [f"{SITE}/v/{attr(c, 'data-slug')}/" for c in all_cards if not attr(c, "data-of")]
-    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(sitemap(all_cards, [(p, build_site_pages.TODAY) for p, _, _ in site_pages]))
     with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(with_item_list(text, all_cards))
+    dates = content_dates([""] + [p for p, _, _ in site_pages])
+    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(sitemap(all_cards, [(p, dates[p]) for p, _, _ in site_pages], dates[""]))
     print(f"pages: {len(slugs)}, sitemap: {len(urls)} urls")
 
 
