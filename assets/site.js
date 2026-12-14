@@ -453,6 +453,16 @@
     setMenu(false); if (mail && !mail.hidden) closeMail(); chat.hidden = false; void chat.offsetWidth; chat.classList.add('open');
     render(); (S.contact ? form.text : form.contact).focus({ preventScroll: true }); idle = 0; poll();
   }
+  // on-screen keyboard: keep the chat above it. --kb = keyboard height, --vvh = visible height (visualViewport)
+  const vv = window.visualViewport;
+  function fitKeyboard() {
+    if (!vv) return;
+    const root = document.documentElement, kb = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
+    root.style.setProperty('--kb', kb + 'px'); root.style.setProperty('--vvh', Math.round(vv.height) + 'px');
+    root.classList.toggle('kb-open', kb > 80);
+    if (kb > 80 && chat.contains(document.activeElement)) document.activeElement.scrollIntoView({ block: 'nearest' });
+  }
+  if (vv) { vv.addEventListener('resize', fitKeyboard); vv.addEventListener('scroll', fitKeyboard); }
   function closeChat() { chat.classList.remove('open'); setTimeout(() => { chat.hidden = true; }, 300); stopPoll(); btn.focus({ preventScroll: true }); }
   document.querySelectorAll('[data-chat-open]').forEach(b => b.addEventListener('click', openChat));
   // «Обсудить проект» and similar buttons open this chat once the relay works (the visitor stays on the site);
