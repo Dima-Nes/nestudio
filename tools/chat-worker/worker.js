@@ -39,6 +39,15 @@ function json(data, headers = {}, status = 200) {
 }
 
 const clean = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, max);
+const line = (v, max) => clean(v, max).replace(/[\r\n\t\u2028\u2029]+/g, " ");   // one-line fields cannot fake extra lines
+// IPv6 clients are limited per /64 (one home or phone network), IPv4 per address
+function netKey(ip) {
+  if (!ip.includes(":")) return ip;
+  let [head, tail = ""] = ip.split("::");
+  const h = head ? head.split(":") : [], t = tail ? tail.split(":") : [];
+  const full = ip.includes("::") ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t] : h;
+  return full.slice(0, 4).map(x => parseInt(x || "0", 16).toString(16)).join(":") + "::/64";
+}
 
 async function tg(env, method, body) {
   const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, {
@@ -58,11 +67,11 @@ async function incoming(req, env, cors, origin) {
   if (!ORIGINS.includes(origin)) return json({ ok: false, error: "origin" }, cors, 403);
   const d = await req.json().catch(() => ({}));
   if (d.website) return json({ ok: true }, cors);                       // honeypot: bots fill the hidden field
-  const sid = clean(d.sid, 64), name = clean(d.name, 80), contact = clean(d.contact, 120), text = clean(d.text, 2000), page = clean(d.page, 300);
-  const src = clean(d.src, 300);
+  const sid = clean(d.sid, 64), name = line(d.name, 80), contact = line(d.contact, 120), text = clean(d.text, 2000), page = line(d.page, 300);
+  const src = line(d.src, 300);
   if (!/^[\w-]{8,64}$/.test(sid) || !text || contact.length < 3) return json({ ok: false, error: "fields" }, cors, 400);
   const ip = req.headers.get("CF-Connecting-IP") || "0";
-  if (await limited(env, `rl:${ip}`, 8, 600) || await limited(env, `rs:${sid}`, 40, DAY)) return json({ ok: false, error: "limit" }, cors, 429);
+  if (await limited(env, `rl:${netKey(ip)}`, 8, 600) || await limited(env, "rg", 300, 3600) || await limited(env, `rs:${sid}`, 40, DAY)) return json({ ok: false, error: "limit" }, cors, 429);
   if (!env.CHAT_ID) return json({ ok: false, error: "not configured" }, cors, 503);
 
   const msg = `Сообщение с сайта nestudio.by\nИмя: ${name || "не указано"}\nСвязь: ${contact}\nСтраница: ${page || "–"}\n` +

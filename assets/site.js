@@ -35,7 +35,7 @@
   document.querySelectorAll('.cardimage img').forEach(img => {
     const fail = () => {
       const fb = img.dataset.fallback;
-      img.removeAttribute('srcset');   // the light copy failed or is missing: src (and its fallback) decide
+      if (img.hasAttribute('srcset')) { img.removeAttribute('srcset'); return; }   // the light copy failed: try the full src first
       if (fb && img.src !== fb) { img.src = fb; img.dataset.fallback = ''; return; }
       img.classList.add('broken');
     };
@@ -56,10 +56,10 @@
     works.innerHTML = '';
     const cols = Array.from({length:n}, () => { const d = document.createElement('div'); d.className = 'masonry-col'; works.appendChild(d); return d; });
     const h = new Array(n).fill(0);
+    const w = cols[0].clientWidth || 300;   // the columns are equal (minmax(0,1fr)): one measurement instead of a layout after every card
     visible().forEach((c, i) => {
       let k = 0; for (let j = 1; j < n; j++) if (h[j] < h[k] - 1) k = j;
       cols[k].appendChild(c);
-      const w = cols[k].clientWidth || 300;
       const ar = getComputedStyle(c.querySelector('.cardimage')).aspectRatio.split('/').map(Number);
       h[k] += w * (ar[1] || 1) / (ar[0] || 1) + 60;
       c.classList.remove('is-visible');
@@ -103,7 +103,13 @@
   addEventListener('resize', () => { if (current) fit(); });
 
   // state: 'loading' (spinner) | 'playing' | 'paused' (play button); 'started' hides the cover once the first frame is shown
-  function setState(s){ frame.dataset.state = s; if (s === 'playing') frame.classList.add('started'); }
+  let counted = null;
+  function setState(s){
+    frame.dataset.state = s;
+    if (s !== 'playing') return;
+    frame.classList.add('started');
+    if (current && counted !== current) { counted = current; if (window.nsTrack) nsTrack('video_play', { video: current.dataset.slug || '' }); }
+  }
 
   function ui(poster){
     frame.innerHTML = (poster ? '<img class="pl-cover" src="' + poster + '" alt="">' : '') +
@@ -223,7 +229,7 @@
     let yp = null, alive = true, wantPlay = true, guard = null;
     const create = () => {
       if (!alive) return;
-      yp = new YT.Player(inner, { videoId: id, width: '100%', height: '100%',
+      yp = new YT.Player(inner, { videoId: id, width: '100%', height: '100%', host: 'https://www.youtube-nocookie.com',   // privacy-enhanced mode: no YouTube cookies before a play
         playerVars: { autoplay: 1, start: Math.floor(start || 0), controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, modestbranding: 1, rel: 0, playsinline: 1, origin: location.origin },
         events: {
           onReady: e => { if (wantPlay) e.target.playVideo(); armGuard(); },
@@ -258,8 +264,7 @@
   // start: seconds to play from (a frame of the case study, or ?t= in a link)
   function open(card, start){
     stop();
-    current = card;
-    if (window.nsTrack) nsTrack('video_play', { video: card.dataset.slug || '' });
+    current = card; counted = null;
     const id = card.dataset.id, src = card.dataset.src, vert = card.dataset.vertical === '1';
     ratio = vert ? 9 / 16 : 16 / 9;
     mt.textContent = card.dataset.title;
@@ -430,6 +435,10 @@
       const p = document.createElement('p'); p.textContent = m.text;
       if (m.acts) { const a = document.createElement('span'); a.className = 'acts';
         a.innerHTML = '<a href="https://t.me/nestudiopro" target="_blank" rel="noopener" style="background:#2aabee">Открыть Telegram</a><a href="tel:+375447138869" style="background:#2fb553">Позвонить</a>';
+        if (typeof m.acts === 'string') {   // the visitor's text goes into WhatsApp ready to send
+          const w = document.createElement('a'); w.href = 'https://wa.me/375447138869?text=' + (() => { try { return encodeURIComponent(m.acts); } catch (_) { return encodeURIComponent(m.acts.replace(/[\uD800-\uDFFF]/g, '')); } })(); w.target = '_blank'; w.rel = 'noopener';
+          w.style.background = '#128c7e'; w.textContent = 'Отправить в WhatsApp'; a.appendChild(w);
+        }
         p.appendChild(a); }
       d.appendChild(p);
       const s = document.createElement('small'); s.textContent = (m.from === 'us' ? 'nestudio · ' : '') + time(m.t); d.appendChild(s);
@@ -442,10 +451,17 @@
   }
   function openChat() {
     setMenu(false); if (mail && !mail.hidden) closeMail(); chat.hidden = false; void chat.offsetWidth; chat.classList.add('open');
-    render(); (S.contact ? form.text : form.contact).focus({ preventScroll: true }); poll();
+    render(); (S.contact ? form.text : form.contact).focus({ preventScroll: true }); idle = 0; poll();
   }
   function closeChat() { chat.classList.remove('open'); setTimeout(() => { chat.hidden = true; }, 300); stopPoll(); btn.focus({ preventScroll: true }); }
   document.querySelectorAll('[data-chat-open]').forEach(b => b.addEventListener('click', openChat));
+  // «Обсудить проект» and similar buttons open this chat once the relay works (the visitor stays on the site);
+  // «Написать в Telegram» and @nestudiopro stay Telegram. Without the relay, or with Ctrl/middle click, they lead to Telegram.
+  if (endpoint) document.querySelectorAll('a[href="https://t.me/nestudiopro"]').forEach(a => {
+    if (!/^(Обсудить|Хочу похож)/.test(a.textContent.trim())) return;
+    a.dataset.chatCta = '1';
+    a.addEventListener('click', e => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openChat(); });
+  });
   chat.querySelector('[data-chat-close]').addEventListener('click', closeChat);
   form.text.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
   form.text.addEventListener('input', () => { form.text.style.height = 'auto'; form.text.style.height = Math.min(form.text.scrollHeight, 140) + 'px'; });
@@ -465,18 +481,19 @@
           src: window.nsSource ? nsSource() : '' }) });   // where the visitor came from: ad marks or the referring site (assets/track.js)
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.error || r.status);
-      if (window.nsTrack) nsTrack('chat');
+      if (window.nsTrack && !S.lead) { S.lead = 1; nsTrack('chat'); }   // one conversation = one lead
       S.msgs.push(msg); if (S.msgs.filter(m => m.from === 'me').length === 1) S.msgs.push({ from: 'sys', text: 'Сообщение у нас. Ответим здесь – окно можно закрыть, ответ сохранится, – или напишем на ' + S.contact + '.', t: Date.now() });
-      save(); form.text.value = ''; form.text.style.height = ''; render(); poll();
+      save(); form.text.value = ''; form.text.style.height = ''; render(); idle = 0; poll();
     } catch (x) {
-      err.textContent = 'Не получилось отправить. Ваш текст скопирован – отправьте его в Telegram или позвоните.'; fallback(text, true);
+      err.textContent = 'Не получилось отправить. Ваш текст скопирован – отправьте его в Telegram, WhatsApp или позвоните.'; fallback(text, true);
     } finally { send.disabled = false; }
   });
   function fallback(text, quiet) {
     const body = text + '\n\n' + (S.name ? S.name + ', ' : '') + S.contact;
     if (navigator.clipboard) navigator.clipboard.writeText(body).catch(() => {});
     S.msgs.push({ from: 'me', text, t: Date.now() });
-    S.msgs.push({ from: 'sys', text: 'Онлайн-чат скоро заработает. Пока ваш текст скопирован – отправьте его нам в Telegram @nestudiopro или позвоните: +375 44 713-88-69.', t: Date.now(), acts: true });
+    S.msgs.push({ from: 'sys', text: (quiet ? 'Связь с чатом прервалась. ' : 'Онлайн-чат скоро заработает. ')
+      + 'Ваш текст скопирован – отправьте его нам в Telegram @nestudiopro или WhatsApp, или позвоните: +375 44 713-88-69.', t: Date.now(), acts: Array.from(body).slice(0, 1500).join('') });
     save(); form.text.value = ''; render();
     if (!quiet) err.textContent = '';
   }

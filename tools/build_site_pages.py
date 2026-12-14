@@ -674,14 +674,20 @@ def site_page(parts, slug, s, svc_links):
 
 
 def md(text):
-    """The small markdown of the pages: ## headings, - lists, 1. steps, paragraphs, **bold**, [links](url)."""
+    """The small markdown of the pages: ## and ### headings, - lists, 1. steps, | tables |, paragraphs, **bold**, [links](url)."""
     out = []
     for chunk in re.split(r"\n\s*\n", text.strip()):
         lines = chunk.strip().split("\n")
-        if lines[0].startswith("## "):
-            t = lines[0][3:]; out.append(f'<h2 id="{B.slugify(t)}">{inline(t)}</h2>'); lines = lines[1:]
-            if not lines: continue
-        if all(l.startswith("- ") for l in lines):
+        while lines and re.match(r"#{2,3} ", lines[0]):
+            lvl, t = (3, lines[0][4:]) if lines[0].startswith("### ") else (2, lines[0][3:])
+            out.append(f'<h{lvl} id="{B.slugify(t)}">{inline(t)}</h{lvl}>'); lines = lines[1:]
+        if not lines: continue
+        if all(l.lstrip().startswith("|") for l in lines):
+            rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in lines if not re.match(r"^\s*\|[\s:|-]+\|\s*$", l)]
+            head, body = rows[0], rows[1:]
+            out.append('<div class="table-wrap"><table><thead><tr>' + "".join(f"<th>{inline(c)}</th>" for c in head) + "</tr></thead><tbody>"
+                       + "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in body) + "</tbody></table></div>")
+        elif all(l.startswith("- ") for l in lines):
             out.append("<ul>" + "".join(f"<li>{inline(l[2:])}</li>" for l in lines) + "</ul>")
         elif all(re.match(r"\d+\.\s", l) for l in lines):
             out.append('<ol class="case-steps">' + "".join(f"<li>{inline(re.sub(r'^\d+\.\s+', '', l))}</li>" for l in lines) + "</ol>")
@@ -762,6 +768,59 @@ def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx,
     <figcaption class="lbox-bar"><span id="lboxCap"></span><span id="lboxCount"></span></figcaption>
   </figure>
 </div>''' if 'data-lbox' in showcase else ''}
+
+<script src="/assets/site.js" defer></script>
+</body>
+</html>
+""")
+
+
+POLICY = os.path.join(ROOT, "tools", "privacy_policy.md")
+POLICY_PATH = "politika-konfidentsialnosti/"
+
+
+def policy_page(parts):
+    """/politika-konfidentsialnosti/ from tools/privacy_policy.md (law No. 99-З: the operator publishes its policy on the site)."""
+    if not os.path.exists(POLICY):
+        return None
+    text = open(POLICY, encoding="utf-8").read().replace("\r\n", "\n")
+    meta, body = {}, text
+    if text.startswith("---\n"):
+        head, _, body = text[4:].partition("\n---\n")
+        meta = dict(l.split(": ", 1) for l in head.splitlines() if ": " in l)
+    url = f"{SITE}/{POLICY_PATH}"
+    title, desc = meta.get("title", "Политика конфиденциальности"), meta.get("description", "")
+    aside = [("Оператор", e(C.LEGAL_NAME)), ("УНП", C.UNP), ("Адрес", e(C.ADDRESS)), ("Почта", f'<a href="mailto:{C.EMAIL}">{C.EMAIL}</a>'),
+             ("Редакция", e(meta.get("date", "")))]
+    return B.versioned(B.head(f"{title} | nestudio", desc, url, f"{SITE}/assets/og-cover.png", "website",
+                              ld(url, title, [(title, url)], [])) + f"""<body class="is-loading" data-page="service" data-section="policy">
+{parts['header']}
+
+<main class="page">
+  <section class="portfolio-intro case-intro">
+    <div class="case-text-col">
+      <div class="section-title"><a href="/">nestudio</a> · Документы</div>
+      <h1 class="case-title">{e(title)}</h1>
+      <p class="case-desc">{inline(meta.get("lead", ""))}</p>
+    </div>
+  </section>
+
+  <div class="case-layout">
+    <article class="case-body policy-body">
+{md(body)}
+    </article>
+    <aside class="case-passport" aria-label="Оператор персональных данных">
+      <div class="case-passport-in">
+        <div class="section-title">Оператор</div>
+        <dl>{''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in aside)}</dl>
+      </div>
+    </aside>
+  </div>
+</main>
+
+{parts['footer']}
+
+{parts['modal']}
 
 <script src="/assets/site.js" defer></script>
 </body>
@@ -953,6 +1012,12 @@ def build(parts, cards):
         write(f"3d-makety/{m['slug']}/", model_page(parts, m, svc_links))
         pages.append((f"3d-makety/{m['slug']}/", m["h1"], m["desc"]))
 
+    # privacy policy (tools/privacy_policy.md); in the sitemap, not in llms.txt
+    policy = policy_page(parts)
+    if policy:
+        write(POLICY_PATH, policy)
+        pages.append((POLICY_PATH, "Политика конфиденциальности", ""))
+
     # llms.txt: a plain summary for AI assistants; llms-full.txt: the same plus the full texts of the pages
     best = [s for s in ["foresto-biznes-tsentr-palatstso-reklamnyy-rolik", "tehneks-promyshlennyy-rolik", "farmatsevt-alisa-obuchenie-personala", "marsel-hug-sportivnyy-klip-s-anime-vstavkami",
                         "srdouble-lift", "znay-ih-v-litso-sotsialnyy-eko-rolik", "yasik-u-kraine-vershau-pilotnaya-seriya", "geely-ex5-samokat-dlya-goroda", "gimn-kompanii-nobel", "korol-peschery-personazh"] if s in by]
@@ -986,7 +1051,7 @@ def build(parts, cards):
         f.write("\n".join(txt))
 
     # the full version: every page's text as markdown, so an assistant can answer from it without opening the pages
-    full = [txt[0] + " – полная версия для ИИ-ассистентов", ""] + txt[2:txt.index("## Услуги")]
+    full = [txt[0] + " – полная версия для ИИ-ассистентов", ""] + [l for l in txt[2:txt.index("## Услуги")] if "llms-full.txt" not in l]
     full += ["## Услуги видеопродакшна", ""]
     for k, (name, title, desc, h1, lead, cats, featured, body, faq) in SERVICES.items():
         full += [f"### {h1}", f"Страница: {SITE}/uslugi/{k}/", "", plain(lead), "", absolute(body.replace("## ", "#### ")), ""]
@@ -999,8 +1064,8 @@ def build(parts, cards):
     full += [f"- **{q}** {plain(a)}" for q, a in SITES_FAQ] + [""]
     for k, v in SITES.items():
         full += [f"### {v['h1']}", f"Страница: {SITE}/sayty/{k}/" + (f" · сайт: {v['url']}" if v["url"] else ""), "",
-                 f"Заказчик: {v['client']}. Тип: {v['kind']}. Год: {v['year']}.", "", f"Задача. {v['task']}", "",
-                 "Что сделали:"] + [f"- {d}" for d in v["did"]] + ["", f"Результат. {v['result']}", ""]
+                 f"Заказчик: {v['client']}. Тип: {v['kind']}. Год: {v['year']}.", "", f"Задача. {absolute(v['task'])}", "",
+                 "Что сделали:"] + [f"- {absolute(d)}" for d in v["did"]] + ["", f"Результат. {absolute(v['result'])}", ""]
     full += ["## 3D-макеты и дизайн-концепции", f"Страница: {SITE}/3d-makety/", "", M_HUB["desc"], "", "### Как строится работа"]
     full += [f"{i + 1}. **{t}.** {d}" for i, (_, t, d) in enumerate(M_STEPS)] + ["", "### Частые вопросы"]
     full += [f"- **{q}** {plain(a)}" for q, a in M_FAQ] + [""]

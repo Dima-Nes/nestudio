@@ -5,4 +5,4 @@ compatibility_date = "2026-11-01"
 
 [[kv_namespaces]]
 binding = "CHAT"
-id = "PUT_KV_ID_HERE"   # npx wrangler kv namespace create CHAT  -> paste the id
+id = "5fffb97eb332480abac190c1104e74a9"   # npx wrangler kv namespace create CHAT  -> paste the id

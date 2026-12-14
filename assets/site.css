@@ -7,7 +7,7 @@
 :root {
 	--bg: #efefec;
 	--text: #111111;
-	--muted: #7d7d78;
+	--muted: #6b6b66;   /* 4.6:1 on the page background – readable grey text (was #7d7d78, 3.6:1) */
 	--card: #dcdcd7;
 	--surface: #f6f6f3;
 	--surface-border: #e5e5df;
@@ -3069,9 +3069,9 @@ body.dark .cardimage .ph{background:radial-gradient(circle at 80% 15%,rgba(212,1
 .works,.masonry-col{gap:18px}
 .page{width:min(1480px,calc(100% - 24px))}
 @media (max-width:760px){.works,.masonry-col{gap:10px}.cardtitle{font-size:14px}.cardmeta{display:none}.badge{font-size:10px;padding:5px 7px}}
-.carddate{font-size:11px;color:var(--muted);margin-top:4px;opacity:.8}
+.carddate{font-size:11px;color:var(--muted);margin-top:4px}
 .cardimage::after{z-index:2}
-.filter-btn .cnt{opacity:.55;font-size:11px;margin-left:3px}
+.filter-btn .cnt{font-size:11px;font-weight:400;margin-left:3px}   /* full grey: dimmed numbers were unreadable */
 .works{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
 /* modal */
 .vmodal{position:fixed;inset:0;z-index:200000;display:none;align-items:center;justify-content:center;
@@ -3587,3 +3587,18 @@ html:has(.vmodal.open) .mailbox{display:none}
 .ns-consent-b{display:flex;flex-wrap:wrap;gap:8px}
 .ns-consent .ghost{background:transparent;color:inherit;border-color:var(--surface-border);box-shadow:none}
 @media (max-width:700px){.ns-consent{left:10px;right:10px;max-width:none;bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
+
+/* homepage h1: the kicker line and the three big words form one heading (search engines read the services and the city) */
+.portfolio-h1{margin:0;font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit}
+.portfolio-h1 .section-title,.portfolio-h1 .portfolio-title{display:block}
+
+/* footer: cookie settings look like the links next to them */
+.footer-cookie{appearance:none;-webkit-appearance:none;border:0;padding:0;background:none;font:inherit;color:var(--text);cursor:pointer}
+.footer-cookie[hidden]{display:none}
+.chat-note a{color:inherit;text-decoration:underline}
+
+/* tables in text pages (the privacy policy: cookies and storage) */
+.table-wrap{overflow-x:auto;margin:6px 0 22px;-webkit-overflow-scrolling:touch}
+.case-body table{width:100%;min-width:560px;border-collapse:collapse;font-size:14px;line-height:1.45}
+.case-body th,.case-body td{padding:9px 14px 9px 0;border-bottom:1px solid var(--surface-border);text-align:left;vertical-align:top}
+.case-body th{font-size:12px;font-weight:var(--fw-medium);color:var(--muted);text-transform:uppercase;letter-spacing:var(--tracking-label)}

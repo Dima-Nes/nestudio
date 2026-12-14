@@ -21,12 +21,13 @@ VK_PIXEL_ID = ""       # пиксель VK Рекламы (счётчик Top.Ma
 # How counters start: "off" – at once, no banner; "notice" – at once plus a cookie notice with a refusal;
 # "opt-in" – only after «Принять» in the cookie notice. The notice needs a privacy policy page.
 CONSENT = "off"
-PRIVACY_URL = ""       # страница политики конфиденциальности, например "/politika-konfidentsialnosti/" – ссылка в уведомлении о cookie
+PRIVACY_URL = "/politika-konfidentsialnosti/"   # страница политики (tools/privacy_policy.md) – ссылка в уведомлении о cookie
 
 # ---------------------------------------------------------------- the studio
 PHONE, PHONE_HUMAN = "+375447138869", "+375 44 713-88-69"
 EMAIL, TELEGRAM = "nestudiowork@gmail.com", "https://t.me/nestudiopro"
 LEGAL_NAME, UNP = "ООО «Нестудио»", "194055643"
+ADDRESS = "220117, г. Минск, пр-т Газеты Звязда, д. 16, пом. 26"   # место нахождения по ЕГР
 HOURS = ("09:00", "21:00")          # every day – as in the Yandex Business card
 # Profiles of the same studio elsewhere: search engines and AI assistants join them into one company.
 SAME_AS = [

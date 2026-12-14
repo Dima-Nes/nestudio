@@ -266,7 +266,7 @@ def video_ld(card, slug, title, desc, case=None):
         v["@id"] = f"{url}#video"
         if case["faq"]:
             graph.append({"@type": "FAQPage", "mainEntity": [
-                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in case["faq"]]})
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": md_plain(a)}} for q, a in case["faq"]]})
     if src == "yt":
         v["embedUrl"] = f"https://www.youtube.com/embed/{vid}"
     elif src == "gd":
@@ -359,12 +359,20 @@ def case_section(case):
 """
 
 
+def md_plain(t):
+    """Markdown answer -> plain text for JSON-LD: [text](/url) -> text, **b** / *i* -> b / i."""
+    t = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", t)
+    return re.sub(r"\*{1,2}([^*]+)\*{1,2}", r"\1", t)
+
+
 def page(card, slug, related, parts, cats):
     title, desc = attr(card, "data-title"), attr(card, "data-long")
     tag, date = attr(card, "data-tag"), attr(card, "data-date")
     vertical = attr(card, "data-vertical") == "1"
     cat = attr(card, "data-cats").split()[0]
     own = rooted(card).replace(" reveal", "", 1)
+    # the hero is the page's main picture: full-size file at once, not the light grid copy, not lazy
+    own = re.sub(r'\s(?:srcset|sizes)="[^"]*"', "", own).replace(' loading="lazy"', ' fetchpriority="high"', 1)
     grid = "\n".join(rooted(c) for c in related)
     case = read_case(slug)
     meta = case["meta"] if case else {}

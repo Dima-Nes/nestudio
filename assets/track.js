@@ -27,7 +27,7 @@
     const q = new URLSearchParams(location.search), rec = {};
     KEYS.forEach(k => { const v = q.get(k); if (v) rec[k] = v.slice(0, 150); });
     let ref = '';
-    try { const r = new URL(document.referrer); if (r.host && r.host !== location.host) ref = r.origin + r.pathname; } catch (e) {}
+    try { const r = new URL(document.referrer); if (r.host && r.host !== location.host) ref = /^https?:$/.test(r.protocol) ? r.origin + r.pathname : r.protocol + '//' + r.host + '/'; } catch (e) {}
     if (ref) rec.ref = ref.slice(0, 200);
     if (Object.keys(rec).length) {
       rec.page = location.pathname.slice(0, 120); rec.t = Date.now();
@@ -38,7 +38,7 @@
   } catch (e) {}
   const describe = r => {
     if (!r) return '';
-    const src = r.utm_source || (r.yclid ? 'yandex' : r.gclid ? 'google' : r.fbclid ? 'facebook' : '');
+    const src = r.utm_source || (r.yclid ? 'yandex' : r.gclid ? 'google' : r.fbclid ? 'facebook' : r._openstat ? 'openstat' : (r.utm_medium || r.utm_campaign || r.utm_content || r.utm_term) ? '(utm)' : '');
     const out = [];
     if (src) out.push([src, r.utm_medium || (r.yclid || r.gclid ? 'cpc' : ''), r.utm_campaign, r.utm_content, r.utm_term].filter(Boolean).join(' / '));
     if (r.ref) { try { out.push('переход с ' + new URL(r.ref).host.replace(/^www\./, '')); } catch (e) {} }
@@ -62,7 +62,19 @@
 
   // ---------- counters ----------
   let started = false;
-  const load = (src, attrs) => { const s = document.createElement('script'); s.async = true; s.src = src; Object.assign(s, attrs || {}); document.head.appendChild(s); };
+  // counters start once the page is parsed and the browser has a free moment (at most 1 s later): the first screen
+  // is not slowed, and a visitor who leaves after a few seconds is still counted (ad clicks and visits match)
+  const later = f => {
+    const go = () => (window.requestIdleCallback || (g => setTimeout(g, 200)))(f, { timeout: 1000 });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true }); else go();
+  };
+  const load = (src, attrs) => later(() => { if (!allowed()) return; const s = document.createElement('script'); s.async = true; s.src = src; Object.assign(s, attrs || {}); document.head.appendChild(s); });
+  const dropCookies = () => {   // a refusal after the counters started: remove their cookies on this site
+    document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => /^(_ym|_ga|_gid|_gcl|_fbp|_fbc|tmr_)/.test(n)).forEach(n => {
+      ['', location.hostname, '.' + location.hostname.replace(/^www\./, '')].forEach(d =>
+        document.cookie = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + (d ? '; domain=' + d : ''));
+    });
+  };
   function start() {
     if (started || !any) return; started = true;
     if (cfg.ym) {
@@ -94,7 +106,7 @@
   const CONTACTS = ['call', 'telegram', 'whatsapp', 'viber', 'email'];
   const recent = {};
   function track(goal, params) {
-    if (!goal || !started) return;
+    if (!goal || !started || !allowed()) return;
     const now = Date.now(); if (recent[goal] && now - recent[goal] < 1500) return; recent[goal] = now;   // double taps
     const hard = goal === 'lead' || goal === 'chat', soft = CONTACTS.includes(goal);
     try {
@@ -120,20 +132,23 @@
     : /^mailto:|\/\/mail\.google\.com\/mail/i.test(h) ? 'email' : '';
   const onTap = e => {
     const a = e.target.closest && e.target.closest('a[href]');
-    if (a) { const g = which(a.getAttribute('href') || ''); if (g) track(g, { page: location.pathname }); return; }
+    if (a) { if (a.dataset.chatCta && e.type === 'click' && !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return; const g = which(a.getAttribute('href') || ''); if (g) track(g, { page: location.pathname }); return; }
     if (e.target.closest && e.target.closest('[data-mail-copy]')) track('email', { page: location.pathname });
   };
   document.addEventListener('click', onTap, true);
-  document.addEventListener('auxclick', onTap, true);
+  document.addEventListener('auxclick', e => { if (e.button === 1) onTap(e); }, true);   // middle click only
 
   // ---------- cookie notice (only when consent is "notice" or "opt-in") ----------
   function notice() {
+    if (document.querySelector('.ns-consent')) return;
     const box = document.createElement('div');
     box.className = 'ns-consent'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Cookie и аналитика');
     const p = document.createElement('p');
+    const names = [cfg.ym && 'Яндекс Метрика', cfg.ga && 'Google Analytics', cfg.aw && 'Google Ads', cfg.fb && 'пиксель Meta', cfg.vk && 'VK Реклама'].filter(Boolean).join(', ');
+    const kind = cfg.aw || cfg.fb || cfg.vk ? 'аналитики и рекламы' : 'аналитики';
     p.textContent = mode === 'opt-in'
-      ? 'Мы используем cookie и сервисы аналитики (Яндекс Метрика, Google Analytics), чтобы понимать, какие работы и страницы полезны. Включить их?'
-      : 'Сайт использует cookie и сервисы аналитики (Яндекс Метрика, Google Analytics), чтобы понимать, какие работы и страницы полезны.';
+      ? 'Мы используем cookie и сервисы ' + kind + ' (' + names + '), чтобы понимать, какие работы и страницы полезны. Включить их?'
+      : 'Сайт использует cookie и сервисы ' + kind + ' (' + names + '), чтобы понимать, какие работы и страницы полезны.';
     if (cfg.policy) { const a = document.createElement('a'); a.href = cfg.policy; a.textContent = 'Подробнее'; p.append(' ', a); }
     const row = document.createElement('div'); row.className = 'ns-consent-b';
     const btn = (text, val, ghost) => {
@@ -141,7 +156,7 @@
       b.addEventListener('click', () => {
         ls.set('ns_consent', val); box.remove();
         if (val === 1) start();
-        else if (started && cfg.ga) window['ga-disable-' + cfg.ga] = true;   // refused after the counters started
+        else if (started) { if (cfg.ga) window['ga-disable-' + cfg.ga] = true; dropCookies(); location.reload(); }   // refused after the counters started: reload, so no counter keeps running on this page
       });
       return b;
     };
@@ -150,7 +165,10 @@
   }
 
   if (allowed()) start();
-  if (any && mode !== 'off' && choice === null) {
-    if (document.body) notice(); else document.addEventListener('DOMContentLoaded', notice);
+  const ready = f => { if (document.body) f(); else document.addEventListener('DOMContentLoaded', f); };
+  if (any && mode !== 'off') {
+    if (choice === null) ready(notice);
+    window.nsConsentOpen = notice;
+    ready(() => document.querySelectorAll('[data-consent-open]').forEach(b => { b.hidden = false; b.addEventListener('click', notice); }));
   }
 })();

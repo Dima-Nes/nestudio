@@ -1,3 +1,6 @@
 .DS_Store
 __pycache__/
 cdn-work/
+
+# wrangler cache of the chat relay
+.wrangler/
