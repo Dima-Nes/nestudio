@@ -463,6 +463,11 @@
     if (kb > 80 && chat.contains(document.activeElement)) document.activeElement.scrollIntoView({ block: 'nearest' });
   }
   if (vv) { vv.addEventListener('resize', fitKeyboard); vv.addEventListener('scroll', fitKeyboard); }
+  // moving between fields re-lays the window: keep the header and the latest messages in view
+  chat.addEventListener('focusin', () => requestAnimationFrame(() => {
+    if (chat.scrollHeight <= chat.clientHeight + 1) chat.scrollTop = 0;
+    log.scrollTop = log.scrollHeight;
+  }));
   function closeChat() { chat.classList.remove('open'); setTimeout(() => { chat.hidden = true; }, 300); stopPoll(); btn.focus({ preventScroll: true }); }
   document.querySelectorAll('[data-chat-open]').forEach(b => b.addEventListener('click', openChat));
   // «Обсудить проект» and similar buttons open this chat once the relay works (the visitor stays on the site);
