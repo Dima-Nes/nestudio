@@ -1,39 +1,39 @@
 {
  "/": {
   "date": "2026-12-17",
-  "hash": "f29082ecf7779239"
+  "hash": "8d621fdbafa38b64"
  },
  "3d-makety/": {
   "date": "2026-12-17",
-  "hash": "48c27e9dfa81627a"
+  "hash": "2b46d268385cdeaa"
  },
  "3d-makety/detskiy-sad-talgar/": {
-  "date": "2026-12-13",
-  "hash": "7d52b3bf64da5ead"
+  "date": "2026-12-17",
+  "hash": "3fbc1eb1a77fc6f5"
  },
  "3d-makety/kofeynya-i-launzh/": {
-  "date": "2026-12-13",
-  "hash": "ad6031348cb85b5a"
+  "date": "2026-12-17",
+  "hash": "7e25acb22f4e30c2"
  },
  "3d-makety/logisticheskiy-kompleks-svh/": {
-  "date": "2026-12-13",
-  "hash": "8c09ac227b9d66e6"
+  "date": "2026-12-17",
+  "hash": "529a5d41fffcb459"
  },
  "3d-makety/ofis-saulet/": {
-  "date": "2026-12-13",
-  "hash": "9ec0162e1b72de76"
+  "date": "2026-12-17",
+  "hash": "b16589c05afdceb0"
  },
  "3d-makety/stolovaya-i-vip-zal/": {
-  "date": "2026-12-13",
-  "hash": "794b6e114245dd28"
+  "date": "2026-12-17",
+  "hash": "aa99550b24ede22c"
  },
  "klienty/": {
   "date": "2026-12-13",
   "hash": "0922c06aa3f6d29f"
  },
  "o-studii/": {
-  "date": "2026-12-13",
-  "hash": "857c8523a3bdb457"
+  "date": "2026-12-17",
+  "hash": "a4730d8a990c0937"
  },
  "politika-konfidentsialnosti/": {
   "date": "2026-12-14",
@@ -41,74 +41,78 @@
  },
  "sayty/": {
   "date": "2026-12-17",
-  "hash": "b84cf128c8d61f5f"
+  "hash": "777c5a1d0e81df4f"
  },
  "sayty/electroport/": {
-  "date": "2026-12-13",
-  "hash": "aec52dacf7a73757"
+  "date": "2026-12-17",
+  "hash": "a67bb100cfcd76d4"
  },
  "sayty/gomel-kadet/": {
-  "date": "2026-12-13",
-  "hash": "786c70e725309fdb"
+  "date": "2026-12-17",
+  "hash": "93e2ed73bb109fbf"
  },
  "sayty/kobrinhim/": {
-  "date": "2026-12-13",
-  "hash": "d5f1974158d2c2b2"
+  "date": "2026-12-17",
+  "hash": "749bd9f6b2c03647"
  },
  "sayty/ncdodim/": {
-  "date": "2026-12-13",
-  "hash": "34ba78785dc51348"
+  "date": "2026-12-17",
+  "hash": "baa0cfa5069abf58"
  },
  "sayty/senza-lancette/": {
-  "date": "2026-12-13",
-  "hash": "4dfa063f2da94df1"
+  "date": "2026-12-17",
+  "hash": "ad537fa799472fde"
  },
  "sayty/srdouble/": {
-  "date": "2026-12-13",
-  "hash": "ab52807d279c57f5"
+  "date": "2026-12-17",
+  "hash": "edd066c990d37ab4"
  },
  "sayty/wms/": {
-  "date": "2026-12-13",
-  "hash": "201b48c7255da0e9"
+  "date": "2026-12-17",
+  "hash": "b64403c9cf5ba29c"
  },
  "uslugi/": {
-  "date": "2026-12-13",
-  "hash": "19165309ac710b2d"
+  "date": "2026-12-17",
+  "hash": "da568c2fb36ac16c"
  },
  "uslugi/ai-avatar/": {
-  "date": "2026-12-13",
-  "hash": "1023a19f31e64be8"
+  "date": "2026-12-17",
+  "hash": "a4f3ab51c39cf413"
  },
  "uslugi/animatsiya/": {
-  "date": "2026-12-13",
-  "hash": "bedf818d02f3c082"
+  "date": "2026-12-17",
+  "hash": "1dc8bc4be4f496bf"
+ },
+ "uslugi/ii-video/": {
+  "date": "2026-12-17",
+  "hash": "b393893ec1d2a86a"
  },
  "uslugi/korporativnoe-video/": {
   "date": "2026-12-17",
-  "hash": "7a95f734b421d20f"
+  "hash": "5fffdd2effb97e99"
  },
  "uslugi/muzykalnyy-klip/": {
-  "date": "2026-12-13",
-  "hash": "018664d6f2c4bc53"
+  "date": "2026-12-17",
+  "hash": "54d44229eff6a748"
  },
  "uslugi/pesnya-pozdravlenie/": {
-  "date": "2026-12-13",
-  "hash": "61b7aed84f5aa1b2"
+  "date": "2026-12-17",
+  "hash": "ef77742e9968cb8c"
  },
  "uslugi/reklamnyy-rolik/": {
-  "date": "2026-12-13",
-  "hash": "6e209183a3a7865e"
+  "date": "2026-12-17",
+  "hash": "fa99683c7b0a694b"
  },
  "uslugi/video-dlya-farmatsevtiki/": {
-  "date": "2026-12-13",
-  "hash": "dd9c1a829f3f2486"
+  "date": "2026-12-17",
+  "hash": "91135b33e9d7a6b0"
  },
  "uslugi/video-dlya-nedvizhimosti/": {
-  "date": "2026-12-13",
-  "hash": "c3e7996f7508ef87"
+  "date": "2026-12-17",
+  "hash": "a14801397c475020"
  },
  "uslugi/videosemka/": {
-  "date": "2026-12-13",
-  "hash": "45f99e18b386dd76"
+  "date": "2026-12-17",
+  "hash": "8e6f0ff765d21b9f"
  }
 }

@@ -26,8 +26,11 @@ DIRECTIONS = [
 ]
 
 # Questions people ask search engines and AI assistants; shown on the portfolio (with FAQPage markup) and in llms.txt.
-# Answers: facts only, no prices, short dash only. [text](/link) becomes a link on the page.
+# Answers: facts only, short dash only; prices – only the approved «from» prices (PRICES in build_site_pages.py).
+# [text](/link) becomes a link on the page.
 HOME_FAQ = [
+  ("Сколько стоит рекламный ролик или сайт в nestudio?",
+   "Цены «от»: [ИИ-ролик](/uslugi/ii-video/) – от 1 500 BYN, [рекламный ролик со съёмкой](/uslugi/reklamnyy-rolik/) – от 2 500 BYN, [фильм о компании](/uslugi/korporativnoe-video/) – от 4 000 BYN, [лендинг](/sayty/) – от 700 BYN, корпоративный сайт – от 1 800 BYN. Точную смету считаем после брифа, раскадровку ролика или демо сайта показываем до договора бесплатно. Работаем по договору с ООО «Нестудио», оплата в белорусских рублях."),
   ("Где заказать рекламный ролик в Минске?",
    "В студии nestudio. Делаем рекламные и имиджевые ролики для телевидения, экранов в ТРЦ и жилых комплексах, соцсетей и таргета: съёмка, AI-видео или их сочетание, своя музыка и озвучка. Подробнее – на странице [«Рекламный ролик»](/uslugi/reklamnyy-rolik/)."),
   ("Кто делает сайты для компаний и государственных организаций в Беларуси?",
