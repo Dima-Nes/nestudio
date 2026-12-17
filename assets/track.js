@@ -86,7 +86,8 @@
       window.dataLayer = window.dataLayer || []; window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
       window.gtag('js', new Date());
       if (cfg.ga) window.gtag('config', cfg.ga);
-      if (cfg.aw) window.gtag('config', cfg.aw);
+      // Ads tag only counts the requests that came after an ad (the purpose in the privacy policy): no remarketing lists
+      if (cfg.aw) window.gtag('config', cfg.aw, { allow_ad_personalization_signals: false });
       load('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(cfg.ga || cfg.aw));
     }
     if (cfg.fb && !window.fbq) {
@@ -145,10 +146,12 @@
     box.className = 'ns-consent'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Cookie и аналитика');
     const p = document.createElement('p');
     const names = [cfg.ym && 'Яндекс Метрика', cfg.ga && 'Google Analytics', cfg.aw && 'Google Ads', cfg.fb && 'пиксель Meta', cfg.vk && 'VK Реклама'].filter(Boolean).join(', ');
-    const kind = cfg.aw || cfg.fb || cfg.vk ? 'аналитики и рекламы' : 'аналитики';
-    p.textContent = mode === 'opt-in'
-      ? 'Мы используем cookie и сервисы ' + kind + ' (' + names + '), чтобы понимать, какие работы и страницы полезны. Включить их?'
-      : 'Сайт использует cookie и сервисы ' + kind + ' (' + names + '), чтобы понимать, какие работы и страницы полезны.';
+    const ads = cfg.aw || cfg.fb || cfg.vk, kind = ads ? 'аналитики и рекламы' : 'аналитики';
+    const why = ads ? 'какая реклама и какие страницы полезны' : 'какие работы и страницы полезны';
+    // who receives the data (law No. 99-З: the visitor is told before consenting); a counter abroad means a cross-border transfer
+    const to = [...new Set([(cfg.ga || cfg.aw) && 'Google LLC (США)', cfg.fb && 'Meta Platforms, Inc. (США)', cfg.ym && 'ООО «Яндекс» (Россия)', cfg.vk && 'ООО «ВК» (Россия)'].filter(Boolean))].join(', ');
+    p.textContent = (mode === 'opt-in' ? 'Мы используем' : 'Сайт использует') + ' cookie и сервисы ' + kind + ' (' + names + '), чтобы понимать, ' + why + '.'
+      + (to ? ' Данные ' + (to.includes('), ') ? 'получат ' : 'получит ') + to + '.' : '') + (mode === 'opt-in' ? ' Включить?' : '');
     if (cfg.policy) { const a = document.createElement('a'); a.href = cfg.policy; a.textContent = 'Подробнее'; p.append(' ', a); }
     const row = document.createElement('div'); row.className = 'ns-consent-b';
     const btn = (text, val, ghost) => {
