@@ -12,8 +12,8 @@ import json
 SITE = "https://nestudio.by"
 
 # ---------------------------------------------------------------- counters and pixels
-METRIKA_ID = ""        # Яндекс Метрика: номер счётчика, например "98765432"
-GA4_ID = ""            # Google Analytics 4: "G-XXXXXXXXXX"
+METRIKA_ID = "115218125"        # Яндекс Метрика: номер счётчика, например "98765432"
+GA4_ID = "G-64QKD4E527"            # Google Analytics 4: "G-XXXXXXXXXX"
 GOOGLE_ADS_ID = "AW-18643134282"     # Google Ads: "AW-XXXXXXXXX" (если конверсии ставим прямо в Ads, а не через GA4)
 GOOGLE_ADS_LABELS = {"lead": "PdW6CO7wuc8dEMrO3rlF", "contact": "fIBwCPHwuc8dEMrO3rlF"}   # метки конверсий Ads для заявки и для любого контакта
 META_PIXEL_ID = ""     # пиксель Meta (Instagram, Facebook)
