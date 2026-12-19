@@ -19,7 +19,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "media", "sites");
 mkdirSync(OUT, { recursive: true });
 
-const CHROME = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find(existsSync);
+const CHROME = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium",
+  "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"].find(existsSync);
 const profile = mkdtempSync(join(tmpdir(), "shots-"));
 const port = 9300 + Math.floor(Math.random() * 500);
 const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
@@ -67,8 +68,14 @@ const d = await shot("d", 1440, 900, false);
 const m = await shot("m", 390, 844, true);
 ws.close(); chrome.kill();
 
-execFileSync("cwebp", ["-quiet", "-q", "80", "-resize", "1280", "0", d, "-o", join(OUT, `${slug}-d.webp`)]);
-execFileSync("cwebp", ["-quiet", "-q", "80", "-resize", "500", "0", m, "-o", join(OUT, `${slug}-m.webp`)]);
-execFileSync("sips", ["-s", "format", "jpeg", "-s", "formatOptions", "82", "-Z", "1440", d, "--out", join(OUT, `${slug}-d.jpg`)], { stdio: "ignore" });
+const has = cmd => { try { execFileSync(process.platform === "win32" ? "where" : "which", [cmd], { stdio: "ignore" }); return true; } catch { return false; } };
+if (has("cwebp") && has("sips")) {
+  execFileSync("cwebp", ["-quiet", "-q", "80", "-resize", "1280", "0", d, "-o", join(OUT, `${slug}-d.webp`)]);
+  execFileSync("cwebp", ["-quiet", "-q", "80", "-resize", "500", "0", m, "-o", join(OUT, `${slug}-m.webp`)]);
+  execFileSync("sips", ["-s", "format", "jpeg", "-s", "formatOptions", "82", "-Z", "1440", d, "--out", join(OUT, `${slug}-d.jpg`)], { stdio: "ignore" });
+} else {   // Windows and others: the same three files with Pillow (pip install pillow)
+  const py = `import sys\nfrom PIL import Image\nd,m,o,s=sys.argv[1:5]\nim=Image.open(d).convert("RGB")\nim.resize((1280,round(im.height*1280/im.width)),Image.LANCZOS).save(f"{o}/{s}-d.webp",quality=80,method=6)\nim.resize((1440,round(im.height*1440/im.width)),Image.LANCZOS).save(f"{o}/{s}-d.jpg",quality=82,optimize=True)\nmm=Image.open(m).convert("RGB")\nmm.resize((500,round(mm.height*500/mm.width)),Image.LANCZOS).save(f"{o}/{s}-m.webp",quality=80,method=6)\n`;
+  execFileSync(process.platform === "win32" ? "python" : "python3", ["-c", py, d, m, OUT, slug], { stdio: "inherit" });
+}
 rmSync(profile, { recursive: true, force: true });
 console.log(`media/sites/${slug}-d.webp, ${slug}-m.webp, ${slug}-d.jpg`);
