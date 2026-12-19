@@ -751,7 +751,7 @@ def dir_tiles(active, on_home=False):
                 f'<button class="ds-arr ds-next" type="button" aria-label="Вперёд" tabindex="-1">→</button></div>') if items else ""
         return (f'      <div class="dir-tile dir-{d["key"]}{" is-current" if here else ""}">'
                 f'<a class="dir-text" href="{href(d)}"{" aria-current=\"page\"" if here else ""}>'
-                f'<span class="dir-kicker">Направление {i + 1:02d}{" · вы здесь" if here else ""}{count(d)}</span>'
+                f'<span class="dir-kicker">Направление {i + 1:02d}{count(d)}</span>'
                 f'<span class="dir-head"><span class="dir-name">{e(d["name"])}</span><span class="dir-go" aria-hidden="true">{"↓" if here else "→"}</span></span>'
                 f'<span class="dir-desc">{e(d["desc"])}</span></a>{band}</div>')
 

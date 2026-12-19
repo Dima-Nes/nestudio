@@ -3612,21 +3612,20 @@ html:has(.vmodal.open) .mailbox{display:none}
 
 /* Tiles of the lines of work with a strip of ALL the works: the strip scrolls sideways (swipe, drag, arrows – assets/site.js),
    a frame opens its work, the tile the visitor is in is dark. Frames keep their shape (16:9, 9:16), nothing is cut. */
-.dirs .dir-tile{flex-direction:column;justify-content:flex-start;gap:14px;min-height:0;padding:18px 0 16px}
+.dirs .dir-tile{min-width:0;flex-direction:column;justify-content:flex-start;gap:14px;min-height:0;padding:18px 0 16px}
 .dirs .dir-tile:hover{transform:none}
 .dirs .dir-text{flex:0 0 auto;padding:0 18px;color:inherit}
 .dirs .dir-desc{max-width:none}
 .dir-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .dir-go{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;font-size:15px;line-height:1;transition:background var(--transition-base),color var(--transition-base)}
 .dir-text:hover .dir-go{background:var(--text);color:var(--surface)}
-/* the tile the visitor is in: raised on the site's own neutral palette (like the active pill in the header switch),
-   the others step back a little; works the same in light and dark themes */
-.dirs .dir-tile:not(.is-current){background:transparent;border-color:var(--line)}
-.dirs .dir-tile:not(.is-current):hover{background:var(--surface);border-color:var(--surface-border)}
-.dirs .dir-tile.is-current{background:var(--nav-active);border-color:var(--surface-border);box-shadow:var(--shadow-strong)}
-.dirs .dir-tile.is-current .dir-kicker{color:var(--text);font-weight:var(--fw-medium)}
-.dirs .dir-tile.is-current .dir-kicker::before{content:"";display:inline-block;width:6px;height:6px;margin:0 7px 1px 0;border-radius:50%;background:var(--text);vertical-align:middle}
-.dirs .dir-tile.is-current .dir-go{background:var(--surface-strong);border-color:var(--surface-strong);color:var(--surface-strong-text)}
+/* the tile the visitor is in: a 2 px frame and a «Вы здесь» label on its top edge;
+   dark grey in the light theme, light in the dark theme; the other tiles stay as they are */
+.dirs{--dir-hl:#4a4a46}
+body.dark .dirs{--dir-hl:#e9eaee}
+.dirs .dir-tile.is-current{overflow:visible;border:2px solid var(--dir-hl);box-shadow:none}
+.dirs .dir-tile.is-current::after{content:"Вы здесь";position:absolute;top:-11px;left:16px;padding:3px 10px;border-radius:var(--radius-pill);background:var(--dir-hl);color:var(--surface);font-size:11px;line-height:1.2;font-weight:var(--fw-medium);letter-spacing:.02em;pointer-events:none}
+.dirs .dir-tile.is-current .dir-kicker{color:var(--muted)}
 .dir-strip-wrap{position:relative;margin-top:auto}
 .dir-strip{--ds-h:128px;display:flex;gap:8px;height:var(--ds-h);padding:0 18px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 46px),transparent)}
 .dir-strip::-webkit-scrollbar{display:none}
@@ -3647,7 +3646,8 @@ html:has(.vmodal.open) .mailbox{display:none}
 .dir-tile:hover .ds-arr{opacity:1}
 @media (hover:none){.ds-arr{display:none}}
 @media (max-width:640px){
-  .dirs:has(.dir-strip){grid-template-columns:1fr}
+  .dirs:has(.dir-strip){grid-template-columns:minmax(0,1fr)}
+  .dirs:has(.dir-strip) .dir-tile:last-child{grid-column:auto}
   .dirs .dir-tile{padding:14px 0 12px;gap:10px}
   .dirs .dir-text{padding:0 14px}
   .dir-go{width:30px;height:30px;font-size:14px}
