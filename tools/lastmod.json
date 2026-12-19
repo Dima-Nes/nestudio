@@ -1,31 +1,51 @@
 {
  "/": {
   "date": "2026-12-19",
-  "hash": "82c593919d0c924f"
+  "hash": "fb88f0c59026ec42"
  },
  "3d-makety/": {
   "date": "2026-12-19",
-  "hash": "b1a162fbba4db537"
+  "hash": "e2dc416e1a6f35e2"
  },
  "3d-makety/detskiy-sad-talgar/": {
-  "date": "2026-12-17",
-  "hash": "3fbc1eb1a77fc6f5"
+  "date": "2026-12-19",
+  "hash": "ea6b75729d72f1a7"
  },
  "3d-makety/kofeynya-i-launzh/": {
-  "date": "2026-12-17",
-  "hash": "7e25acb22f4e30c2"
+  "date": "2026-12-19",
+  "hash": "e99931c206b2717d"
+ },
+ "3d-makety/kvartira-krasnogorsk/": {
+  "date": "2026-12-19",
+  "hash": "da6dd70f6ad0d3db"
  },
  "3d-makety/logisticheskiy-kompleks-svh/": {
-  "date": "2026-12-17",
-  "hash": "529a5d41fffcb459"
+  "date": "2026-12-19",
+  "hash": "d1cce1f427638f45"
+ },
+ "3d-makety/ofis-open-space/": {
+  "date": "2026-12-19",
+  "hash": "ac65fcb9e7d0c2ca"
  },
  "3d-makety/ofis-saulet/": {
-  "date": "2026-12-17",
-  "hash": "b16589c05afdceb0"
+  "date": "2026-12-19",
+  "hash": "5932e6cf0a9f9b38"
+ },
+ "3d-makety/ofis-v-almaty/": {
+  "date": "2026-12-19",
+  "hash": "7af86cd55af65981"
+ },
+ "3d-makety/spa-zona-s-basseynom/": {
+  "date": "2026-12-19",
+  "hash": "c85077aee77cfaa6"
  },
  "3d-makety/stolovaya-i-vip-zal/": {
-  "date": "2026-12-17",
-  "hash": "aa99550b24ede22c"
+  "date": "2026-12-19",
+  "hash": "f1328d36fec8cdd5"
+ },
+ "3d-makety/vip-launzh/": {
+  "date": "2026-12-19",
+  "hash": "8939b9f1742556dd"
  },
  "klienty/": {
   "date": "2026-12-13",
@@ -41,7 +61,7 @@
  },
  "sayty/": {
   "date": "2026-12-19",
-  "hash": "e3d72caa24be9f47"
+  "hash": "4fbbc5902e5375b2"
  },
  "sayty/eirkc/": {
   "date": "2026-12-19",
