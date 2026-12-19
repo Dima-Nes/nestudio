@@ -1,11 +1,11 @@
 {
  "/": {
   "date": "2026-12-19",
-  "hash": "9bb6dfb40b0720eb"
+  "hash": "01daea59c640533c"
  },
  "3d-makety/": {
   "date": "2026-12-19",
-  "hash": "e2dc416e1a6f35e2"
+  "hash": "353e2c6d46b13556"
  },
  "3d-makety/detskiy-sad-talgar/": {
   "date": "2026-12-19",
@@ -61,51 +61,55 @@
  },
  "sayty/": {
   "date": "2026-12-19",
-  "hash": "4fbbc5902e5375b2"
+  "hash": "2be2b063c4ea76cc"
+ },
+ "sayty/econorma/": {
+  "date": "2026-12-19",
+  "hash": "2e29ccb3b0774432"
  },
  "sayty/eirkc/": {
   "date": "2026-12-19",
-  "hash": "d0aaf0f9716769a1"
+  "hash": "8e1303cb1e9a5e46"
  },
  "sayty/electroport/": {
   "date": "2026-12-19",
-  "hash": "80cd00b9a87d83a2"
+  "hash": "b3f3e4e162817f25"
  },
  "sayty/freestyle/": {
   "date": "2026-12-19",
-  "hash": "2dab27271fc1fab7"
+  "hash": "2bd73c3ef07a36bb"
  },
  "sayty/gomel-kadet/": {
   "date": "2026-12-19",
-  "hash": "25c4ea40672e1264"
+  "hash": "e647065709072202"
  },
  "sayty/ivie/": {
   "date": "2026-12-19",
-  "hash": "a4fef84a859d72c0"
+  "hash": "3242a2a9f59cd735"
  },
  "sayty/kobrinhim/": {
   "date": "2026-12-19",
-  "hash": "79830066a1d4f1e4"
+  "hash": "4e3db602885784c7"
  },
  "sayty/ncdodim/": {
   "date": "2026-12-19",
-  "hash": "3e6c7a45d4b0837e"
+  "hash": "0619ea31e6f81f0b"
  },
  "sayty/senza-lancette/": {
   "date": "2026-12-19",
-  "hash": "ae5ad27d229ed931"
+  "hash": "dd498d106895f207"
  },
  "sayty/slavgorod/": {
   "date": "2026-12-19",
-  "hash": "94caa255d6aca4b9"
+  "hash": "2403a575a14c3952"
  },
  "sayty/srdouble/": {
   "date": "2026-12-19",
-  "hash": "452eedcbf93265fc"
+  "hash": "8d34938de6432856"
  },
  "sayty/wms/": {
   "date": "2026-12-19",
-  "hash": "f77702aadfadaf41"
+  "hash": "d667e7e4b6748de0"
  },
  "uslugi/": {
   "date": "2026-12-17",
