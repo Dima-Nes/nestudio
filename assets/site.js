@@ -368,6 +368,87 @@
   document.querySelectorAll('[data-nav="works"]').forEach(a => a.addEventListener('click', e => { if (HOME) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); } }));
   document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => caseCard && open(caseCard)));
   requestAnimationFrame(() => { body.classList.remove('is-loading'); body.classList.add('is-ready'); });
+
+  // Tiles of the lines of work: the strip of works scrolls sideways (swipe, drag with the mouse, arrows) and drifts slowly
+  // on its own while it is on screen. It is endless: a copy of the first frames follows the last one.
+  // A frame opens its work; on the portfolio a video plays right here, in the player.
+  document.querySelectorAll('.dir-strip').forEach(s => {
+    const wrap = s.parentNode, own = s.children.length;
+    if (own < 2) return;
+    const need = Math.max(s.clientWidth, 1600);
+    for (let i = 0, w = 0; i < own && w < need; i++) {
+      const k = s.children[i].cloneNode(true);
+      k.setAttribute('aria-hidden', 'true');
+      s.appendChild(k);
+      w += s.children[i].offsetWidth + 8;
+    }
+    const lap = () => s.children[own].offsetLeft - s.children[0].offsetLeft;     // the width of one full round
+    const loops = () => { const h = lap(); return h > 0 && s.scrollWidth - s.clientWidth >= h; };
+    const norm = x => { const h = lap(); return h > 0 ? ((x % h) + h) % h || h : x; };
+    s.addEventListener('scroll', () => {
+      if (!loops()) return;
+      const h = lap();
+      if (s.scrollLeft > h) s.scrollLeft -= h; else if (s.scrollLeft <= 0) s.scrollLeft += h;
+    }, { passive: true });
+    if (loops()) s.scrollLeft = lap();    // start a round in: the strip can be pulled back at once
+
+    // slow drift: only on screen, not under the player, never with reduced motion or data saver; rests 5 s after any touch
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+    let seen = false, over = false, hold = 0, acc = 0, raf = 0, last = 0;
+    const rest = () => { hold = performance.now() + 5000; };
+    const tick = t => {
+      raf = 0;
+      if (!seen || document.hidden) return;
+      const dt = Math.min(64, t - (last || t)); last = t;
+      if (!over && t > hold && document.documentElement.style.overflow !== 'hidden' && loops()) {
+        acc += dt * .022;
+        if (acc >= 1) { const d = acc | 0; acc -= d; s.scrollLeft += d; }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    const run = () => { if (!calm && !raf && seen && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } };
+    if ('IntersectionObserver' in window) new IntersectionObserver(en => { seen = en[0].isIntersecting; run(); }).observe(s);
+    document.addEventListener('visibilitychange', run);
+    wrap.addEventListener('mouseenter', () => { over = true; });
+    wrap.addEventListener('mouseleave', () => { over = false; });
+    ['touchstart', 'touchmove', 'touchend', 'wheel'].forEach(ev => s.addEventListener(ev, rest, { passive: true }));
+
+    // drag with the mouse; after a drag the click on a frame is not a click
+    let down = false, moved = false, sx = 0, sl = 0;
+    s.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; down = true; moved = false; sx = e.clientX; sl = s.scrollLeft; });
+    addEventListener('pointermove', e => {
+      if (!down) return;
+      const d = e.clientX - sx;
+      if (!moved && Math.abs(d) > 4) { moved = true; s.classList.add('is-drag'); }
+      if (moved) s.scrollLeft = loops() ? norm(sl - d) : sl - d;
+    });
+    const up = () => { if (!down) return; down = false; s.classList.remove('is-drag'); rest(); };
+    addEventListener('pointerup', up);
+    addEventListener('pointercancel', up);
+    s.addEventListener('dragstart', e => e.preventDefault());
+    s.addEventListener('click', e => {
+      if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); return; }
+      const a = e.target.closest('a[data-v]');
+      if (!a || !HOME || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      const card = [...works.querySelectorAll('.card')].find(c => c.dataset.slug === a.dataset.v);
+      const link = card && card.querySelector('.cardlink');
+      if (link) { e.preventDefault(); link.click(); }     // the same as a click on the card in the grid
+    }, true);
+
+    // arrows (computers): about two thirds of the strip at a time
+    const go = dir => {
+      rest();
+      const from = s.scrollLeft, dx = dir * Math.max(160, Math.round(s.clientWidth * .66)), t0 = performance.now(), lp = loops();
+      const step = t => {
+        const p = Math.min(1, (t - t0) / 380), x = from + dx * (1 - Math.pow(1 - p, 3));
+        s.scrollLeft = lp ? norm(x) : x;
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    wrap.querySelector('.ds-prev').addEventListener('click', () => go(-1));
+    wrap.querySelector('.ds-next').addEventListener('click', () => go(1));
+  });
 })();
 
 /* Scroll videos of the websites: play only while on screen; not with reduced motion or data saver */

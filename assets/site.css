@@ -3609,3 +3609,42 @@ html:has(.vmodal.open) .mailbox{display:none}
 .case-body table{width:100%;min-width:560px;border-collapse:collapse;font-size:14px;line-height:1.45}
 .case-body th,.case-body td{padding:9px 14px 9px 0;border-bottom:1px solid var(--surface-border);text-align:left;vertical-align:top}
 .case-body th{font-size:12px;font-weight:var(--fw-medium);color:var(--muted);text-transform:uppercase;letter-spacing:var(--tracking-label)}
+
+/* Tiles of the lines of work with a strip of ALL the works: the strip scrolls sideways (swipe, drag, arrows – assets/site.js),
+   a frame opens its work, the tile the visitor is in is dark. Frames keep their shape (16:9, 9:16), nothing is cut. */
+.dirs .dir-tile{flex-direction:column;justify-content:flex-start;gap:14px;min-height:0;padding:18px 0 16px}
+.dirs .dir-tile:hover{transform:none}
+.dirs .dir-text{flex:0 0 auto;padding:0 18px;color:inherit}
+.dirs .dir-desc{max-width:none}
+.dir-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.dir-go{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;font-size:15px;line-height:1;transition:background var(--transition-base),color var(--transition-base)}
+.dir-text:hover .dir-go{background:var(--text);color:var(--surface)}
+.dirs .dir-tile.is-current{background:var(--surface-strong);color:var(--surface-strong-text);border-color:var(--surface-strong);box-shadow:none}
+.dirs .dir-tile.is-current .dir-kicker,.dirs .dir-tile.is-current .dir-desc{color:inherit;opacity:.66}
+.dir-tile.is-current .dir-text:hover .dir-go{background:var(--surface-strong-text);color:var(--surface-strong)}
+.dir-strip-wrap{position:relative;margin-top:auto}
+.dir-strip{--ds-h:128px;display:flex;gap:8px;height:var(--ds-h);padding:0 18px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 46px),transparent)}
+.dir-strip::-webkit-scrollbar{display:none}
+.dir-strip.is-drag{cursor:grabbing}
+.ds-i{position:relative;flex:0 0 auto;width:calc(var(--ds-h)*16/9);height:100%;border-radius:10px;overflow:hidden;background:rgba(127,127,127,.18);-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
+.ds-i.ds-v{width:calc(var(--ds-h)*9/16)}
+.ds-i.ds-r{width:calc(var(--ds-h)*var(--r,1.5))}
+.ds-i.ds-site{width:calc(var(--ds-h)*1.6)}
+.ds-i.ds-m{width:calc(var(--ds-h)*.4617)}
+.ds-i.ds-site,.ds-i.ds-m{box-shadow:inset 0 0 0 1px var(--line)}
+.ds-i img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top;pointer-events:none}
+.ds-i.ds-site::after,.ds-i.ds-m::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(17,17,17,.14);pointer-events:none}
+.ds-i.ds-play::after{content:"";position:absolute;left:7px;top:7px;width:22px;height:22px;border-radius:50%;background:rgba(17,17,17,.68) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3 1.6v6.8L8.6 5z' fill='%23fff'/%3E%3C/svg%3E") center/10px no-repeat;pointer-events:none}
+@media (hover:hover){.ds-i{transition:filter var(--transition-base)}.ds-i:hover{filter:brightness(1.08)}}
+.ds-arr{position:absolute;top:50%;z-index:2;width:32px;height:32px;margin-top:-16px;border:0;border-radius:50%;background:#fff;color:#111;font:500 14px/1 var(--font-sans);box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer;opacity:0;transition:opacity var(--transition-base)}
+.ds-prev{left:8px}
+.ds-next{right:8px}
+.dir-tile:hover .ds-arr{opacity:1}
+@media (hover:none){.ds-arr{display:none}}
+@media (max-width:640px){
+  .dirs:has(.dir-strip){grid-template-columns:1fr}
+  .dirs .dir-tile{padding:14px 0 12px;gap:10px}
+  .dirs .dir-text{padding:0 14px}
+  .dir-go{width:30px;height:30px;font-size:14px}
+  .dir-strip{--ds-h:104px;padding:0 14px}
+}

@@ -23,8 +23,17 @@ def covers():
     s = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     seen = []
     for m in re.finditer(r'<img\b[^>]*\ssrc="/?(media/[^"]+\.webp)"', s):
-        if m.group(1) not in seen:
+        if m.group(1) not in seen and "/s/" not in m.group(1):   # not a copy of a copy
             seen.append(m.group(1))
+    # the strips in the tiles of the lines of work show every website and every 3D frame, small
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from sites_data import SITES
+    from models_data import MODELS
+    extra = [f"media/sites/{k}-{v}.webp" for k in SITES for v in ("d", "m")]
+    extra += [sh[0].lstrip("/") for m in MODELS for sh in list(m.get("shots", [])) + [x for t in m.get("tabs", []) for x in t.get("shots", [])]]
+    for p in extra:
+        if p not in seen and os.path.exists(os.path.join(ROOT, p)):
+            seen.append(p)
     return seen
 
 

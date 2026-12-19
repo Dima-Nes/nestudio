@@ -673,38 +673,89 @@ def plain(text):
 TILE_STATE = {"cards": []}   # video cards, set by home(); used for the video tile on other pages
 
 
+def small(path):
+    """The 400 px copy of an image (tools/make_small_covers.py) if there is one, else the image itself."""
+    p = path.lstrip("/")
+    d, f = os.path.split(p)
+    return f"/{d}/s/{f}" if os.path.exists(os.path.join(ROOT, d, "s", f)) else f"/{p}"
+
+
+def model_shots(m):
+    return list(m.get("shots", [])) + [s for t in m.get("tabs", []) for s in t.get("shots", [])]
+
+
 def dir_tiles(active, on_home=False):
-    """The tiles of the lines of work; the one the visitor is in has a frame."""
+    """The tiles of the lines of work. Each has a strip with ALL its works: it scrolls sideways (assets/site.js),
+    and a frame opens its work. The tile the visitor is in is dark."""
     cards = TILE_STATE["cards"]
     n = len(cards)
     by = {attr(c, "data-slug"): c for c in cards}
-    best = ["marsel-hug-sportivnyy-klip-s-anime-vstavkami", "srdouble-lift", "foresto-biznes-tsentr-palatstso-reklamnyy-rolik"]
-    covers = [m.group(1) for c in [by[k] for k in best if k in by] + cards for m in [re.search(r'<img src="([^"]+)"', c)] if m][:3]
-    keys = list(SITES)
+    best = ["srdouble-lift", "foresto-biznes-tsentr-palatstso-reklamnyy-rolik", "sanatoriy-krinitsa-60-let"]
+    ordered = [by[k] for k in best if k in by] + [c for c in cards if attr(c, "data-slug") not in best]
 
-    def thumbs(d):
+    def item(href, src, title, cls="", extra=""):
+        # tabindex -1: the keyboard goes through the tile's own link, the works are in the grid below
+        return (f'<a class="ds-i{cls}" href="{href}"{extra} title="{e(title)}" tabindex="-1" draggable="false">'
+                f'<img src="{e(small(src))}" alt="{e(title)}" loading="lazy" decoding="async"></a>')
+
+    def strip(d):
         if d["key"] == "video":
-            return "".join(f'<img src="/{c.lstrip("/")}" alt="" loading="lazy" decoding="async">' for c in covers)
+            out = []
+            for c in ordered:
+                m = re.search(r'<img src="([^"]+)"', c)
+                slug = attr(c, "data-slug")
+                if m and slug:
+                    out.append(item(f"/v/{slug}/", m.group(1), attr(c, "data-title"),
+                                    " ds-play" + (" ds-v" if attr(c, "data-vertical") == "1" else ""), f' data-v="{e(slug)}"'))
+            return out
         if d["key"] == "sites":
-            return (f'<span class="dir-site"><img src="/media/sites/{keys[0]}-d.webp" alt="" loading="lazy" decoding="async"></span>'
-                    f'<span class="dir-phone"><img src="/media/sites/{keys[min(2, len(keys) - 1)]}-m.webp" alt="" loading="lazy" decoding="async"></span>')
-        return "".join(f'<img src="{e(t)}" alt="" loading="lazy" decoding="async">' for t in d.get("thumbs", []))
+            out = []
+            for k, s in SITES.items():
+                name = s["name"].strip("«»")
+                out.append(item(f"/sayty/{k}/", f"/media/sites/{k}-d.webp", f'{name} – {s["kind"][0].lower()}{s["kind"][1:]}', " ds-site"))
+                if os.path.exists(os.path.join(ROOT, "media", "sites", f"{k}-m.webp")):
+                    out.append(item(f"/sayty/{k}/", f"/media/sites/{k}-m.webp", f"{name} – вид на телефоне", " ds-m"))
+            return out
+        if d["key"] == "models3d":
+            # one frame of every project in turn, so the first screen shows different projects
+            rows = [[(m, sh) for sh in model_shots(m)] for m in MODELS]
+            out = []
+            for i in range(max(len(r) for r in rows)):
+                for r in rows:
+                    if i < len(r):
+                        m, sh = r[i]
+                        out.append(item(f'/3d-makety/{m["slug"]}/', sh[0], f'{m["card_title"]} – {sh[3][0].lower()}{sh[3][1:]}',
+                                        " ds-r", f' style="--r:{sh[1] / sh[2]:.3f}"'))
+            return out
+        return []
 
     def href(d):
         if d["key"] == active:   # already here: go to the works below
             return d["tile_href"] if d["key"] == "video" else "#sayty" if d["key"] == "sites" else "#makety" if d["key"] == "models3d" else d["href"]
         return d["href"]
 
-    def more(d):
-        if d["more"] == "count":
-            return (f'{n} {plural(n, ("работа", "работы", "работ"))} ' + ("↓" if d["key"] == active else "→")) if n else "Смотреть работы →"
-        return d["more"].replace("→", "↓") if d["key"] == active else d["more"]
+    def count(d):
+        if d["key"] == "video":
+            return f' · {n} {plural(n, ("работа", "работы", "работ"))}' if n else ""
+        if d["key"] == "sites":
+            return f' · {len(SITES)} {plural(len(SITES), ("сайт", "сайта", "сайтов"))}'
+        if d["key"] == "models3d":
+            return f' · {len(MODELS)} {plural(len(MODELS), ("проект", "проекта", "проектов"))}'
+        return ""
 
-    return "\n".join(
-        f'      <a class="dir-tile dir-{d["key"]}{" is-current" if d["key"] == active else ""}" href="{href(d)}"{" aria-current=\"page\"" if d["key"] == active else ""}>'
-        f'<span class="dir-text"><span class="dir-kicker">Направление {i + 1:02d}{" · вы здесь" if d["key"] == active else ""}</span>'
-        f'<span class="dir-name">{e(d["name"])}</span><span class="dir-desc">{e(d["desc"])}</span><span class="dir-more">{e(more(d))}</span></span>'
-        f'<span class="dir-thumbs">{thumbs(d)}</span></a>' for i, d in enumerate(DIRECTIONS))
+    def tile(i, d):
+        here = d["key"] == active
+        items = strip(d)
+        band = (f'<div class="dir-strip-wrap"><div class="dir-strip" aria-label="Работы: {e(d["name"])}">{"".join(items)}</div>'
+                f'<button class="ds-arr ds-prev" type="button" aria-label="Назад" tabindex="-1">←</button>'
+                f'<button class="ds-arr ds-next" type="button" aria-label="Вперёд" tabindex="-1">→</button></div>') if items else ""
+        return (f'      <div class="dir-tile dir-{d["key"]}{" is-current" if here else ""}">'
+                f'<a class="dir-text" href="{href(d)}"{" aria-current=\"page\"" if here else ""}>'
+                f'<span class="dir-kicker">Направление {i + 1:02d}{" · вы здесь" if here else ""}{count(d)}</span>'
+                f'<span class="dir-head"><span class="dir-name">{e(d["name"])}</span><span class="dir-go" aria-hidden="true">{"↓" if here else "→"}</span></span>'
+                f'<span class="dir-desc">{e(d["desc"])}</span></a>{band}</div>')
+
+    return "\n".join(tile(i, d) for i, d in enumerate(DIRECTIONS))
 
 
 def home(text, cards):
