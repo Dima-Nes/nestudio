@@ -3699,3 +3699,8 @@ body.dark .brand-logo,body.dark .footer-logo{content:none}
 .filters-shell{border-color:transparent}
 /* Chrome on Android focuses a scrollable target of /#filters and draws a grey focus frame – not needed on these strips */
 .filters-menu:focus,.filters-menu:focus-visible,.dir-strip:focus,.dir-strip:focus-visible,#sayty:focus,#makety:focus{outline:none}
+/* Tiles: the round button sits in the top right corner, the short text goes right under the title */
+.dirs .dir-text{position:relative;padding-right:76px}
+.dirs .dir-head{display:block;min-height:0}
+.dirs .dir-go{position:absolute;right:18px;top:50%;transform:translateY(-50%)}
+.dirs .dir-desc{margin-top:0}
