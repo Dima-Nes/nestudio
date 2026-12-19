@@ -3704,3 +3704,5 @@ body.dark .brand-logo,body.dark .footer-logo{content:none}
 .dirs .dir-head{display:block;min-height:0}
 .dirs .dir-go{position:absolute;right:18px;top:50%;transform:translateY(-50%)}
 .dirs .dir-desc{margin-top:0}
+/* Tiles on desktop: the same proportions as on phones – one padding from the frame, the strip goes edge to edge */
+@media (min-width:641px){.dirs .dir-tile{padding:18px 0 16px;gap:12px}.dirs .dir-text{padding-left:18px}.dirs .dir-strip-wrap{margin-top:0}}
