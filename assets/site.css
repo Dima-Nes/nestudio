@@ -3697,3 +3697,5 @@ body.dark .brand-logo,body.dark .footer-logo{content:none}
 #themeIcon svg{width:17px;height:17px}
 @media (max-width:640px){.theme-toggle{width:34px;height:34px;min-width:34px}}
 .filters-shell{border-color:transparent}
+/* Chrome on Android focuses a scrollable target of /#filters and draws a grey focus frame – not needed on these strips */
+.filters-menu:focus,.filters-menu:focus-visible,.dir-strip:focus,.dir-strip:focus-visible,#sayty:focus,#makety:focus{outline:none}
