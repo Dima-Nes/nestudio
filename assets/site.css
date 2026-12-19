@@ -3707,3 +3707,5 @@ body.dark .brand-logo,body.dark .footer-logo{content:none}
 /* Tiles on desktop: the same proportions as on phones – one padding from the frame, the strip goes edge to edge */
 @media (min-width:641px){.dirs .dir-tile{padding:18px 0 16px;gap:12px}.dirs .dir-text{padding-left:18px}.dirs .dir-strip-wrap{margin-top:0}}
 @media (min-width:641px){.dirs:has(> :nth-child(3)) .dir-tile,.dirs .dir-tile{padding:18px 0 16px}}
+/* Tiles on desktop: tiles in a row have equal height and the strip sits at the bottom, so strips stay level whatever the text length */
+@media (min-width:641px){.dirs{align-items:stretch}.dirs .dir-tile{height:auto;align-self:stretch}.dirs .dir-strip-wrap{margin-top:auto}}

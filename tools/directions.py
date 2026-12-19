@@ -13,7 +13,7 @@ DIRECTIONS = [
        desc="Реклама, AI-клипы, корпоративное видео, анимация и поздравления",
        more="count"),          # "count" – the number of video works, filled by the generator
   dict(key="sites", nav="Сайты", name="Сайты и веб-разработка", href="/sayty/#sayty", tile_href="/sayty/#sayty", match="^/sayty",
-       desc="Сайты компаний, госорганизаций и учреждений образования, демо для тендеров, CMS",
+       desc="Сайты компаний и госорганизаций, демо для тендеров, CMS",
        more="Смотреть сайты →"),
   dict(key="models3d", nav="3D-макеты", name="3D-макеты и дизайн", href="/3d-makety/#makety", tile_href="/3d-makety/#makety", match="^/3d-makety",
        desc="Дизайн интерьеров, 3D-визуализация зданий и территорий, планировки и альбомы А3",
