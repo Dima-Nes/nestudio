@@ -3690,3 +3690,10 @@ body.dark .brand-logo,body.dark .footer-logo{content:none}
 #themeIcon svg{width:21px;height:21px;display:block}
 .theme-toggle{border:1px solid var(--surface-border)}
 .m3d-showcase,.m3d-head,.m3d-filters-shell,.m3d-filters{min-width:0;max-width:100%}
+
+/* 2026-12-19 v2: wordmark on one line with the menu, day/night button = height and outline of the menu pill, filters block without a grey frame */
+.brand-logo{transform:translateY(3px)}
+.theme-toggle{width:35px;height:35px;min-width:35px;border:1px solid var(--surface-border)}
+#themeIcon svg{width:17px;height:17px}
+@media (max-width:640px){.theme-toggle{width:34px;height:34px;min-width:34px}}
+.filters-shell{border-color:transparent}
