@@ -15,7 +15,7 @@ DIRECTIONS = [
   dict(key="sites", nav="Сайты", name="Сайты и веб-разработка", href="/sayty/#sayty", tile_href="/sayty/#sayty", match="^/sayty",
        desc="Сайты компаний, госорганизаций и учреждений образования, демо для тендеров, CMS",
        more="Смотреть сайты →"),
-  dict(key="models3d", nav="3D-макеты", name="3D-макеты и дизайн-концепции", href="/3d-makety/#makety", tile_href="/3d-makety/#makety", match="^/3d-makety",
+  dict(key="models3d", nav="3D-макеты", name="3D-макеты и дизайн", href="/3d-makety/#makety", tile_href="/3d-makety/#makety", match="^/3d-makety",
        desc="Дизайн интерьеров, 3D-визуализация зданий и территорий, планировки и альбомы А3",
        more="Смотреть макеты →",
        thumbs=[
