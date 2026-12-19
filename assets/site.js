@@ -260,6 +260,7 @@
     const img = card.querySelector('img');
     if (!img || img.classList.contains('broken')) return '';
     let s = img.getAttribute('src') || '';
+    if (big && s.endsWith('-card.webp')) s = s.slice(0, -10) + '.webp';
     if (big && s.includes('drive.google.com/thumbnail')) s = s.replace(/sz=w\d+/, 'sz=w1280');
     return s;
   }

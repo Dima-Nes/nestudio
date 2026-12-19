@@ -707,7 +707,7 @@ def dir_tiles(active, on_home=False):
                 m = re.search(r'<img src="([^"]+)"', c)
                 slug = attr(c, "data-slug")
                 if m and slug:
-                    out.append(item(f"/v/{slug}/", m.group(1), attr(c, "data-title"),
+                    out.append(item(f"/v/{slug}/", m.group(1).replace("-card.webp", ".webp"), attr(c, "data-title"),
                                     " ds-play" + (" ds-v" if attr(c, "data-vertical") == "1" else ""), f' data-v="{e(slug)}"'))
             return out
         if d["key"] == "sites":

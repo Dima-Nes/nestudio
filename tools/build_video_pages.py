@@ -78,6 +78,8 @@ def cover(card):
     url = html.unescape(img.group(1)) if img else ""
     if url.startswith("https://drive.google.com/thumbnail"):
         return re.sub(r"sz=w\d+", "sz=w1200", url)
+    if url.endswith("-card.webp"):
+        url = url[:-10] + ".webp"
     if url.endswith(".webp"):   # cards show light WebP; link previews get the full-size JPG next to it
         url = url[:-5] + ".jpg"
     return url if url.startswith("http") else f"{SITE}/{url.lstrip('/')}" if url else ""
@@ -371,8 +373,10 @@ def page(card, slug, related, parts, cats):
     vertical = attr(card, "data-vertical") == "1"
     cat = attr(card, "data-cats").split()[0]
     own = rooted(card).replace(" reveal", "", 1)
-    # the hero is the page's main picture: full-size file at once, not the light grid copy, not lazy
+    # the hero is the page's main picture: full-size native 16:9 or 9:16 cover, not the light/cropped grid copy
     own = re.sub(r'\s(?:srcset|sizes)="[^"]*"', "", own).replace(' loading="lazy"', ' fetchpriority="high"', 1)
+    own = re.sub(r'class="cardimage\s+ar-[^"]+"', f'class="cardimage {"ar-full-v" if vertical else "ar-full-h"}"', own, count=1)
+    own = own.replace("-card.webp", ".webp")
     grid = "\n".join(rooted(c) for c in related)
     case = read_case(slug)
     meta = case["meta"] if case else {}
