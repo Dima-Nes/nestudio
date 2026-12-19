@@ -5,8 +5,11 @@
   const caseCard = document.querySelector('.case-media .card');
   // theme
   const tt = document.getElementById('themeToggle'), ti = document.getElementById('themeIcon');
+  // SVG, not text glyphs: ◐ and ☀ came out tiny or large depending on the phone's fonts
+  const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
+  const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
   const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
-  function applyTheme(t){ body.classList.toggle('dark', t==='dark'); ti.textContent = t==='dark' ? '☀' : '◐'; store.set('theme', t); }
+  function applyTheme(t){ body.classList.toggle('dark', t==='dark'); ti.innerHTML = t==='dark' ? SUN : MOON; store.set('theme', t); }
   applyTheme(store.get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   tt.addEventListener('click', () => applyTheme(body.classList.contains('dark') ? 'light' : 'dark'));
   // header and phone bar: highlight the line of work this page belongs to (links carry data-match, a regexp of addresses)

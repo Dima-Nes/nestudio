@@ -543,8 +543,10 @@ def model_card(m):
 
 
 def models_html():
+    def n_cat(k):
+        return len(MODELS) if k == "all" else sum(k in m.get("cats", []) for m in MODELS)
     pills = "".join(
-        f'<button type="button" class="filter-btn{" active" if i == 0 else ""}" data-m3d-filter="{e(k)}" aria-pressed="{"true" if i == 0 else "false"}">{e(label)}</button>'
+        f'<button type="button" class="filter-btn{" active" if i == 0 else ""}" data-m3d-filter="{e(k)}" aria-pressed="{"true" if i == 0 else "false"}">{e(label)} <span class="cnt">{n_cat(k)}</span></button>'
         for i, (k, label) in enumerate(M_FILTERS)
     )
     cards = "\n".join(model_card(m) for m in MODELS)
@@ -552,7 +554,7 @@ def models_html():
         f'\n  <section class="m3d-showcase" id="makety" aria-label="Примеры 3D-макетов и дизайн-проектов">\n'
         f'    <div class="m3d-head">\n'
         f'      <h2 class="m3d-heading">Реализованные концепции и проекты</h2>\n'
-        f'      <div class="m3d-filters" role="group" aria-label="Фильтр проектов">{pills}</div>\n'
+        f'      <div class="filters-shell m3d-filters-shell"><div class="filters-menu m3d-filters" role="group" aria-label="Фильтр проектов">{pills}</div></div>\n'
         f'    </div>\n'
         f'{cards}\n'
         f'  </section>\n'
