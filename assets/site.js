@@ -392,8 +392,9 @@
     }, { passive: true });
     if (loops()) s.scrollLeft = lap();    // start a round in: the strip can be pulled back at once
 
-    // slow drift: only on screen, not under the player, never with reduced motion or data saver; rests 5 s after any touch
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+    // slow drift: only on screen, not under the player, never with data saver; rests 5 s after any touch
+    // the drift is slow and stops on hover or touch, so it runs even with «reduce motion» (Windows often sets it by itself)
+    const calm = !!(navigator.connection && navigator.connection.saveData);
     let seen = false, over = false, hold = 0, acc = 0, raf = 0, last = 0;
     const rest = () => { hold = performance.now() + 5000; };
     const tick = t => {

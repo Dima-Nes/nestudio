@@ -3617,8 +3617,22 @@ html:has(.vmodal.open) .mailbox{display:none}
 .dirs .dir-text{flex:0 0 auto;padding:0 18px;color:inherit}
 .dirs .dir-desc{max-width:none}
 .dir-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.dir-go{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;font-size:15px;line-height:1;transition:background var(--transition-base),color var(--transition-base)}
-.dir-text:hover .dir-go{background:var(--text);color:var(--surface)}
+/* the round button: an outlined circle; the tile the visitor is in has it filled; on hover a tile gets a frame,
+   its button fills and the arrow flies through (out to the right, a new one in from the left) */
+.dir-go{position:relative;flex:0 0 auto;width:42px;height:42px;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--text);color:var(--text);transition:background var(--transition-base),color var(--transition-base),box-shadow var(--transition-base)}
+.dir-go>span{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .25s}
+.dir-go svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dir-go .dg-b{transform:translateX(-30px);opacity:0}
+.is-current .dir-go svg{transform:rotate(90deg)}
+.is-current .dir-go .dg-b{transform:translateY(-30px)}
+.dirs .dir-tile.is-current .dir-go{background:var(--surface-strong);color:var(--surface-strong-text);box-shadow:none}
+@media (hover:hover){
+  .dirs .dir-tile:not(.is-current):hover{border-color:var(--dir-hl);box-shadow:inset 0 0 0 1px var(--dir-hl)}
+  .dir-tile:hover .dir-go{background:var(--surface-strong);color:var(--surface-strong-text);box-shadow:none}
+  .dir-tile:hover .dir-go .dg-a{transform:translateX(30px);opacity:0}
+  .dir-tile:hover .dir-go .dg-b{transform:none;opacity:1}
+  .dir-tile.is-current:hover .dir-go .dg-a{transform:translateY(30px)}
+}
 /* the tile the visitor is in: a 2 px frame and a «Вы здесь» label on its top edge;
    dark grey in the light theme, light in the dark theme; the other tiles stay as they are */
 .dirs{--dir-hl:#4a4a46}
@@ -3650,6 +3664,5 @@ body.dark .dirs{--dir-hl:#e9eaee}
   .dirs:has(.dir-strip) .dir-tile:last-child{grid-column:auto}
   .dirs .dir-tile{padding:14px 0 12px;gap:10px}
   .dirs .dir-text{padding:0 14px}
-  .dir-go{width:30px;height:30px;font-size:14px}
   .dir-strip{--ds-h:104px;padding:0 14px}
 }
