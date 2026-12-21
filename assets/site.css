@@ -3748,7 +3748,11 @@ body.dark .brand-logo,body.dark .footer-logo{content:none}
 .sites [hidden]{display:none!important}
 
 /* ===== Trust block: «Нам доверяют» strip (home, service pages) and /blagodarnosti/ ===== */
-.tr-strip{position:relative;margin:12px 0 24px;padding:4px 0;background:var(--surface);border:1px solid var(--surface-border);border-radius:var(--radius-xl)}
+/* same shape as the category bar below (.filters-shell): 8px padding, radius, shadow; a logo pill is as tall as a category chip.
+   The gap down to the category bar equals the gap up to the grey first screen (margin-bottom + the bar's own top padding). */
+.tr-strip{position:relative;margin:12px 0 8px;padding:8px 0;background:var(--surface);border:1px solid transparent;border-radius:var(--radius-lg);box-shadow:var(--shadow)}
+@media (min-width:641px){.tr-strip{padding:10px 0;border-radius:var(--radius-xl)}.tr-strip .tr-item{height:35px}}
+.tr-strip+.sites,.tr-strip+.m3d-showcase{margin-top:0}
 .tr-strip:has(.tr-card:not([hidden])){z-index:90001}
 .tr-form{margin:40px 0 24px}
 .tr-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:0 24px 8px}
@@ -3757,9 +3761,9 @@ body.dark .brand-logo,body.dark .footer-logo{content:none}
 .tr-view{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
 .tr-view::-webkit-scrollbar{display:none}
 .tr-view:focus-visible{outline:2px solid var(--text);outline-offset:-2px;border-radius:var(--radius-md)}
-.tr-track{display:flex;align-items:center;width:max-content;padding:2px 20px}
+.tr-track{display:flex;align-items:center;width:max-content;padding:0 12px}
 .tr-dup{display:contents}
-.tr-item{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:10px;height:48px;margin:0 2px;padding:0 20px;border:0;border-radius:var(--radius-md);background:transparent;color:var(--text);font:inherit;opacity:.6;transition:opacity var(--transition-base),background-color var(--transition-base)}
+.tr-item{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:10px;height:37px;margin:0 2px;padding:0 20px;border:0;border-radius:var(--radius-md);background:transparent;color:var(--text);font:inherit;opacity:.6;transition:opacity var(--transition-base),background-color var(--transition-base)}
 button.tr-item{cursor:pointer}
 button.tr-item:hover,button.tr-item:focus-visible,button.tr-item[aria-expanded="true"]{opacity:1;background:var(--bg)}
 button.tr-item:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
@@ -3779,9 +3783,9 @@ button.tr-item:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 .tr-btn.ghost{background:transparent;color:var(--text);border-color:var(--surface-border)}
 .tr-backdrop{display:none}
 @media (max-width:760px){
-  .tr-strip{padding:2px 0;margin:8px 0 18px}
+  .tr-strip{margin:8px 0 4px}
   .tr-head{padding:0 16px 6px}
-  .tr-item{height:44px;padding:0 14px}
+  .tr-item{padding:0 14px}
   .tr-logo{height:calc(var(--h) * .85px);width:calc(var(--h) * var(--w) * .85px)}
   .tr-name{font-size:12px}
   .tr-card .tr-acts{padding-right:72px}

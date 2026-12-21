@@ -888,17 +888,18 @@
   }));
 })();
 
-// Trust block: «Нам доверяют» strip (moves by itself, pauses on hover/touch/focus, still with reduced motion; a click opens a client card)
+// Trust block: client logo strip (moves by itself, pauses on hover/touch/focus; a click opens a client card).
+// Like the work strips it moves even with «reduce motion»: Windows turns that on by itself when «Animation effects» is off,
+// and then the strip stood still in Chrome and Edge. The drift is slow and stops on hover or touch.
 // and /blagodarnosti/ (scan viewer, «Ссылка на письмо»).
 (() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll('.tr-strip').forEach(sec => {
     const view = sec.querySelector('.tr-view'), track = sec.querySelector('.tr-track'), card = sec.querySelector('.tr-card');
     const data = JSON.parse(sec.querySelector('.tr-data').textContent);
     let paused = false, visible = false, last = 0, pos = 0, opener = null, back = null;
     const half = () => track.scrollWidth / 2;
     const step = t => {
-      if (last && visible && !paused && !reduce.matches && card.hidden) {
+      if (last && visible && !paused && card.hidden) {
         pos += (innerWidth < 760 ? 22 : 30) * Math.min(t - last, 64) / 1000;
         if (pos >= half()) pos -= half();
         view.scrollLeft = pos;
@@ -916,8 +917,6 @@
     const dupEl = document.createElement('span'); dupEl.className = 'tr-dup'; dupEl.setAttribute('aria-hidden', 'true'); dupEl.inert = true;
     track.querySelectorAll(':scope > .tr-item').forEach(x => { const c = x.cloneNode(true); c.tabIndex = -1; c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); dupEl.append(c); });
     track.append(dupEl);
-    const syncDup = () => { dupEl.style.display = reduce.matches ? 'none' : ''; };
-    syncDup(); reduce.addEventListener?.('change', syncDup);
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const close = (focus = true) => {
       if (card.hidden) return;
