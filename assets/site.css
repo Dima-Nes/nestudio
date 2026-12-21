@@ -3829,3 +3829,7 @@ button.tr-item:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 .sites .vh+.site-case{margin-top:-2px}
 .m3d-sticky+.m3d-case{margin-top:-14px}
 @media (min-width:641px){.sites .vh+.site-case{margin-top:4px}.m3d-sticky+.m3d-case{margin-top:-8px}}
+/* «Сайты» and «3D-макеты» opened from the menu (/sayty/#sayty, /3d-makety/#makety): the category bar lands exactly
+   where it lands on «Видео» (/#filters) – the anchor is the section, whose bar sits lower by its own top padding */
+#sayty,#makety{scroll-margin-top:-17px}
+@media (min-width:641px){#sayty,#makety{scroll-margin-top:-16px}}
