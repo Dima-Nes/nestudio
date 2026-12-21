@@ -351,7 +351,7 @@ from directions import DIRECTIONS, HOME_FAQ
 NOTES = {"demo": "Демо – прототип, который мы собрали для заказчика до договора. Это не официальный сайт организации.",
          "concept": "Концепт – сайт вымышленного бренда, который мы сделали, чтобы показать свой подход к сайтам товаров.",
          "dev": "Проект в разработке: на скриншотах – рабочая версия с тестовыми данными."}
-GROUPS = [("live", "Запущенные сайты", ""),
+GROUPS = [("live", "Сайты наших клиентов", ""),
           ("demo", "Демо для тендеров и клиентов", "Работающие прототипы, которые мы собираем до договора: заказчик видит будущий сайт, а не только смету."),
           ("concept", "Концепты", "Сайты вымышленных брендов, на которых мы пробуем новые приёмы: интерактив, конструкторы товара, анимацию. Их можно открыть и полистать."),
           ("dev", "В разработке", "Веб-приложения, над которыми мы работаем сейчас.")]
@@ -438,7 +438,8 @@ def sites_html():
         keys = [k for k, v in SITES.items() if v["status"] == status]
         if not keys:
             continue
-        out.append(f'  <h2 class="sites-group" data-group="{status}">{e(title)}</h2>' + (f'\n  <p class="sites-note" data-group="{status}">{e(note)}</p>' if note else ""))
+        # the first group heading sits right under the category bar: kept for search engines and screen readers, hidden on screen
+        out.append(f'  <h2 class="sites-group{" vh" if status == "live" else ""}" data-group="{status}">{e(title)}</h2>' + (f'\n  <p class="sites-note" data-group="{status}">{e(note)}</p>' if note else ""))
         pos += 2 if note else 1
         for k in keys:
             pos += 1
@@ -575,9 +576,7 @@ def models_html():
     cards = "\n".join(model_card(m) for m in MODELS)
     return (
         f'\n  <section class="m3d-showcase" id="makety" aria-label="Примеры 3D-макетов и дизайн-проектов">\n'
-        f'    <div class="m3d-head">\n'
-        f'      <h2 class="m3d-heading">Реализованные концепции и проекты</h2>\n'
-        f'    </div>\n'
+        f'    <h2 class="vh">Концепции и проекты</h2>\n'
         f'    <div class="filters-sticky m3d-sticky"><div class="filters-shell m3d-filters-shell"><div class="filters-menu m3d-filters" role="group" aria-label="Фильтр проектов">{pills}</div></div></div>\n'
         f'{cards}\n'
         f'  </section>\n'
