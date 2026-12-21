@@ -933,7 +933,7 @@
       card.querySelector('.tr-card-body').innerHTML =
         `<h3 id="${hid}">${esc(c.name)}</h3>` + (c.who ? `<p class="tr-who">${esc(c.who)}</p>` : '') +
         (c.did ? `<p class="tr-did">${esc(c.did)}<span> · ${esc(c.year)}</span></p>` : '') +
-        `<div class="tr-acts">${c.link ? `<a class="tr-btn" href="${c.link}">Смотреть работу</a>` : ''}${c.letter ? `<a class="tr-btn ghost" href="/blagodarnosti/#${c.letter}">Благодарственное письмо</a>` : ''}</div>`;
+        `<div class="tr-acts">${c.link ? `<a class="tr-btn" href="${c.link}">Смотреть работу</a>` : ''}${c.letter ? `<a class="tr-btn ghost" href="/blagodarnosti/#${c.letter}">Письмо</a>` : ''}</div>`;
       card.hidden = false;
       if (innerWidth < 760) {
         back = document.createElement('div'); back.className = 'tr-backdrop'; back.addEventListener('click', () => close()); sec.append(back);

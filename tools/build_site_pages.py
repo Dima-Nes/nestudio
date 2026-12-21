@@ -887,7 +887,7 @@ def trust_strip(place="home"):
     pauses on hover and touch, stands still with reduced motion; a click opens a short card about the client."""
     def mark(c):
         name = e(c["name"])
-        img = (f'<span class="tr-logo" style="--w:{c["w"]};--m:url(/media/clients/{c["k"]}.webp)" aria-hidden="true"></span>'
+        img = (f'<span class="tr-logo" style="--w:{c["w"]};--h:{c.get("h", 24)};--m:url(/media/clients/{c["k"]}.webp)" aria-hidden="true"></span>'
                if c.get("logo") else "")
         if c.get("logo") == "mask":
             return img + f'<span class="tr-vh">{name}</span>'
@@ -913,7 +913,7 @@ def trust_strip(place="home"):
 
 
 def strip_on(path):
-    """Service landing pages get the strip right before the request form."""
+    """The home page, /sayty/, /3d-makety/ and the service pages show the strip right under the first screen."""
     return (path.startswith("uslugi/") and path != "uslugi/") or path in ("sayty/", "3d-makety/")
 
 
@@ -1023,7 +1023,7 @@ def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx,
       <p class="case-prices"><a href="#stoimost">{e(price_line)}</a></p>''' if price_line else ''}
     </div>{intro_after}
   </section>
-{showcase}
+{("  " + trust_strip("page") + chr(10)) if strip_on(path) else ""}{showcase}
   <div class="case-layout">
     <article class="case-body">
 {body}
@@ -1037,7 +1037,7 @@ def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx,
     </aside>
   </div>
 {grid_html}
-{("  " + trust_strip("form") + chr(10)) if strip_on(path) else ""}
+
   <section class="case-cta">
     <h2>{e(cta[0])}</h2>
     <p>{inline(cta[1])}</p>

@@ -3748,7 +3748,7 @@ body.dark .brand-logo,body.dark .footer-logo{content:none}
 .sites [hidden]{display:none!important}
 
 /* ===== Trust block: «Нам доверяют» strip (home, service pages) and /blagodarnosti/ ===== */
-.tr-strip{position:relative;margin:12px 0 28px;padding:12px 0;background:var(--surface);border:1px solid var(--surface-border);border-radius:var(--radius-xl)}
+.tr-strip{position:relative;margin:12px 0 24px;padding:4px 0;background:var(--surface);border:1px solid var(--surface-border);border-radius:var(--radius-xl)}
 .tr-strip:has(.tr-card:not([hidden])){z-index:90001}
 .tr-form{margin:40px 0 24px}
 .tr-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:0 24px 8px}
@@ -3759,15 +3759,13 @@ body.dark .brand-logo,body.dark .footer-logo{content:none}
 .tr-view:focus-visible{outline:2px solid var(--text);outline-offset:-2px;border-radius:var(--radius-md)}
 .tr-track{display:flex;align-items:center;width:max-content;padding:2px 20px}
 .tr-dup{display:contents}
-.tr-item{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:10px;height:60px;margin:0 2px;padding:0 22px;border:0;border-radius:var(--radius-md);background:transparent;color:var(--text);font:inherit;opacity:.6;transition:opacity var(--transition-base),background-color var(--transition-base)}
+.tr-item{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:10px;height:48px;margin:0 2px;padding:0 20px;border:0;border-radius:var(--radius-md);background:transparent;color:var(--text);font:inherit;opacity:.6;transition:opacity var(--transition-base),background-color var(--transition-base)}
 button.tr-item{cursor:pointer}
 button.tr-item:hover,button.tr-item:focus-visible,button.tr-item[aria-expanded="true"]{opacity:1;background:var(--bg)}
 button.tr-item:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
-.tr-logo{display:block;flex:0 0 auto;height:28px;width:calc(28px * var(--w));background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.tr-logo{display:block;flex:0 0 auto;height:calc(var(--h) * 1px);width:calc(var(--h) * var(--w) * 1px);background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .tr-name{white-space:nowrap;line-height:1}
-.tr-wide{font:700 18px/1 var(--font-sans);letter-spacing:.12em;text-transform:uppercase}
-.tr-caps{font:600 15px/1 var(--font-sans);letter-spacing:.06em;text-transform:uppercase}
-.tr-serif{font:500 19px/1 Georgia,"Times New Roman",serif}
+.tr-name{font:600 13px/1 var(--font-sans);letter-spacing:.06em;text-transform:uppercase}
 .tr-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tr-card{position:absolute;z-index:5;width:320px;padding:18px 18px 16px;background:var(--surface);color:var(--text);border:1px solid var(--surface-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-strong)}
 .tr-card::before{content:"";position:absolute;top:-7px;left:var(--ax,40px);width:12px;height:12px;background:inherit;border:1px solid var(--surface-border);border-width:1px 0 0 1px;transform:rotate(45deg)}
@@ -3781,11 +3779,12 @@ button.tr-item:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 .tr-btn.ghost{background:transparent;color:var(--text);border-color:var(--surface-border)}
 .tr-backdrop{display:none}
 @media (max-width:760px){
-  .tr-strip{padding:8px 0}
+  .tr-strip{padding:2px 0;margin:8px 0 18px}
   .tr-head{padding:0 16px 6px}
-  .tr-item{height:52px;padding:0 16px}
-  .tr-logo{height:24px;width:calc(24px * var(--w))}
-  .tr-wide{font-size:15px}.tr-caps{font-size:13px}.tr-serif{font-size:16px}
+  .tr-item{height:44px;padding:0 14px}
+  .tr-logo{height:calc(var(--h) * .85px);width:calc(var(--h) * var(--w) * .85px)}
+  .tr-name{font-size:12px}
+  .tr-card .tr-acts{padding-right:72px}
   .tr-card{position:fixed;left:0;right:0;bottom:0;top:auto!important;width:auto;z-index:200001;padding:24px 20px calc(20px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
   .tr-card::before{left:50%;top:8px;width:40px;height:4px;margin-left:-20px;border:0;border-radius:2px;background:var(--surface-border);transform:none}
   .tr-backdrop{display:block;position:fixed;inset:0;z-index:4;background:rgba(10,12,15,.45)}
