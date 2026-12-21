@@ -484,6 +484,7 @@
   const time = t => new Date(t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 
   function setMenu(open) {
+    if (open && typeof hideToast === 'function') hideToast();
     fab.classList.toggle('open', open); btn.setAttribute('aria-expanded', open);
     if (open) { menu.hidden = false; } else { menu.hidden = true; }
   }
@@ -533,17 +534,27 @@
     log.scrollTop = log.scrollHeight;
     who.hidden = true; me.hidden = true;   // no name or contact asked: one message is enough (21.12.2026)
   }
+  // Phones: one full-screen window (not a panel that grows and shrinks with the keyboard – that looked like two windows,
+  // closed one after the other). The page behind does not scroll, and the browser's «Назад» closes the chat.
+  const phone = matchMedia('(max-width:640px)'), coarse = matchMedia('(pointer:coarse)');
+  let pushed = false;
   function openChat() {
-    setMenu(false); if (mail && !mail.hidden) closeMail(); chat.hidden = false; void chat.offsetWidth; chat.classList.add('open');
-    render(); form.text.focus({ preventScroll: true }); idle = 0; poll();
+    setMenu(false); if (mail && !mail.hidden) closeMail();
+    if (!chat.hidden && chat.classList.contains('open')) { markRead(); return; }   // already open: no second layer
+    chat.hidden = false; void chat.offsetWidth; chat.classList.add('open');
+    if (phone.matches) { document.documentElement.classList.add('chat-lock'); if (!pushed) { history.pushState({ nsChat: 1 }, ''); pushed = true; } fitKeyboard(); }
+    render(); markRead(); hideToast();
+    if (!coarse.matches) form.text.focus({ preventScroll: true });   // on touch screens the keyboard opens on the visitor's own tap
+    idle = 0; poll();
     if (window.nsTrack) nsTrack('chat_open');   // opened the chat (from «Обсудить проект», the menu or a link) – counted even if nothing is sent
   }
+  addEventListener('popstate', () => { if (pushed) { pushed = false; if (!chat.hidden) closeChat(true); } });
   // on-screen keyboard: keep the chat above it. --kb = keyboard height, --vvh = visible height (visualViewport)
   const vv = window.visualViewport;
   function fitKeyboard() {
     if (!vv) return;
     const root = document.documentElement, kb = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
-    root.style.setProperty('--kb', kb + 'px'); root.style.setProperty('--vvh', Math.round(vv.height) + 'px');
+    root.style.setProperty('--kb', kb + 'px'); root.style.setProperty('--vvh', Math.round(vv.height) + 'px'); root.style.setProperty('--vvt', Math.round(vv.offsetTop) + 'px');
     root.classList.toggle('kb-open', kb > 80);
     if (kb > 80 && chat.contains(document.activeElement)) document.activeElement.scrollIntoView({ block: 'nearest' });
   }
@@ -553,7 +564,14 @@
     if (chat.scrollHeight <= chat.clientHeight + 1) chat.scrollTop = 0;
     log.scrollTop = log.scrollHeight;
   }));
-  function closeChat() { chat.classList.remove('open'); setTimeout(() => { chat.hidden = true; }, 300); stopPoll(); btn.focus({ preventScroll: true }); }
+  function closeChat(fromHistory) {
+    if (chat.hidden) return;
+    if (document.activeElement && chat.contains(document.activeElement)) document.activeElement.blur();
+    chat.classList.remove('open'); setTimeout(() => { if (!chat.classList.contains('open')) chat.hidden = true; }, 300);
+    document.documentElement.classList.remove('chat-lock'); setMenu(false);
+    if (pushed && fromHistory !== true) { pushed = false; history.back(); }
+    stopPoll(); btn.focus({ preventScroll: true }); idle = 0; timer = setTimeout(poll, 20000);   // keep listening for replies in the background
+  }
   document.querySelectorAll('[data-chat-open]').forEach(b => b.addEventListener('click', openChat));
   // «Обсудить проект» and similar buttons open this chat once the relay works (the visitor stays on the site);
   // «Написать в Telegram» and @nestudio_official stay Telegram. Without the relay, or with Ctrl/middle click, they lead to Telegram.
@@ -642,15 +660,67 @@
   function stopPoll() { clearTimeout(timer); timer = null; }
   async function poll() {
     stopPoll();
-    if (!endpoint || chat.hidden || !S.msgs.some(m => m.from === 'me')) return;
+    if (!endpoint || !S.msgs.some(m => m.from === 'me')) return;
+    if (document.visibilityState === 'hidden' || (chat.hidden && nextDelay() === null)) return;
     try {
       const r = await fetch(endpoint.replace(/\/$/, '') + '/msg?sid=' + encodeURIComponent(S.sid) + '&after=' + (S.last || 0));
       const j = await r.json();
-      if (j.ok && j.replies && j.replies.length) { j.replies.forEach(x => { S.msgs.push({ from: 'us', text: x.text, t: x.t }); S.last = Math.max(S.last || 0, x.t); }); save(); render(); idle = 0; }
-      else idle++;
+      if (j.ok && j.replies && j.replies.length) {
+        j.replies.forEach(x => { S.msgs.push({ from: 'us', text: x.text, t: x.t }); S.last = Math.max(S.last || 0, x.t); });
+        if (seen()) S.unread = 0; else { S.unread = (S.unread || 0) + j.replies.length; showToast(j.replies[j.replies.length - 1].text); }
+        save(); render(); badges(); idle = 0;
+      } else idle++;
     } catch (x) { idle++; }
-    if (idle < 180) timer = setTimeout(poll, idle < 20 ? 4000 : 10000);
+    const d = nextDelay(); if (d) timer = setTimeout(poll, d);
   }
+  // open chat: every 4 s, then 10 s. Closed chat (only for visitors who have written): every 20 s for half an hour
+  // after the last message, then once a minute for 12 hours; nothing while the tab is in the background.
+  function nextDelay() {
+    if (!chat.hidden) return idle < 20 ? 4000 : 10000;
+    const since = Date.now() - Math.max(S.last || 0, ...S.msgs.filter(m => m.from === 'me').map(m => m.t));
+    return since < 30 * 60e3 ? 20000 : since < 12 * 3600e3 ? 60000 : null;
+  }
+
+  // Unread replies: a count on the round contact button, then on «Чат онлайн» in its menu, a short note above the button
+  // («nestudio: …», goes away by itself, a tap opens the chat) and «(1) Новое сообщение» in the tab title.
+  // Survives moving to another page and reloading (localStorage); cleared once the chat is open and the reply seen.
+  const seen = () => !chat.hidden && chat.classList.contains('open') && document.visibilityState === 'visible';
+  const chatItem = menu.querySelector('.fi-chat .fab-c');
+  const mk = cls => { const b = document.createElement('span'); b.className = 'ns-badge ' + cls; b.setAttribute('aria-hidden', 'true'); b.hidden = true; return b; };
+  const bFab = mk('on-fab'), bItem = mk('on-item'); btn.appendChild(bFab); if (chatItem) chatItem.appendChild(bItem);
+  const title0 = document.title;
+  function badges() {
+    const n = S.unread || 0, t = n > 9 ? '9+' : String(n);
+    [bFab, bItem].forEach(b => { b.hidden = !n; b.textContent = t; });
+    btn.setAttribute('aria-label', n ? `Связаться с нами – новое сообщение в чате (${n})` : 'Связаться с нами');
+    document.title = n ? `(${n}) Новое сообщение` : title0;
+  }
+  function markRead() { if (S.unread) { S.unread = 0; save(); } badges(); }
+  const toast = document.createElement('button'); toast.type = 'button'; toast.className = 'chat-toast'; toast.hidden = true;
+  toast.setAttribute('aria-live', 'polite'); fab.appendChild(toast);
+  let toastTimer = null;
+  function showToast(text) {
+    const short = Array.from(String(text).replace(/\s+/g, ' ').trim()); 
+    toast.innerHTML = '<b>nestudio:</b> ' + short.slice(0, 90).join('').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])) + (short.length > 90 ? '…' : '');
+    toast.hidden = false; void toast.offsetWidth; toast.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 8000);
+  }
+  function hideToast() { clearTimeout(toastTimer); toast.classList.remove('show'); setTimeout(() => { if (!toast.classList.contains('show')) toast.hidden = true; }, 300); }
+  toast.addEventListener('click', openChat);
+  badges();
+  // another tab of the site got the reply or read it: show the same state here
+  addEventListener('storage', e => {
+    if (e.key !== KEY) return; const n = store.get(KEY); if (!n) return;
+    Object.assign(S, { msgs: n.msgs || S.msgs, last: n.last || S.last, unread: n.unread || 0, lead: n.lead || S.lead });
+    if (!chat.hidden) render(); badges();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (seen()) markRead();
+    if (!timer) { idle = 0; poll(); }
+  });
+  // a visitor who has written keeps getting replies on every page of the site
+  if (S.msgs.some(m => m.from === 'me')) setTimeout(poll, 1500);
 })();
 
 // 3D mockups: filter bar, stage gallery tabs, compare slider, and fullscreen lightbox
