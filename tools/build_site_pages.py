@@ -13,7 +13,7 @@ import site_config as C   # the studio's details, counters, icons
 SITE, ROOT = B.SITE, B.ROOT
 e, inline, attr = B.e, B.inline, B.attr
 TODAY = "2026-11-14"
-CONTACT = {"telegram": "https://t.me/nestudiopro", "phone": "+375 44 713-88-69", "email": "nestudiowork@gmail.com"}
+CONTACT = {"telegram": "https://t.me/nestudiopro", "phone": "+375 29 995-87-89", "email": "nestudiowork@gmail.com"}
 
 # ---------------------------------------------------------------- services
 # slug: (menu name, title, description, h1, lead, categories, featured works, body, faq)
@@ -983,7 +983,7 @@ def letters_page(parts):
     <p>Расскажите о задаче – предложим идею и формат.</p>
     <div class="case-actions">
       <a class="header-cta" href="{CONTACT['telegram']}" target="_blank" rel="noopener">Написать в Telegram</a>
-      <a class="header-cta ghost" href="tel:+375447138869">{CONTACT['phone']}</a>
+      <a class="header-cta ghost" href="tel:+375299958789">{CONTACT['phone']}</a>
       <a class="header-cta ghost" href="mailto:{CONTACT['email']}">{CONTACT['email']}</a>
     </div>
   </section>
@@ -1042,7 +1042,7 @@ def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx,
     <p>{inline(cta[1])}</p>
     <div class="case-actions">
       <a class="header-cta" href="{CONTACT['telegram']}" target="_blank" rel="noopener">Написать в Telegram</a>
-      <a class="header-cta ghost" href="tel:+375447138869">{CONTACT['phone']}</a>
+      <a class="header-cta ghost" href="tel:+375299958789">{CONTACT['phone']}</a>
       <a class="header-cta ghost" href="mailto:{CONTACT['email']}">{CONTACT['email']}</a>
     </div>
   </section>

@@ -24,7 +24,7 @@ CONSENT = "off"
 PRIVACY_URL = "/politika-konfidentsialnosti/"   # страница политики (tools/privacy_policy.md) – ссылка в уведомлении о cookie
 
 # ---------------------------------------------------------------- the studio
-PHONE, PHONE_HUMAN = "+375447138869", "+375 44 713-88-69"
+PHONE, PHONE_HUMAN = "+375299958789", "+375 29 995-87-89"
 EMAIL, TELEGRAM = "nestudiowork@gmail.com", "https://t.me/nestudiopro"
 LEGAL_NAME, UNP = "ООО «Нестудио»", "194055643"
 ADDRESS = "220117, г. Минск, пр-т Газеты Звязда, д. 16, пом. 26"   # место нахождения по ЕГР
