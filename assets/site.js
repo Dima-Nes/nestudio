@@ -520,7 +520,7 @@
       const d = document.createElement('div'); d.className = 'msg ' + (m.from === 'me' ? 'me' : m.from === 'sys' ? 'us sys' : 'us reply');
       const p = document.createElement('p'); p.textContent = m.text;
       if (m.acts) { const a = document.createElement('span'); a.className = 'acts';
-        a.innerHTML = '<a href="https://t.me/nestudiopro" target="_blank" rel="noopener" style="background:#2aabee">Открыть Telegram</a><a href="tel:+375299958789" style="background:#2fb553">Позвонить</a>';
+        a.innerHTML = '<a href="https://t.me/nestudio_official" target="_blank" rel="noopener" style="background:#2aabee">Открыть Telegram</a><a href="tel:+375299958789" style="background:#2fb553">Позвонить</a>';
         if (typeof m.acts === 'string') {   // the visitor's text goes into WhatsApp ready to send
           const w = document.createElement('a'); w.href = 'https://wa.me/375299958789?text=' + (() => { try { return encodeURIComponent(m.acts); } catch (_) { return encodeURIComponent(m.acts.replace(/[\uD800-\uDFFF]/g, '')); } })(); w.target = '_blank'; w.rel = 'noopener';
           w.style.background = '#128c7e'; w.textContent = 'Отправить в WhatsApp'; a.appendChild(w);
@@ -557,8 +557,8 @@
   function closeChat() { chat.classList.remove('open'); setTimeout(() => { chat.hidden = true; }, 300); stopPoll(); btn.focus({ preventScroll: true }); }
   document.querySelectorAll('[data-chat-open]').forEach(b => b.addEventListener('click', openChat));
   // «Обсудить проект» and similar buttons open this chat once the relay works (the visitor stays on the site);
-  // «Написать в Telegram» and @nestudiopro stay Telegram. Without the relay, or with Ctrl/middle click, they lead to Telegram.
-  if (endpoint) document.querySelectorAll('a[href="https://t.me/nestudiopro"]').forEach(a => {
+  // «Написать в Telegram» and @nestudio_official stay Telegram. Without the relay, or with Ctrl/middle click, they lead to Telegram.
+  if (endpoint) document.querySelectorAll('a[href="https://t.me/nestudio_official"]').forEach(a => {
     if (!/^(Обсудить|Хочу похож)/.test(a.textContent.trim())) return;
     a.dataset.chatCta = '1';
     a.addEventListener('click', e => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openChat(); });
@@ -594,7 +594,7 @@
     if (navigator.clipboard) navigator.clipboard.writeText(body).catch(() => {});
     S.msgs.push({ from: 'me', text, t: Date.now() });
     S.msgs.push({ from: 'sys', text: (quiet ? 'Связь с чатом прервалась. ' : 'Онлайн-чат скоро заработает. ')
-      + 'Ваш текст скопирован – отправьте его нам в Telegram @nestudiopro или WhatsApp, или позвоните: +375 29 995-87-89.', t: Date.now(), acts: Array.from(body).slice(0, 1500).join('') });
+      + 'Ваш текст скопирован – отправьте его нам в Telegram @nestudio_official или WhatsApp, или позвоните: +375 29 995-87-89.', t: Date.now(), acts: Array.from(body).slice(0, 1500).join('') });
     save(); form.text.value = ''; render();
     if (!quiet) err.textContent = '';
   }

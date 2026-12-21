@@ -3709,7 +3709,7 @@ body.dark .brand-logo,body.dark .footer-logo{content:none}
 @media (min-width:641px){.dirs:has(> :nth-child(3)) .dir-tile,.dirs .dir-tile{padding:18px 0 16px}}
 /* Tiles on desktop: tiles in a row have equal height and the strip sits at the bottom, so strips stay level whatever the text length */
 @media (min-width:641px){.dirs{align-items:stretch}.dirs .dir-tile{height:auto;align-self:stretch}.dirs .dir-strip-wrap{margin-top:auto}}
-/* 2026-12-20, v2 2026-12-21: phones and tablets – a quiet round call button in the header, styled like the day/night button (outline var(--surface-border), icon var(--text)), 44 px tap area via ::after, so a visitor from ads can call in one tap without scrolling (the phone text and @nestudiopro stay on desktop) */
+/* 2026-12-20, v2 2026-12-21: phones and tablets – a quiet round call button in the header, styled like the day/night button (outline var(--surface-border), icon var(--text)), 44 px tap area via ::after, so a visitor from ads can call in one tap without scrolling (the phone text and @nestudio_official stay on desktop) */
 @media (max-width:1020px){
   .site-header .header-contact{display:flex;gap:0;padding:0;flex:none}
   .site-header .header-contact > :not([href^="tel:"]){display:none}

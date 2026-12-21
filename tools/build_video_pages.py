@@ -344,7 +344,7 @@ def case_section(case):
       <div class="case-passport-in">
         <div class="section-title">Паспорт проекта</div>
         <dl>{rows}</dl>
-        <a class="header-cta" href="https://t.me/nestudiopro" target="_blank" rel="noopener">Обсудить похожий проект</a>
+        <a class="header-cta" href="https://t.me/nestudio_official" target="_blank" rel="noopener">Обсудить похожий проект</a>
       </div>
     </aside>
   </div>
@@ -353,7 +353,7 @@ def case_section(case):
     <h2>{e(meta.get('cta', 'Нужен похожий ролик?'))}</h2>
     <p>{inline(meta.get('cta_text', 'Расскажите о задаче – предложим идею, сценарий и формат. Обычно отвечаем в течение часа.'))}</p>
     <div class="case-actions">
-      <a class="header-cta" href="https://t.me/nestudiopro" target="_blank" rel="noopener">Написать в Telegram</a>
+      <a class="header-cta" href="https://t.me/nestudio_official" target="_blank" rel="noopener">Написать в Telegram</a>
       <a class="header-cta ghost" href="tel:+375299958789">+375 29 995-87-89</a>
       <a class="header-cta ghost" href="mailto:nestudiowork@gmail.com">nestudiowork@gmail.com</a>
     </div>
@@ -402,7 +402,7 @@ def page(card, slug, related, parts, cats):
       <ul class="case-facts">{''.join(f'<li>{e(f)}</li>' for f in facts if f)}</ul>
       <div class="case-actions">
         <button class="header-cta" type="button" data-play>Смотреть видео</button>
-        <a class="header-cta ghost" href="{'#' + case_anchor(case) if case else 'https://t.me/nestudiopro'}"{'' if case else ' target="_blank" rel="noopener"'}>{'Читать кейс' if case else 'Обсудить похожий проект'}</a>
+        <a class="header-cta ghost" href="{'#' + case_anchor(case) if case else 'https://t.me/nestudio_official'}"{'' if case else ' target="_blank" rel="noopener"'}>{'Читать кейс' if case else 'Обсудить похожий проект'}</a>
       </div>
     </div>
     <div class="case-media">

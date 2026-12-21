@@ -25,7 +25,7 @@ PRIVACY_URL = "/politika-konfidentsialnosti/"   # страница полити�
 
 # ---------------------------------------------------------------- the studio
 PHONE, PHONE_HUMAN = "+375299958789", "+375 29 995-87-89"
-EMAIL, TELEGRAM = "nestudiowork@gmail.com", "https://t.me/nestudiopro"
+EMAIL, TELEGRAM = "nestudiowork@gmail.com", "https://t.me/nestudio_official"
 LEGAL_NAME, UNP = "ООО «Нестудио»", "194055643"
 ADDRESS = "220117, г. Минск, пр-т Газеты Звязда, д. 16, пом. 26"   # место нахождения по ЕГР
 HOURS = ("09:00", "21:00")          # every day – as in the Yandex Business card

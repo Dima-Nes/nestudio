@@ -13,7 +13,7 @@ import site_config as C   # the studio's details, counters, icons
 SITE, ROOT = B.SITE, B.ROOT
 e, inline, attr = B.e, B.inline, B.attr
 TODAY = "2026-11-14"
-CONTACT = {"telegram": "https://t.me/nestudiopro", "phone": "+375 29 995-87-89", "email": "nestudiowork@gmail.com"}
+CONTACT = {"telegram": "https://t.me/nestudio_official", "phone": "+375 29 995-87-89", "email": "nestudiowork@gmail.com"}
 
 # ---------------------------------------------------------------- services
 # slug: (menu name, title, description, h1, lead, categories, featured works, body, faq)
@@ -1169,7 +1169,7 @@ def build(parts, cards):
     write("uslugi/", page(parts, "uslugi/", "Услуги nestudio: видеопродакшн, разработка сайтов и 3D-макеты, Минск",
                           "Услуги студии nestudio в Минске: видеопродакшн (реклама, клипы, корпоративное видео, анимация), разработка сайтов и 3D-макеты интерьеров и зданий.",
                           "Услуги студии nestudio", "Видеопродакшн полного цикла – от идеи до готового ролика с музыкой, – разработка сайтов с демо до запуска и 3D-макеты: интерьеры, здания, планировки и альбомы А3.",
-                          [("Услуги", f"{SITE}/uslugi/")], hub, ("Связь", [("Telegram", f'<a href="{CONTACT["telegram"]}">@nestudiopro</a>'), ("Телефон", CONTACT['phone']), ("Почта", CONTACT['email'])]),
+                          [("Услуги", f"{SITE}/uslugi/")], hub, ("Связь", [("Telegram", f'<a href="{CONTACT["telegram"]}">@nestudio_official</a>'), ("Телефон", CONTACT['phone']), ("Почта", CONTACT['email'])]),
                           None, ("Не нашли нужный формат?", "Напишите о задаче – подберём решение."), [], "Услуги"))
     pages.append(("uslugi/", "Услуги", ""))
 
@@ -1222,7 +1222,7 @@ def build(parts, cards):
                             "nestudio – студия видеопродакшна из Минска: рекламные ролики, клипы и песни, корпоративное видео, анимация. Съёмка и генеративный ИИ, своя музыка.",
                             "О студии nestudio", "Студия видеопродакшна из Минска: снимаем, создаём видео с помощью искусственного интеллекта и пишем свою музыку – для брендов, компаний и людей.",
                             [("О студии", f"{SITE}/o-studii/")], md(about),
-                            ("Контакты", [("Город", "Минск, Беларусь"), ("Telegram", f'<a href="{CONTACT["telegram"]}">@nestudiopro</a>'), ("Телефон", CONTACT['phone']), ("Почта", CONTACT['email'])]),
+                            ("Контакты", [("Город", "Минск, Беларусь"), ("Telegram", f'<a href="{CONTACT["telegram"]}">@nestudio_official</a>'), ("Телефон", CONTACT['phone']), ("Почта", CONTACT['email'])]),
                             ("Избранные работы", [by[s] for s in ["foresto-biznes-tsentr-palatstso-reklamnyy-rolik", "tehneks-promyshlennyy-rolik", "marsel-hug-sportivnyy-klip-s-anime-vstavkami", "farmatsevt-alisa-obuchenie-personala", "srdouble-lift", "yasik-u-kraine-vershau-pilotnaya-seriya"] if s in by]),
                             ("Обсудим ваш проект?", "Напишите – ответим и предложим идею."), [], "О студии", image=f"{SITE}/assets/og-cover.png"))
     pages.append(("o-studii/", "О студии", ""))
