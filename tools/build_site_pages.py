@@ -391,12 +391,12 @@ def shots(slug, s, big=False):
             f'<div class="site-phone"><img src="/media/sites/{slug}-m.webp" alt="{e(s["h1"])} – вид на телефоне" width="500" height="1082" loading="lazy" decoding="async"></div></div>')
 
 
-def site_card(slug, s):
+def site_card(slug, s, flip=False):
     live = s["status"] == "live"
     label = f"Открыть {host(s)} ↗" if live else "Открыть концепт ↗" if s["status"] == "concept" else "Открыть ↗"
     btns = (f'<a class="header-cta" href="{e(s["url"])}" target="_blank" rel="noopener">{e(label)}</a>\n        <a class="header-cta ghost" href="/sayty/{slug}/">Подробнее</a>'
             if s["url"] else f'<a class="header-cta" href="/sayty/{slug}/">Подробнее о проекте</a>\n        <a class="header-cta ghost" href="{CONTACT["telegram"]}" target="_blank" rel="noopener">Хочу похожий сайт</a>')
-    return f"""  <article class="site-case" id="{slug}">
+    return f"""  <article class="site-case{' is-flip' if flip else ''}" id="{slug}" data-cats="{e(' '.join(SITE_CATS.get(slug, [])))}" data-flip="{1 if flip else 0}">
     <a class="site-shots-link" href="/sayty/{slug}/" aria-label="{e(s['h1'])}">{shots(slug, s)}</a>
     <div class="site-info">
       <div class="section-title">{e(s['kind'])} · {s['year']}{f' <span class="site-badge">{BADGE[s["status"]]}</span>' if s["status"] in BADGE else ''}</div>
@@ -412,14 +412,37 @@ def site_card(slug, s):
   </article>"""
 
 
+# 2026-12-21: category bar on /sayty/, sticky under the header like the video filters on the home page.
+# The first button is just «Все». Categories are set here per site (sites_data.py has no category field).
+SITE_FILTERS = [("all", "Все"), ("gov", "Госорганы"), ("edu", "Образование"), ("biz", "Компании"),
+                ("tour", "Туризм и спорт"), ("food", "Доставка"), ("concept", "Концепты")]
+SITE_CATS = {"kobrinhim": ["gov"], "slavgorod": ["gov"], "eirkc": ["gov"], "gomel-kadet": ["edu"], "ncdodim": ["edu"],
+             "econorma": ["biz"], "electroport": ["biz"], "ivie": ["tour"], "freestyle": ["tour"], "srdouble": ["food"],
+             "senza-lancette": ["concept"], "wms": ["concept"]}
+
+
+def sites_filter_bar():
+    def n(k):
+        return len(SITES) if k == "all" else sum(k in SITE_CATS.get(s, []) for s in SITES)
+    pills = "".join(
+        f'<button type="button" class="filter-btn{" active" if i == 0 else ""}" data-site-filter="{e(k)}" aria-pressed="{"true" if i == 0 else "false"}">{e(label)} <span class="cnt">{n(k)}</span></button>'
+        for i, (k, label) in enumerate(SITE_FILTERS) if n(k))
+    return (f'  <div class="filters-sticky sites-sticky"><div class="filters-shell"><div class="filters-menu sites-filters" role="group" '
+            f'aria-label="Фильтр сайтов">{pills}</div></div></div>')
+
+
 def sites_html():
-    out = ['\n  <section class="sites" id="sayty" aria-label="Сайты">']
+    out = ['\n  <section class="sites" id="sayty" aria-label="Сайты">', sites_filter_bar()]
+    pos = 0   # child position without the bar: keeps the left/right alternation exactly as before (was :nth-child(even))
     for status, title, note in GROUPS:
         keys = [k for k, v in SITES.items() if v["status"] == status]
         if not keys:
             continue
-        out.append(f'  <h2 class="sites-group">{e(title)}</h2>' + (f'\n  <p class="sites-note">{e(note)}</p>' if note else ""))
-        out += [site_card(k, SITES[k]) for k in keys]
+        out.append(f'  <h2 class="sites-group" data-group="{status}">{e(title)}</h2>' + (f'\n  <p class="sites-note" data-group="{status}">{e(note)}</p>' if note else ""))
+        pos += 2 if note else 1
+        for k in keys:
+            pos += 1
+            out.append(site_card(k, SITES[k], flip=pos % 2 == 0).replace('<article class="site-case', f'<article data-group="{status}" class="site-case', 1))
     return "\n".join(out) + "\n  </section>\n"
 
 
@@ -554,8 +577,8 @@ def models_html():
         f'\n  <section class="m3d-showcase" id="makety" aria-label="Примеры 3D-макетов и дизайн-проектов">\n'
         f'    <div class="m3d-head">\n'
         f'      <h2 class="m3d-heading">Реализованные концепции и проекты</h2>\n'
-        f'      <div class="filters-shell m3d-filters-shell"><div class="filters-menu m3d-filters" role="group" aria-label="Фильтр проектов">{pills}</div></div>\n'
         f'    </div>\n'
+        f'    <div class="filters-sticky m3d-sticky"><div class="filters-shell m3d-filters-shell"><div class="filters-menu m3d-filters" role="group" aria-label="Фильтр проектов">{pills}</div></div></div>\n'
         f'{cards}\n'
         f'  </section>\n'
     )

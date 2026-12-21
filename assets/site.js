@@ -632,6 +632,12 @@
         const cats = (card.dataset.cats || '').split(/\s+/);
         card.hidden = cat !== 'all' && !cats.includes(cat);
       });
+      // as on the home page: if the visitor is already below, bring the first project of the category under the bar
+      const first = cards.find(c => !c.hidden), bar = btn.closest('.filters-sticky');
+      if (first && bar) {
+        const top = first.getBoundingClientRect().top + scrollY - bar.getBoundingClientRect().bottom - 12;
+        if (scrollY > top) scrollTo({ top, behavior: 'smooth' });
+      }
     }));
   }
 
@@ -854,4 +860,30 @@
       setVal(p.dataset.baSet);
     }));
   });
+})();
+
+// /sayty/: category bar – hide sites outside the category and group headings left empty, keep the left/right alternation
+(() => {
+  const btns = Array.from(document.querySelectorAll('[data-site-filter]'));
+  const box = document.querySelector('.sites');
+  if (!btns.length || !box) return;
+  const cards = Array.from(box.querySelectorAll('.site-case'));
+  const heads = Array.from(box.querySelectorAll('.sites-group, .sites-note'));
+  btns.forEach(btn => btn.addEventListener('click', () => {
+    const cat = btn.dataset.siteFilter;
+    btns.forEach(b => { const on = b === btn; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    let i = 0;
+    cards.forEach(c => {
+      const show = cat === 'all' || (c.dataset.cats || '').split(/\s+/).includes(cat);
+      c.hidden = !show;
+      c.classList.toggle('is-flip', cat === 'all' ? c.dataset.flip === '1' : show && i++ % 2 === 1);
+    });
+    heads.forEach(h => { h.hidden = !cards.some(c => !c.hidden && c.dataset.group === h.dataset.group); });
+    const first = cards.find(c => !c.hidden), bar = btn.closest('.filters-sticky');
+    if (first && bar) {
+      const el = heads.find(h => !h.hidden) || first;
+      const top = el.getBoundingClientRect().top + scrollY - bar.getBoundingClientRect().bottom - 12;
+      if (scrollY > top) scrollTo({ top, behavior: 'smooth' });
+    }
+  }));
 })();
