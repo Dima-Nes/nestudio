@@ -902,8 +902,7 @@ def trust_strip(place="home"):
     data = {c["k"]: {"name": c.get("legal") or c["name"], "who": c.get("who", ""), "did": c.get("did", ""), "year": c.get("year", ""),
                      "link": c.get("link", ""), "letter": c.get("letter", "")} for c in TD.CLIENTS if c.get("card", True)}
     return f'''<!-- TRUST -->
-  <section class="tr-strip tr-{place}" aria-labelledby="tr-title-{place}">
-    <div class="tr-head"><h2 class="tr-title" id="tr-title-{place}">Нам доверяют</h2><a class="tr-all" href="/klienty/">Все клиенты <span aria-hidden="true">→</span></a></div>
+  <section class="tr-strip tr-{place}" aria-label="Клиенты nestudio">
     <div class="tr-view" tabindex="0" aria-label="Клиенты nestudio – листайте">
       <div class="tr-track">{items}</div>
     </div>

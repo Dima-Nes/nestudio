@@ -1,11 +1,11 @@
 {
  "/": {
   "date": "2026-12-21",
-  "hash": "9e54263c81c63fda"
+  "hash": "8dddc87c0b8d66f6"
  },
  "3d-makety/": {
   "date": "2026-12-21",
-  "hash": "a989ce2e2036c211"
+  "hash": "3376529566f2c202"
  },
  "3d-makety/detskiy-sad-talgar/": {
   "date": "2026-12-19",
@@ -65,7 +65,7 @@
  },
  "sayty/": {
   "date": "2026-12-21",
-  "hash": "fc6092414b1e03a2"
+  "hash": "084b582882ab28c9"
  },
  "sayty/econorma/": {
   "date": "2026-12-19",
@@ -121,42 +121,42 @@
  },
  "uslugi/ai-avatar/": {
   "date": "2026-12-21",
-  "hash": "15b73f87e5eacdbf"
+  "hash": "efc83321d0d56dbb"
  },
  "uslugi/animatsiya/": {
   "date": "2026-12-21",
-  "hash": "0fd836958f0a44ce"
+  "hash": "3cdc3f1a6b91ca7b"
  },
  "uslugi/ii-video/": {
   "date": "2026-12-21",
-  "hash": "df25c1baf989104a"
+  "hash": "f1bde116b243c7e1"
  },
  "uslugi/korporativnoe-video/": {
   "date": "2026-12-21",
-  "hash": "7ad224fe2163b529"
+  "hash": "fdcde4d1e22123b0"
  },
  "uslugi/muzykalnyy-klip/": {
   "date": "2026-12-21",
-  "hash": "3c8a430e7c1bc25d"
+  "hash": "e4700ccab888996f"
  },
  "uslugi/pesnya-pozdravlenie/": {
   "date": "2026-12-21",
-  "hash": "3cb993071120f3b9"
+  "hash": "ac78336c1194e8d1"
  },
  "uslugi/reklamnyy-rolik/": {
   "date": "2026-12-21",
-  "hash": "587d2367e86f9291"
+  "hash": "efdd9c8d681d9873"
  },
  "uslugi/video-dlya-farmatsevtiki/": {
   "date": "2026-12-21",
-  "hash": "2e920f50a9f32a67"
+  "hash": "5553d728bc8db955"
  },
  "uslugi/video-dlya-nedvizhimosti/": {
   "date": "2026-12-21",
-  "hash": "642b1ddeba5231da"
+  "hash": "59a7ad12384935c5"
  },
  "uslugi/videosemka/": {
   "date": "2026-12-21",
-  "hash": "89825475768f924e"
+  "hash": "8fd2981241aaa6b1"
  }
 }

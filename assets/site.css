@@ -3748,7 +3748,7 @@ body.dark .brand-logo,body.dark .footer-logo{content:none}
 .sites [hidden]{display:none!important}
 
 /* ===== Trust block: «Нам доверяют» strip (home, service pages) and /blagodarnosti/ ===== */
-.tr-strip{position:relative;margin:12px 0 28px;padding:18px 0 14px;background:var(--surface);border:1px solid var(--surface-border);border-radius:var(--radius-xl)}
+.tr-strip{position:relative;margin:12px 0 28px;padding:12px 0;background:var(--surface);border:1px solid var(--surface-border);border-radius:var(--radius-xl)}
 .tr-strip:has(.tr-card:not([hidden])){z-index:90001}
 .tr-form{margin:40px 0 24px}
 .tr-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:0 24px 8px}
@@ -3781,7 +3781,7 @@ button.tr-item:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 .tr-btn.ghost{background:transparent;color:var(--text);border-color:var(--surface-border)}
 .tr-backdrop{display:none}
 @media (max-width:760px){
-  .tr-strip{padding:14px 0 10px}
+  .tr-strip{padding:8px 0}
   .tr-head{padding:0 16px 6px}
   .tr-item{height:52px;padding:0 16px}
   .tr-logo{height:24px;width:calc(24px * var(--w))}
