@@ -853,7 +853,7 @@ def ld(url, name, crumbs, extra):
     return '<script type="application/ld+json">' + C.ld_json({"@context": "https://schema.org", "@graph": graph}) + "</script>\n"
 
 
-def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx, label, showcase="", image="", second=("Смотреть работы", "#works"), section="", intro_after=""):
+def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx, label, showcase="", image="", second=("Смотреть работы", "#works"), section="", intro_after="", price_line=""):
     url = f"{SITE}/{path}"
     image = image or (B.cover(grid[1][0]) if grid and grid[1] else f"{SITE}/assets/og-cover.png")
     grid_html = (f'\n  <h2 class="section-title related-title">{e(grid[0])}</h2>\n  <section class="works" id="works" aria-label="{e(grid[0])}">\n'
@@ -870,7 +870,8 @@ def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx,
       <div class="case-actions">
         <a class="header-cta" href="{CONTACT['telegram']}" target="_blank" rel="noopener">Обсудить проект</a>
         <a class="header-cta ghost" href="{second[1]}">{e(second[0])}</a>
-      </div>
+      </div>{f'''
+      <p class="case-prices"><a href="#stoimost">{e(price_line)}</a></p>''' if price_line else ''}
     </div>{intro_after}
   </section>
 {showcase}
@@ -1086,7 +1087,7 @@ def build(parts, cards):
                 {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in SITES_FAQ]}]
     write("sayty/", page(parts, "sayty/", "Разработка сайтов в Минске от 700 BYN | nestudio",
                          "Разработка сайтов в Минске: лендинг от 700 BYN, сайт компании от 1 800 BYN, сайты госорганизаций по Положению № 645. Демо до договора – бесплатно.",
-                         "Сайты и веб-разработка", "Второе направление студии nestudio после видео. Делаем сайты компаний, государственных организаций и учреждений образования, сайты доставки и демо для тендеров – с понятной структурой, своей CMS и видео из той же студии.",
+                         "Разработка сайтов под ключ в Минске", "Второе направление студии nestudio после видео. Делаем сайты компаний, государственных организаций и учреждений образования, сайты доставки и демо для тендеров – с понятной структурой, своей CMS и видео из той же студии.",
                          [("Сайты", f"{SITE}/sayty/")], md(SITES_BODY) + faq_html(SITES_FAQ),
                          ("Коротко", [("Направление", "разработка сайтов, второе после видео"), ("Стоимость", f'<a href="#stoimost">от {byn(min(p for _, p in SITES_PRICES))}</a>'),
                                       ("Форматы", "сайты компаний, госорганизаций и учреждений образования, сайты доставки, демо для тендеров"),
@@ -1094,7 +1095,7 @@ def build(parts, cards):
                                       ("Плюс", "видео, фото и визуалы в одной студии"), ("Направления", f'<ul class="svc-list">{svc_links}</ul>')]),
                          None, ("Нужен сайт?", "Расскажите о задаче – покажем демо с вашей структурой до договора."), sites_ld, "Сайты",
                          showcase=sites_html(), image=f"{SITE}/media/sites/{next(iter(SITES))}-d.jpg", second=("Смотреть сайты", "#sayty"),
-                         section="sites", intro_after=f'\n    <nav class="dirs" aria-label="Направления студии">\n{dir_tiles("sites")}\n    </nav>'))
+                         section="sites", price_line="Лендинг – от 700 BYN · Сайт компании – от 1 800 BYN · Демо до договора – бесплатно", intro_after=f'\n    <nav class="dirs" aria-label="Направления студии">\n{dir_tiles("sites")}\n    </nav>'))
     pages.append(("sayty/", "Сайты", ""))
     for slug, s in SITES.items():
         write(f"sayty/{slug}/", site_page(parts, slug, s, svc_links))

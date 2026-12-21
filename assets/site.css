@@ -3725,3 +3725,8 @@ body.dark .brand-logo,body.dark .footer-logo{content:none}
   .brand-logo{height:22px}
   .site-header .header-contact a[href^="tel:"],.theme-toggle{width:32px;height:32px;min-width:32px}
 }
+
+/* 2026-12-21: /sayty/ – price line under the first-screen buttons, so a visitor from ads sees prices without scrolling */
+.case-prices{margin:14px 0 0;font-size:15px;line-height:1.45;opacity:.85}
+.case-prices a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:640px){.case-prices{font-size:14px}}
