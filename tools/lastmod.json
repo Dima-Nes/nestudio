@@ -1,11 +1,11 @@
 {
  "/": {
-  "date": "2026-12-20",
-  "hash": "99a92a3619e99ecb"
+  "date": "2026-12-21",
+  "hash": "9e54263c81c63fda"
  },
  "3d-makety/": {
   "date": "2026-12-21",
-  "hash": "5c90a998b2770d85"
+  "hash": "a989ce2e2036c211"
  },
  "3d-makety/detskiy-sad-talgar/": {
   "date": "2026-12-19",
@@ -47,9 +47,13 @@
   "date": "2026-12-19",
   "hash": "8939b9f1742556dd"
  },
+ "blagodarnosti/": {
+  "date": "2026-12-21",
+  "hash": "ade5d887394a45d6"
+ },
  "klienty/": {
-  "date": "2026-12-20",
-  "hash": "302b1525283164e0"
+  "date": "2026-12-21",
+  "hash": "54910833eafbd672"
  },
  "o-studii/": {
   "date": "2026-12-20",
@@ -61,7 +65,7 @@
  },
  "sayty/": {
   "date": "2026-12-21",
-  "hash": "6161794599e56443"
+  "hash": "fc6092414b1e03a2"
  },
  "sayty/econorma/": {
   "date": "2026-12-19",
@@ -116,43 +120,43 @@
   "hash": "da568c2fb36ac16c"
  },
  "uslugi/ai-avatar/": {
-  "date": "2026-12-20",
-  "hash": "b7e6671096f17b25"
+  "date": "2026-12-21",
+  "hash": "15b73f87e5eacdbf"
  },
  "uslugi/animatsiya/": {
-  "date": "2026-12-20",
-  "hash": "8b7a6abbaa6dde47"
+  "date": "2026-12-21",
+  "hash": "0fd836958f0a44ce"
  },
  "uslugi/ii-video/": {
-  "date": "2026-12-20",
-  "hash": "55fb6f3d1311cf2e"
+  "date": "2026-12-21",
+  "hash": "df25c1baf989104a"
  },
  "uslugi/korporativnoe-video/": {
-  "date": "2026-12-20",
-  "hash": "5ea3d965317e8037"
+  "date": "2026-12-21",
+  "hash": "7ad224fe2163b529"
  },
  "uslugi/muzykalnyy-klip/": {
-  "date": "2026-12-20",
-  "hash": "8356d330c08a9b72"
+  "date": "2026-12-21",
+  "hash": "3c8a430e7c1bc25d"
  },
  "uslugi/pesnya-pozdravlenie/": {
-  "date": "2026-12-20",
-  "hash": "c87d45b1b51e9ddc"
+  "date": "2026-12-21",
+  "hash": "3cb993071120f3b9"
  },
  "uslugi/reklamnyy-rolik/": {
-  "date": "2026-12-20",
-  "hash": "c3a46505b409e0e4"
+  "date": "2026-12-21",
+  "hash": "587d2367e86f9291"
  },
  "uslugi/video-dlya-farmatsevtiki/": {
-  "date": "2026-12-20",
-  "hash": "12614630998c6b0d"
+  "date": "2026-12-21",
+  "hash": "2e920f50a9f32a67"
  },
  "uslugi/video-dlya-nedvizhimosti/": {
-  "date": "2026-12-20",
-  "hash": "106f4f9e222747c2"
+  "date": "2026-12-21",
+  "hash": "642b1ddeba5231da"
  },
  "uslugi/videosemka/": {
-  "date": "2026-12-20",
-  "hash": "35abd6958e8838a8"
+  "date": "2026-12-21",
+  "hash": "89825475768f924e"
  }
 }

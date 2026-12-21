@@ -799,7 +799,7 @@ def home(text, cards):
                         ("ORGLD", f'<!-- ORGLD --><script type="application/ld+json">\n{org_ld}\n</script><!-- /ORGLD -->'),
                         ("DIRNAV", f'<!-- DIRNAV --><nav class="dir-nav" aria-label="Направления">{nav}</nav><!-- /DIRNAV -->'),
                         ("DIRS", f'<!-- DIRS --><nav class="dirs" aria-label="Направления студии">\n{tiles}\n    </nav><!-- /DIRS -->'),
-                        ("HOMEFAQ", faq)):
+                        ("HOMEFAQ", faq), ("TRUST", trust_strip("home"))):
         text = re.sub(rf"<!-- {mark} -->.*?<!-- /{mark} -->", lambda m: html_, text, flags=re.S)
     return text
 
@@ -876,6 +876,133 @@ def ld(url, name, crumbs, extra):
     return '<script type="application/ld+json">' + C.ld_json({"@context": "https://schema.org", "@graph": graph}) + "</script>\n"
 
 
+# ---------------------------------------------------------------- trust block: clients strip and thank-you letters
+import trust_data as TD
+
+LETTERS_PATH = "blagodarnosti/"
+
+
+def trust_strip(place="home"):
+    """«Нам доверяют»: a strip of client names and logos (one colour, the theme's text colour) that moves by itself,
+    pauses on hover and touch, stands still with reduced motion; a click opens a short card about the client."""
+    def mark(c):
+        name = e(c["name"])
+        img = (f'<span class="tr-logo" style="--w:{c["w"]};--m:url(/media/clients/{c["k"]}.webp)" aria-hidden="true"></span>'
+               if c.get("logo") else "")
+        if c.get("logo") == "mask":
+            return img + f'<span class="tr-vh">{name}</span>'
+        return img + f'<span class="tr-name tr-{c.get("style", "caps")}">{name}</span>'
+
+    def item(c):
+        if c.get("card", True):
+            return f'<button type="button" class="tr-item" data-k="{c["k"]}" aria-haspopup="dialog" aria-expanded="false">{mark(c)}</button>'
+        return f'<span class="tr-item is-static">{mark(c)}</span>'
+
+    items = "".join(item(c) for c in TD.CLIENTS)
+    data = {c["k"]: {"name": c.get("legal") or c["name"], "who": c.get("who", ""), "did": c.get("did", ""), "year": c.get("year", ""),
+                     "link": c.get("link", ""), "letter": c.get("letter", "")} for c in TD.CLIENTS if c.get("card", True)}
+    return f'''<!-- TRUST -->
+  <section class="tr-strip tr-{place}" aria-labelledby="tr-title-{place}">
+    <div class="tr-head"><h2 class="tr-title" id="tr-title-{place}">Нам доверяют</h2><a class="tr-all" href="/klienty/">Все клиенты <span aria-hidden="true">→</span></a></div>
+    <div class="tr-view" tabindex="0" aria-label="Клиенты nestudio – листайте">
+      <div class="tr-track">{items}</div>
+    </div>
+    <div class="tr-card" role="dialog" aria-modal="false" aria-labelledby="tr-card-h-{place}" hidden><button type="button" class="tr-x" aria-label="Закрыть">×</button><div class="tr-card-body"></div></div>
+    <script type="application/json" class="tr-data">{json.dumps(data, ensure_ascii=False).replace("</", "<\\/")}</script>
+  </section>
+  <!-- /TRUST -->'''
+
+
+def strip_on(path):
+    """Service landing pages get the strip right before the request form."""
+    return (path.startswith("uslugi/") and path != "uslugi/") or path in ("sayty/", "3d-makety/")
+
+
+def letter_text(paras):
+    out = []
+    for p in paras:
+        if isinstance(p, list):
+            out.append("<ul>" + "".join(f"<li>{e(x)}</li>" for x in p) + "</ul>")
+        else:
+            out.append(f"<p>{e(p)}</p>")
+    return "".join(out)
+
+
+def letters_page(parts):
+    url = f"{SITE}/{LETTERS_PATH}"
+    title = "Благодарственные письма заказчиков nestudio"
+    desc = "Подписанные благодарственные письма заказчиков nestudio – ТЕХНЕКС, БелМартПлаза (ТРЦ Palazzo), Ааронфарм, «Музыка для бизнеса», Orthotec AG, 70's Child: полный текст и скан."
+    arts, items = [], []
+    for i, l in enumerate(TD.LETTERS):
+        k = l["k"]
+        meta = " · ".join(x for x in (l["city"], l["date"], l["no"]) if x)
+        scans = [f"/media/letters/{k}-{n}.webp" for n in range(1, l["pages"] + 1)]
+        lang = f' lang="{l["lang"]}"' if l.get("lang") else ""
+        ru = (f'<details class="tr-ru"><summary>Перевод на русский</summary><div class="tr-text">{letter_text(l["ru"])}</div></details>' if l.get("ru") else "")
+        case = f'<a class="tr-btn ghost" href="{l["case"]}">Смотреть работу</a>' if l.get("case") else ""
+        arts.append(f'''
+    <article class="tr-letter" id="{k}" aria-labelledby="tr-l-{k}">
+      <button type="button" class="tr-scan" data-scans="{e(" ".join(scans))}" aria-label="Открыть скан письма {e(l["org"])}">
+        <img src="/media/letters/{k}-1-s.webp" alt="Скан благодарственного письма: {e(l["org"])}" width="480" height="679" loading="{"eager" if i == 0 else "lazy"}" decoding="async">
+        <span class="tr-scan-hint">{"Скан, " + str(l["pages"]) + " стр." if l["pages"] > 1 else "Скан письма"}</span>
+      </button>
+      <div class="tr-letter-body">
+        <div class="tr-kicker">{e(meta)}</div>
+        <h2 class="tr-org" id="tr-l-{k}">{e(l["org"])}</h2>
+        <p class="tr-subj"{lang}>{e(l["title"])}</p>
+        <div class="tr-text"{lang}>{letter_text(l["paras"])}</div>
+        <p class="tr-sign"{lang}>{e(l["sign"])}</p>
+        {ru}
+        <div class="tr-actions"><button type="button" class="tr-btn" data-copy="{url}#{k}">Ссылка на письмо</button>{case}</div>
+      </div>
+    </article>''')
+        plain_text = " ".join(" ".join(p) if isinstance(p, list) else p for p in l["paras"])
+        items.append({"@type": "ListItem", "position": i + 1, "url": f"{url}#{k}", "item": {
+            "@type": "CreativeWork", "@id": f"{url}#{k}", "name": f"Благодарственное письмо: {l['org']}", "genre": "Благодарственное письмо",
+            "author": {"@type": "Organization", "name": l["org"]}, "dateCreated": l["iso"], "inLanguage": l.get("lang", "ru"),
+            "about": {"@id": f"{SITE}/#org"}, "image": [f"{SITE}{s}" for s in scans], "text": plain_text}})
+    toc = "".join(f'<a href="#{l["k"]}">{e(l["short"])}</a>' for l in TD.LETTERS)
+    ldx = [{"@type": "ItemList", "name": "Благодарственные письма заказчиков nestudio", "numberOfItems": len(TD.LETTERS), "itemListElement": items}]
+    return B.versioned(B.head(f"{title} | nestudio", desc, url, f"{SITE}/media/letters/tehneks-1.webp", "website",
+                              ld(url, title, [("Клиенты", f"{SITE}/klienty/"), ("Благодарственные письма", url)], ldx)) + f"""<body class="is-loading" data-page="service" data-section="letters">
+{parts['header']}
+
+<main class="page">
+  <section class="portfolio-intro case-intro">
+    <div class="case-text-col">
+      <nav class="tr-crumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true">›</span><a href="/klienty/">Клиенты</a><span aria-hidden="true">›</span><span aria-current="page">Благодарственные письма</span></nav>
+      <h1 class="case-title">Благодарственные письма</h1>
+      <p class="case-desc">Письма наших заказчиков – полным текстом, с подписью и сканом. У каждого письма свой адрес: ссылку можно переслать.</p>
+      <nav class="tr-toc" aria-label="Письма">{toc}</nav>
+    </div>
+  </section>
+
+  <section class="tr-letters" aria-label="Письма">{"".join(arts)}
+  </section>
+
+  <section class="case-cta">
+    <h2>Станьте следующим клиентом</h2>
+    <p>Расскажите о задаче – предложим идею и формат.</p>
+    <div class="case-actions">
+      <a class="header-cta" href="{CONTACT['telegram']}" target="_blank" rel="noopener">Написать в Telegram</a>
+      <a class="header-cta ghost" href="tel:+375447138869">{CONTACT['phone']}</a>
+      <a class="header-cta ghost" href="mailto:{CONTACT['email']}">{CONTACT['email']}</a>
+    </div>
+  </section>
+</main>
+
+{parts['footer']}
+
+{parts['modal']}
+
+<dialog class="tr-viewer" aria-label="Скан письма"><button type="button" class="tr-viewer-x" aria-label="Закрыть">×</button><div class="tr-viewer-pages"></div></dialog>
+
+<script src="/assets/site.js" defer></script>
+</body>
+</html>
+""")
+
+
 def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx, label, showcase="", image="", second=("Смотреть работы", "#works"), section="", intro_after="", price_line=""):
     url = f"{SITE}/{path}"
     image = image or (B.cover(grid[1][0]) if grid and grid[1] else f"{SITE}/assets/og-cover.png")
@@ -911,7 +1038,7 @@ def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx,
     </aside>
   </div>
 {grid_html}
-
+{("  " + trust_strip("form") + chr(10)) if strip_on(path) else ""}
   <section class="case-cta">
     <h2>{e(cta[0])}</h2>
     <p>{inline(cta[1])}</p>
@@ -1055,7 +1182,7 @@ def build(parts, cards):
         if quote: body.append(f"<blockquote>{e(quote)}</blockquote>")
         if works: body.append(f"<p>Работы: {links(works)}</p>")
         items.append({"@type": "ListItem", "position": i + 1, "name": name, **({"url": f"{SITE}/v/{works[0]}/"} if works else {})})
-    body.append('<h2 id="otzyvy">Благодарственные письма</h2>\n<p>Благодарственные и рекомендательные письма заказчиков – от СООО «БелМартПлаза», ООО «Ааронфарм», ООО «ТЕХНЕКС», Orthotec AG, группы 70\'s Child и других – можем показать по запросу.</p>')
+    body.append('<h2 id="otzyvy">Благодарственные письма</h2>\n<p>Благодарственные письма заказчиков – от ООО «ТЕХНЕКС», СООО «БелМартПлаза», ООО «Ааронфарм», ООО «Музыка для бизнеса», Orthotec AG и группы 70\'s Child – полным текстом и со сканами на странице <a href="/blagodarnosti/">«Благодарственные письма»</a>.</p>')
     grid = [by[s] for _, _, _, w, _ in CLIENTS for s in w[:1] if s in by]
     write("klienty/", page(parts, "klienty/", "Клиенты nestudio: Palazzo, FORESTO, AARONPHARM, ТЕХНЕКС, NOBEL",
                            "Клиенты nestudio: ТРЦ Palazzo, FORESTO, AARONPHARM, ТЕХНЕКС, NOBEL, Orthotec AG, «Сеньор Дубль», «Кобринхимсервис». Кейсы, ролики и отзывы заказчиков.",
@@ -1065,6 +1192,8 @@ def build(parts, cards):
                            ("Работы для клиентов", grid), ("Станьте следующим клиентом", "Расскажите о задаче – предложим идею и формат."),
                            [{"@type": "ItemList", "name": "Клиенты nestudio", "itemListElement": items}], "Клиенты"))
     pages.append(("klienty/", "Клиенты", ""))
+    write(LETTERS_PATH, letters_page(parts))
+    pages.append((LETTERS_PATH, "Благодарственные письма", "Подписанные благодарственные письма заказчиков: полный текст и скан."))
 
     # about
     about = f"""## Кто мы

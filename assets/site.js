@@ -887,3 +887,86 @@
     }
   }));
 })();
+
+// Trust block: «Нам доверяют» strip (moves by itself, pauses on hover/touch/focus, still with reduced motion; a click opens a client card)
+// and /blagodarnosti/ (scan viewer, «Ссылка на письмо»).
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('.tr-strip').forEach(sec => {
+    const view = sec.querySelector('.tr-view'), track = sec.querySelector('.tr-track'), card = sec.querySelector('.tr-card');
+    const data = JSON.parse(sec.querySelector('.tr-data').textContent);
+    let paused = false, visible = false, last = 0, pos = 0, opener = null, back = null;
+    const half = () => track.scrollWidth / 2;
+    const step = t => {
+      if (last && visible && !paused && !reduce.matches && card.hidden) {
+        pos += (innerWidth < 760 ? 22 : 30) * Math.min(t - last, 64) / 1000;
+        if (pos >= half()) pos -= half();
+        view.scrollLeft = pos;
+      } else pos = view.scrollLeft;
+      last = t; requestAnimationFrame(step);
+    };
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(sec);
+    requestAnimationFrame(step);
+    ['mouseenter', 'focusin', 'touchstart', 'pointerdown'].forEach(n => view.addEventListener(n, () => { paused = true; }, { passive: true }));
+    view.addEventListener('mouseleave', () => { paused = false; });
+    view.addEventListener('focusout', () => { paused = false; });
+    view.addEventListener('touchend', () => setTimeout(() => { paused = false; }, 3000), { passive: true });
+    view.addEventListener('scroll', () => { if (view.scrollLeft >= half()) view.scrollLeft -= half(); }, { passive: true });
+    // the second copy for the endless loop is built here, not in the HTML: hidden from screen readers and the Tab key
+    const dupEl = document.createElement('span'); dupEl.className = 'tr-dup'; dupEl.setAttribute('aria-hidden', 'true'); dupEl.inert = true;
+    track.querySelectorAll(':scope > .tr-item').forEach(x => { const c = x.cloneNode(true); c.tabIndex = -1; c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); dupEl.append(c); });
+    track.append(dupEl);
+    const syncDup = () => { dupEl.style.display = reduce.matches ? 'none' : ''; };
+    syncDup(); reduce.addEventListener?.('change', syncDup);
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const close = (focus = true) => {
+      if (card.hidden) return;
+      card.hidden = true; if (back) { back.remove(); back = null; }
+      if (opener) { opener.setAttribute('aria-expanded', 'false'); if (focus) opener.focus({ preventScroll: true }); opener = null; }
+    };
+    sec.addEventListener('click', ev => {
+      const b = ev.target.closest('button.tr-item'); if (!b) return;
+      const c = data[b.dataset.k]; if (!c) return;
+      const same = opener === b; close(false); if (same) return;
+      opener = b; b.setAttribute('aria-expanded', 'true');
+      const hid = card.getAttribute('aria-labelledby');
+      card.querySelector('.tr-card-body').innerHTML =
+        `<h3 id="${hid}">${esc(c.name)}</h3>` + (c.who ? `<p class="tr-who">${esc(c.who)}</p>` : '') +
+        (c.did ? `<p class="tr-did">${esc(c.did)}<span> · ${esc(c.year)}</span></p>` : '') +
+        `<div class="tr-acts">${c.link ? `<a class="tr-btn" href="${c.link}">Смотреть работу</a>` : ''}${c.letter ? `<a class="tr-btn ghost" href="/blagodarnosti/#${c.letter}">Благодарственное письмо</a>` : ''}</div>`;
+      card.hidden = false;
+      if (innerWidth < 760) {
+        back = document.createElement('div'); back.className = 'tr-backdrop'; back.addEventListener('click', () => close()); sec.append(back);
+      } else {
+        const sr = sec.getBoundingClientRect(), br = b.getBoundingClientRect(), w = card.offsetWidth;
+        const left = Math.max(12, Math.min(br.left - sr.left + br.width / 2 - w / 2, sr.width - w - 12));
+        card.style.left = left + 'px'; card.style.top = (br.bottom - sr.top + 10) + 'px';
+        card.style.setProperty('--ax', (br.left - sr.left + br.width / 2 - left - 6) + 'px');
+      }
+      card.querySelector('.tr-x').focus({ preventScroll: true });
+    });
+    card.querySelector('.tr-x').addEventListener('click', () => close());
+    addEventListener('keydown', ev => { if (ev.key === 'Escape') close(); });
+    document.addEventListener('click', ev => { if (!card.hidden && !sec.contains(ev.target)) close(false); });
+  });
+
+  const dlg = document.querySelector('.tr-viewer');
+  if (dlg) {
+    const pages = dlg.querySelector('.tr-viewer-pages');
+    let from = null;
+    document.querySelectorAll('.tr-scan').forEach(b => b.addEventListener('click', () => {
+      from = b;
+      pages.innerHTML = b.dataset.scans.split(' ').map((s, i) => `<img src="${s}" alt="Скан письма, страница ${i + 1}" width="1200" height="1698">`).join('');
+      dlg.showModal(); dlg.scrollTop = 0;
+    }));
+    dlg.querySelector('.tr-viewer-x').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => { if (from) from.focus({ preventScroll: true }); });
+  }
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    const t = b.textContent;
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Ссылка скопирована'; }
+    catch { history.replaceState(null, '', b.dataset.copy.slice(b.dataset.copy.indexOf('#'))); b.textContent = 'Адрес в строке браузера'; }
+    setTimeout(() => { b.textContent = t; }, 2500);
+  }));
+})();
