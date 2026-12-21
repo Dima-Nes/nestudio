@@ -3833,3 +3833,19 @@ button.tr-item:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
    where it lands on «Видео» (/#filters) – the anchor is the section, whose bar sits lower by its own top padding */
 #sayty,#makety{scroll-margin-top:-17px}
 @media (min-width:641px){#sayty,#makety{scroll-margin-top:-16px}}
+
+/* Short call-back form «имя + телефон» under the first-screen buttons of /sayty/, /uslugi/… and /3d-makety/ (added by site.js) */
+.cb-form{margin:16px 0 0;max-width:560px;display:flex;flex-direction:column;gap:6px}
+.cb-title{margin:0;font-size:14px;line-height:1.4;font-weight:var(--fw-medium)}
+.cb-row{display:flex;flex-wrap:wrap;gap:8px}
+.cb-row input{flex:1 1 140px;min-width:0;height:40px;border:1px solid var(--surface-border);background:var(--surface);color:var(--text);border-radius:var(--radius-pill);padding:0 14px;font:inherit;font-size:15px;outline:0;transition:border-color .3s cubic-bezier(.22,1,.36,1)}
+.cb-row input:focus{border-color:var(--text)}
+.cb-row .header-cta{min-height:40px;padding:0 16px;font-size:13px;cursor:pointer;flex:0 0 auto}
+.cb-row .header-cta[disabled]{opacity:.5;cursor:default}
+.cb-err{margin:0;font-size:13px;color:#c0392b}
+.cb-err:empty{display:none}
+.cb-note{margin:0;font-size:11px;line-height:1.4;color:var(--muted)}
+.cb-note a,.cb-ok a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.cb-ok{margin:0;font-size:15px;line-height:1.45}
+.cb-form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+@media (max-width:640px){.cb-row .header-cta{flex:1 1 100%}}

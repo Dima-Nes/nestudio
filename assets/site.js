@@ -531,13 +531,12 @@
       log.appendChild(d);
     });
     log.scrollTop = log.scrollHeight;
-    const known = !!S.contact;
-    who.hidden = known; me.hidden = !known;
-    if (known) { me.innerHTML = ''; me.append('Ответим: ' + (S.name ? S.name + ', ' : '') + S.contact + ' · '); const b = document.createElement('button'); b.type = 'button'; b.textContent = 'изменить'; b.onclick = () => { who.hidden = false; me.hidden = true; fName.value = S.name; form.contact.value = S.contact; form.contact.focus(); }; me.appendChild(b); }
+    who.hidden = true; me.hidden = true;   // no name or contact asked: one message is enough (21.12.2026)
   }
   function openChat() {
     setMenu(false); if (mail && !mail.hidden) closeMail(); chat.hidden = false; void chat.offsetWidth; chat.classList.add('open');
-    render(); (S.contact ? form.text : form.contact).focus({ preventScroll: true }); idle = 0; poll();
+    render(); form.text.focus({ preventScroll: true }); idle = 0; poll();
+    if (window.nsTrack) nsTrack('chat_open');   // opened the chat (from «Обсудить проект», the menu or a link) – counted even if nothing is sent
   }
   // on-screen keyboard: keep the chat above it. --kb = keyboard height, --vvh = visible height (visualViewport)
   const vv = window.visualViewport;
@@ -571,26 +570,65 @@
     e.preventDefault(); err.textContent = '';
     if (!who.hidden) { S.name = fName.value.trim(); S.contact = form.contact.value.trim(); }
     const text = form.text.value.trim();
-    if (!S.contact || S.contact.replace(/[^\d@a-zA-Z]/g, '').length < 5) { who.hidden = false; me.hidden = true; err.textContent = 'Оставьте телефон или ник в Telegram, чтобы мы могли ответить.'; form.contact.focus(); return; }
     if (!text) { err.textContent = 'Напишите сообщение.'; form.text.focus(); return; }
     const msg = { from: 'me', text, t: Date.now() };
     if (!endpoint) { fallback(text); return; }
     send.disabled = true;
     try {
       const r = await fetch(endpoint.replace(/\/$/, '') + '/msg', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sid: S.sid, name: S.name, contact: S.contact, text, page: location.href, website: form.website.value,
+        body: JSON.stringify({ sid: S.sid, name: S.name, contact: S.contact || 'не указан – ответить в чате сайта', text, page: location.href, website: form.website.value,
           src: window.nsSource ? nsSource() : '' }) });   // where the visitor came from: ad marks or the referring site (assets/track.js)
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.error || r.status);
       if (window.nsTrack && !S.lead) { S.lead = 1; nsTrack('chat'); }   // one conversation = one lead
-      S.msgs.push(msg); if (S.msgs.filter(m => m.from === 'me').length === 1) S.msgs.push({ from: 'sys', text: 'Сообщение у нас. Ответим здесь – окно можно закрыть, ответ сохранится, – или напишем на ' + S.contact + '.', t: Date.now() });
+      S.msgs.push(msg); if (S.msgs.filter(m => m.from === 'me').length === 1) S.msgs.push({ from: 'sys', text: 'Сообщение у нас. Ответим здесь – окно можно закрыть, ответ сохранится.', t: Date.now() });
       save(); form.text.value = ''; form.text.style.height = ''; render(); idle = 0; poll();
     } catch (x) {
       err.textContent = 'Не получилось отправить. Ваш текст скопирован – отправьте его в Telegram, WhatsApp или позвоните.'; fallback(text, true);
     } finally { send.disabled = false; }
   });
+  // Short call-back form «имя + телефон» on the first screen of /sayty/, /uslugi/… and /3d-makety/, under the buttons.
+  // Goes to the same relay as the chat; success = goal «lead» (Метрика lead + contact, GA4 generate_lead, Google Ads lead).
+  (() => {
+    const p = location.pathname;
+    if (!/^\/(sayty|3d-makety)\/$|^\/uslugi\//.test(p)) return;
+    const acts = document.querySelector('.case-intro .case-actions');
+    if (!acts) return;
+    const f = document.createElement('form');
+    f.className = 'cb-form'; f.noValidate = true;
+    f.innerHTML = '<p class="cb-title">Перезвоним и сориентируем по срокам и цене</p>'
+      + '<div class="cb-row"><input class="ym-disable-keys" name="name" autocomplete="name" placeholder="Имя" maxlength="80" aria-label="Имя">'
+      + '<input class="ym-disable-keys" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Телефон" maxlength="40" aria-label="Телефон">'
+      + '<button type="submit" class="header-cta">Перезвоните мне</button></div>'
+      + '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+      + '<p class="cb-err" role="alert"></p>'
+      + '<p class="cb-note">Нажимая кнопку, вы соглашаетесь с <a href="/politika-konfidentsialnosti/">политикой конфиденциальности</a>.</p>';
+    acts.after(f);
+    const err = f.querySelector('.cb-err'), b = f.querySelector('button');
+    f.addEventListener('submit', async e => {
+      e.preventDefault(); err.textContent = '';
+      const name = f.elements.name.value.trim(), phone = f.elements.phone.value.trim();
+      if (phone.replace(/\D/g, '').length < 7) { err.textContent = 'Укажите телефон.'; f.elements.phone.focus(); return; }
+      const done = ok => {
+        f.innerHTML = ok ? '<p class="cb-ok">Спасибо! Перезвоним в рабочее время. Срочно – <a href="tel:+375299958789">+375 29 995-87-89</a>.</p>'
+          : '<p class="cb-ok">Не получилось отправить. Позвоните нам: <a href="tel:+375299958789">+375 29 995-87-89</a>.</p>';
+      };
+      if (!endpoint) { done(false); return; }
+      b.disabled = true;
+      try {
+        const r = await fetch(endpoint.replace(/\/$/, '') + '/msg', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sid: S.sid, name, contact: phone, text: 'Заявка с формы: перезвоните мне', page: location.href,
+            website: f.elements.website.value, src: window.nsSource ? nsSource() : '' }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+        if (window.nsTrack) nsTrack('lead', { page: p });
+        if (!S.contact) { S.name = name; S.contact = phone; save(); }
+        done(true);
+      } catch (x) { b.disabled = false; done(false); }
+    });
+  })();
   function fallback(text, quiet) {
-    const body = text + '\n\n' + (S.name ? S.name + ', ' : '') + S.contact;
+    const body = text + (S.contact ? '\n\n' + (S.name ? S.name + ', ' : '') + S.contact : '');
     if (navigator.clipboard) navigator.clipboard.writeText(body).catch(() => {});
     S.msgs.push({ from: 'me', text, t: Date.now() });
     S.msgs.push({ from: 'sys', text: (quiet ? 'Связь с чатом прервалась. ' : 'Онлайн-чат скоро заработает. ')
