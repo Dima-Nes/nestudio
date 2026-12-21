@@ -1245,7 +1245,7 @@ def build(parts, cards):
                                       ("Плюс", "видео, фото и визуалы в одной студии"), ("Направления", f'<ul class="svc-list">{svc_links}</ul>')]),
                          None, ("Нужен сайт?", "Расскажите о задаче – покажем демо с вашей структурой до договора."), sites_ld, "Сайты",
                          showcase=sites_html(), image=f"{SITE}/media/sites/{next(iter(SITES))}-d.jpg", second=("Смотреть сайты", "#sayty"),
-                         section="sites", price_line="Лендинг – от 700 BYN · Сайт компании – от 1 800 BYN · Демо до договора – бесплатно", intro_after=f'\n    <nav class="dirs" aria-label="Направления студии">\n{dir_tiles("sites")}\n    </nav>'))
+                         section="sites", intro_after=f'\n    <nav class="dirs" aria-label="Направления студии">\n{dir_tiles("sites")}\n    </nav>'))
     pages.append(("sayty/", "Сайты", ""))
     for slug, s in SITES.items():
         write(f"sayty/{slug}/", site_page(parts, slug, s, svc_links))

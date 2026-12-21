@@ -3871,3 +3871,10 @@ button.tr-item:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 .contact-fab.open .chat-toast{display:none}
 @media (prefers-reduced-motion:reduce){.chat-toast{transition:none;transform:none}}
 .contact-fab.open .ns-badge.on-fab{display:none}
+/* Consent line – one standard for every form and the chat: the footer's size and colours, one line on a 360 px phone */
+.cb-note,.chat-note{margin:0;font-size:13px;line-height:1.4;color:var(--muted)}
+.cb-note a,.chat-note a{color:var(--text);text-decoration:none}
+.cb-note a:hover,.chat-note a:hover{text-decoration:underline;text-underline-offset:3px}
+/* Call-back form under the first-screen buttons: one rhythm – 24 px from the buttons, 8 px inside; the title never leaves one word on its own line */
+.cb-form{margin:10px 0 0;gap:8px}
+.cb-title{text-wrap:balance}

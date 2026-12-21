@@ -620,7 +620,7 @@
       + '<button type="submit" class="header-cta">Перезвоните мне</button></div>'
       + '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
       + '<p class="cb-err" role="alert"></p>'
-      + '<p class="cb-note">Нажимая кнопку, вы соглашаетесь с <a href="/politika-konfidentsialnosti/">политикой конфиденциальности</a>.</p>';
+      + '<p class="cb-note">Вы принимаете <a href="/politika-konfidentsialnosti/">политику конфиденциальности</a></p>';
     acts.after(f);
     const err = f.querySelector('.cb-err'), b = f.querySelector('button');
     f.addEventListener('submit', async e => {
