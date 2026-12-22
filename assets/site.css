@@ -3890,3 +3890,7 @@ button.tr-item:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 .case-body h3[id]{scroll-margin-top:calc(var(--header-height) + 24px)}
 .case-body .price-actions{margin:4px 0 8px}
 .case-body .price-actions a{text-decoration:none}
+/* Call-back form: the field with a missing number is outlined, the phone link in the message reads as a link */
+.cb-form input[aria-invalid="true"]{border-color:#c0392b;box-shadow:0 0 0 1px #c0392b}
+.cb-err a{color:inherit;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.dark .cb-err{color:#ff8a7a}

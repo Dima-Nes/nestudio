@@ -639,27 +639,46 @@
     const err = f.querySelector('.cb-err'), b = f.querySelector('button');
     f.elements.phone.addEventListener('focus', () => { const ph = f.elements.phone; if (ph.value) return; ph.value = '+375 '; setTimeout(() => { try { ph.setSelectionRange(5, 5); } catch (e) {} }, 0); });   // the caret goes after the code
     f.elements.phone.addEventListener('blur', () => { if (f.elements.phone.value.trim() === '+375') f.elements.phone.value = ''; });
+    // «+375 80291234567», «+375 +375 29…», «8 029…», «29 123-45-67» → «+375 29 123-45-67»; null – digits are missing
+    const tidy = raw => {
+      const by = /^\+?\s*375/.test(raw); let d = raw.replace(/\D/g, ''); const all = d;
+      if (by) d = d.slice(3);
+      if (/^375\d{9}$/.test(d)) d = d.slice(3); else if (/^80\d{9}$/.test(d)) d = d.slice(2); else if (/^0\d{9}$/.test(d)) d = d.slice(1);
+      if (d.length === 9) return '+375 ' + d.slice(0, 2) + ' ' + d.slice(2, 5) + '-' + d.slice(5, 7) + '-' + d.slice(7);
+      if (/^[78]\d{10}$/.test(d)) return '+7 ' + d.slice(1, 4) + ' ' + d.slice(4, 7) + '-' + d.slice(7, 9) + '-' + d.slice(9);
+      if (by ? d.length < 9 : all.length < 7) return null;
+      return raw.slice(0, 40);
+    };
+    const goal = (g, o) => { if (window.nsTrack) nsTrack(g, Object.assign({ page: p }, o)); };
+    const fail = (text, why) => { err.innerHTML = text; f.elements.phone.setAttribute('aria-invalid', why === 'phone' ? 'true' : 'false'); goal('form_error', { why }); };
+    f.elements.phone.addEventListener('input', () => { f.elements.phone.removeAttribute('aria-invalid'); err.textContent = ''; });
+    const label = b.textContent;
     f.addEventListener('submit', async e => {
-      e.preventDefault(); err.textContent = '';
-      const name = f.elements.name.value.trim(), phone = f.elements.phone.value.trim();
-      if (phone.replace(/\D/g, '').length < 7) { err.textContent = 'Укажите телефон.'; f.elements.phone.focus(); return; }
-      const done = ok => {
-        const num = phone.replace(/[^\d+ ()-]/g, '').slice(0, 24);
-        f.innerHTML = ok ? '<p class="cb-ok"><b>Заявка у нас.</b> Перезвоним на ' + num + ' – работаем ежедневно с 9:00 до 21:00. Срочно: <a href="tel:+375299958789">+375 29 995-87-89</a>.</p>'
-          : '<p class="cb-ok">Не получилось отправить. Позвоните нам: <a href="tel:+375299958789">+375 29 995-87-89</a>.</p>';
+      e.preventDefault(); if (b.disabled) return; err.textContent = '';
+      const name = f.elements.name.value.trim(), raw = f.elements.phone.value.trim(), phone = tidy(raw);
+      if (!phone) { f.elements.phone.focus(); fail(raw.replace(/\D/g, '').replace(/^375/, '') ? 'Проверьте номер: не хватает цифр.' : 'Укажите телефон, чтобы мы перезвонили.', 'phone'); return; }
+      const body = JSON.stringify({ sid: S.sid, name, contact: phone, text: 'Заявка с формы: перезвоните мне', page: location.href,
+        website: f.elements.website.value, src: window.nsSource ? nsSource() : '' });
+      // 12 s for an answer; keepalive – the request survives leaving the page
+      const post = async () => {
+        const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+        try {
+          const r = await fetch(endpoint.replace(/\/$/, '') + '/msg', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true, signal: c.signal });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+        } finally { clearTimeout(t); }
       };
-      if (!endpoint) { done(false); return; }
-      b.disabled = true;
+      b.disabled = true; b.textContent = 'Отправляем…';
       try {
-        const r = await fetch(endpoint.replace(/\/$/, '') + '/msg', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sid: S.sid, name, contact: phone, text: 'Заявка с формы: перезвоните мне', page: location.href,
-            website: f.elements.website.value, src: window.nsSource ? nsSource() : '' }) });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok || !j.ok) throw new Error(j.error || r.status);
-        if (window.nsTrack) nsTrack('lead', { page: p });
+        if (!endpoint) throw new Error('no endpoint');
+        try { await post(); } catch (x) { if (!(x instanceof TypeError)) throw x; await new Promise(r => setTimeout(r, 1500)); await post(); }   // the connection dropped: once more
+        goal('lead');
         if (!S.contact) { S.name = name; S.contact = phone; save(); }
-        done(true);
-      } catch (x) { b.disabled = false; done(false); }
+        f.innerHTML = '<p class="cb-ok"><b>Заявка у нас.</b> Перезвоним на ' + phone.replace(/[^\d+ ()-]/g, '').slice(0, 24) + ' – работаем ежедневно с 9:00 до 21:00. Срочно: <a href="tel:+375299958789">+375 29 995-87-89</a>.</p>';
+      } catch (x) {   // the form and the number stay: the visitor can press again
+        b.disabled = false; b.textContent = label;
+        fail('Не получилось отправить. Нажмите ещё раз или позвоните: <a href="tel:+375299958789">+375 29 995-87-89</a>.', x.name === 'AbortError' ? 'timeout' : x instanceof TypeError ? 'network' : 'server');
+      }
     });
   })();
   function fallback(text, quiet) {

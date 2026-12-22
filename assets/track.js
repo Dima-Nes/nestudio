@@ -8,6 +8,7 @@
      call – tap on the phone · telegram · whatsapp · viber · email – tap on a messenger or mail
      contact – any of the above (one goal for ad strategies) · contacts_open – the round contact button opened
      video_play – a video started
+     form_error – the form was pressed but not sent; parameter why: phone (no number or too short) · network · timeout · server
    GA4 gets generate_lead (lead, chat), contact (with method) and the rest under the same names.
 
    Source: the ad marks (utm_*, yclid, gclid, fbclid) or the site the visitor came from are remembered for 90 days;
