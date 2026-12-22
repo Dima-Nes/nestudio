@@ -3886,3 +3886,7 @@ button.tr-item:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 .cb-ok b{font-weight:var(--fw-semibold)}
 /* Home first screen: the same pair of buttons as on the section pages */
 .home-actions{margin-top:14px}
+/* Price blocks with their own anchors (ads land on #lending and #korporativnyy-sayt) */
+.case-body h3[id]{scroll-margin-top:calc(var(--header-height) + 24px)}
+.case-body .price-actions{margin:4px 0 8px}
+.case-body .price-actions a{text-decoration:none}

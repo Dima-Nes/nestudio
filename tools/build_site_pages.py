@@ -867,6 +867,23 @@ def md(text):
     return "\n".join(out)
 
 
+def sites_prices_html(html):
+    """«Стоимость» on /sayty/: each price is its own block with a short anchor (#lending, #korporativnyy-sayt) – ads for
+    «лендинг» and «корпоративный сайт» land exactly there – and the contact buttons are one step away."""
+    old = "<ul>" + "".join(f"<li><strong>{n}</strong> – от {byn(p)}</li>" for n, p in SITES_PRICES) + "</ul>"
+    assert old in html, "sites price list changed"
+    prices = dict(SITES_PRICES)
+    new = (f'<h3 id="lending">Лендинг под ключ – от {byn(prices["Лендинг"])}</h3>'
+           '<p>Сайт на одну страницу для товара, услуги или заведения: понятное предложение и заявка в пару касаний. Подходит для рекламы в Яндексе и Google.</p>'
+           f'<h3 id="korporativnyy-sayt">Корпоративный сайт – от {byn(prices["Корпоративный сайт"])}</h3>'
+           '<p>Сайт компании: услуги, объекты, документы и понятная связь с отделом продаж. Новости, тексты и фото меняете сами через простую систему управления.</p>')
+    html = html.replace(old, new)
+    tail = f"{DEAL}</p>"
+    assert html.count(tail) == 1, "sites price note changed"
+    return html.replace(tail, tail + f'<div class="case-actions price-actions"><a class="header-cta" href="{CONTACT["telegram"]}" target="_blank" rel="noopener">Обсудить проект</a>'
+                        f'<a class="header-cta ghost" href="tel:+375299958789">{CONTACT["phone"]}</a></div>')
+
+
 def faq_html(faq):
     if not faq: return ""
     return '<h2 id="chastye-voprosy">Частые вопросы</h2>' + "".join(
@@ -1243,7 +1260,7 @@ def build(parts, cards):
     write("sayty/", page(parts, "sayty/", "Разработка сайтов в Минске от 700 BYN | nestudio",
                          "Разработка сайтов в Минске: лендинг от 700 BYN, сайт компании от 1 800 BYN, сайты госорганизаций по Положению № 645. Демо до договора – бесплатно.",
                          "Разработка сайтов под ключ в Минске", "Создание и разработка сайтов в Минске для компаний, государственных организаций и учреждений образования: корпоративные сайты, лендинги, сайты доставки и демо для тендеров – с понятной структурой, своей CMS и видео из той же студии. Лендинг – от 700 BYN, сайт компании – от 1 800 BYN.",
-                         [("Сайты", f"{SITE}/sayty/")], md(SITES_BODY) + faq_html(SITES_FAQ),
+                         [("Сайты", f"{SITE}/sayty/")], sites_prices_html(md(SITES_BODY)) + faq_html(SITES_FAQ),
                          ("Коротко", [("Направление", "создание и разработка сайтов под ключ"), ("Стоимость", f'<a href="#stoimost">от {byn(min(p for _, p in SITES_PRICES))}</a>'),
                                       ("Форматы", "сайты компаний, госорганизаций и учреждений образования, сайты доставки, демо для тендеров"),
                                       ("До договора", "демо с вашей структурой – бесплатно"), ("Договор", f"с {e(C.LEGAL_NAME)}, оплата в BYN"),
