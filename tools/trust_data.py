@@ -7,7 +7,10 @@ CLIENTS – the strip, in this order. Fields:
   who    – one short line: who they are
   did    – one short line: what we made
   year, link (our case page), letter (anchor on /blagodarnosti/)
-  h      – logo height in px on a computer (Kobrinhimservis is the reference: 24 px sign + 13 px capitals)
+  h      – logo height in px on a computer, set by the LETTERS, not by the picture: the client's name inside the logo must have capitals
+           of about 10 px or more (a stacked or plated logo needs a bigger h than a one-line one). The strip row is 47 px high.
+  p      – the share of h used on phones (.85 when not set)
+  f      – file name when it differs from k: <k>_v2 is a prepared version, the first file stays next to it
   logo   – "mask" (logo file), "mark" (logo sign + name as text) or "" (name as text); w – width/height of the logo file
   style  – look of a text name: wide, caps or serif
   card   – False: the name only, no card (what we made is not confirmed yet)
@@ -20,17 +23,17 @@ CLIENTS = [
     dict(k="posol", name="Посольство России в Беларуси", who="Дипломатическое представительство, Минск", did="Мультфильм ко дню рождения посла", year="2026", style="serif"),
     dict(k="mkts", name="Минсккоммунтеплосеть", legal="КУПП «Минсккоммунтеплосеть»", who="Теплоснабжение Минска", did="Ролики по охране труда", year="2026", style="caps"),
     dict(k="kobrinhim", name="Кобринхимсервис", legal="КУП «Кобринхимсервис»", who="Коммунальное предприятие, Кобрин", did="Официальный сайт kobrinhim.by", year="2026", link="/sayty/kobrinhim/", logo="mark", w=1.0, h=24, style="caps"),
-    dict(k="krynitsa", name="Санаторий «Криница»", legal="УП «Санаторий Криница»", who="Санаторий под Минском", did="Фильм к 60-летию санатория", year="2026", link="/v/sanatoriy-krinitsa-60-let/", logo="mask", w=5.08, h=27),
+    dict(k="krynitsa", name="Санаторий «Криница»", legal="УП «Санаторий Криница»", who="Санаторий под Минском", did="Фильм к 60-летию санатория", year="2026", link="/v/sanatoriy-krinitsa-60-let/", logo="mask", w=5.08, h=32, p=0.9),
     dict(k="tehneks", name="ТЕХНЕКС", legal="ООО «ТЕХНЕКС»", who="Грузоподъёмное оборудование, Минск", did="Имиджевый ролик о производстве", year="2026", link="/v/tehneks-promyshlennyy-rolik/", letter="tehneks", logo="mask", w=4.09, h=26),
     dict(k="aaronpharm", name="AARONPHARM", legal="ООО «Ааронфарм»", who="Фармацевтическая компания, Минск", did="Цифровой фармацевт Алиса", year="2026", link="/v/farmatsevt-alisa-obuchenie-personala/", letter="aaronpharm", style="caps"),
-    dict(k="nobel", name="NOBEL", who="Фармацевтическая компания", did="Корпоративный гимн и клипы для аптек", year="2025", link="/v/gimn-kompanii-nobel/", logo="mask", w=0.71, h=30),
-    dict(k="palazzo", name="Palazzo · FORESTO", legal="СООО «БелМартПлаза» – ТРЦ Palazzo", who="ТРЦ и фуд-холл, Минск", did="Промо-ролик фуд-холла FORESTO", year="2026", link="/v/foresto-biznes-tsentr-palatstso-reklamnyy-rolik/", letter="belmartplaza", logo="mask", w=2.18, h=26),
+    dict(k="nobel", name="NOBEL", who="Фармацевтическая компания", did="Корпоративный гимн и клипы для аптек", year="2025", link="/v/gimn-kompanii-nobel/", logo="mask", f="nobel_v2", w=2.82, h=36, p=0.95),
+    dict(k="palazzo", name="Palazzo · FORESTO", legal="СООО «БелМартПлаза» – ТРЦ Palazzo", who="ТРЦ и фуд-холл, Минск", did="Промо-ролик фуд-холла FORESTO", year="2026", link="/v/foresto-biznes-tsentr-palatstso-reklamnyy-rolik/", letter="belmartplaza", logo="mask", f="palazzo_v2", w=3.17, h=40, p=0.95),
     dict(k="orthotec", name="Orthotec AG", who="Инженерная компания, Швейцария", did="Клип о чемпионе Марселе Хуге", year="2026", link="/v/marsel-hug-sportivnyy-klip-s-anime-vstavkami/", letter="orthotec", logo="mask", w=4.26, h=24),
-    dict(k="electroport", name="Электропорт", legal="ООО «Электропорт»", who="Зарядные станции для электромобилей", did="Сайт electroport.by", year="2026", link="/sayty/electroport/", logo="mask", w=3.28, h=28),
-    dict(k="newart", name="Нью Арт", legal="ООО «Компания Нью Арт»", who="Ивент-агентство", did="Ролик открытия для LED-экрана", year="2026", logo="mask", w=1.51, h=30),
+    dict(k="electroport", name="Электропорт", legal="ООО «Электропорт»", who="Зарядные станции для электромобилей", did="Сайт electroport.by", year="2026", link="/sayty/electroport/", logo="mask", w=3.28, h=36, p=0.95),
+    dict(k="newart", name="Нью Арт", legal="ООО «Компания Нью Арт»", who="Ивент-агентство", did="Ролик открытия для LED-экрана", year="2026", logo="mask", f="newart_v2", w=1.51, h=46, p=1),
     dict(k="uitp", name="Универсальные ИТ Проекты", legal="ООО «Универсальные ИТ Проекты»", who="IT-интегратор, Минск", did="Веб-разработка и SEO", year="2025", logo="mark", w=0.88, h=24, style="caps"),
     dict(k="padvokam", name="ПадВокам", legal="ЧТУП «ПадВокам»", who="Системы видеонаблюдения и безопасности, Минск", did="Сайт padvokam.by и SEO", year="2024", logo="mask", w=5.05, h=26),
-    dict(k="m2b", name="Музыка для бизнеса", legal="ООО «Музыка для бизнеса»", who="Музыкальный сервис, Москва", did="Программа M2B Matching Engine", year="2026", letter="music2business", logo="mask", w=5.36, h=20),
+    dict(k="m2b", name="Музыка для бизнеса", legal="ООО «Музыка для бизнеса»", who="Музыкальный сервис, Москва", did="Программа M2B Matching Engine", year="2026", letter="music2business", logo="mask", w=5.36, h=28, p=0.9),
     dict(k="srdouble", name="Сеньор Дубль", who="Пиццерия, Москва", did="Ролики для экранов в лифтах", year="2026", link="/v/srdouble-lift/", style="serif"),
     dict(k="ek", name="ЕК Образование", who="АВА-центр помощи детям", did="Рекламный ролик", year="2026", link="/v/8k-obrazovanie-rolik-1/", style="caps"),
     dict(k="70s", name="70's Child", who="Рок-группа, США", did="Клип «Bottom of a Bottle»", year="2026", letter="70s-child", style="wide"),

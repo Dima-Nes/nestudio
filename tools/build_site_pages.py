@@ -928,7 +928,7 @@ def trust_strip(place="home"):
     pauses on hover and touch, stands still with reduced motion; a click opens a short card about the client."""
     def mark(c):
         name = e(c["name"])
-        img = (f'<span class="tr-logo" style="--w:{c["w"]};--h:{c.get("h", 24)};--m:url(/media/clients/{c["k"]}.webp)" aria-hidden="true"></span>'
+        img = (f'<span class="tr-logo" style="--w:{c["w"]};--h:{c.get("h", 24)};{f'--p:{c["p"]};' if "p" in c else ""}--m:url(/media/clients/{c.get("f", c["k"])}.webp)" aria-hidden="true"></span>'
                if c.get("logo") else "")
         if c.get("logo") == "mask":
             return img + f'<span class="tr-vh">{name}</span>'
