@@ -515,6 +515,19 @@
   }
   function selectAddr() { const r = document.createRange(); r.selectNodeContents(document.getElementById('mailAddr')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
 
+  // Starter phrases under the greeting: a tap puts the phrase into the field (the visitor adds details and sends),
+  // so nobody has to begin from an empty line. Shown until the first message is sent.
+  const chips = document.createElement('div'); chips.className = 'chat-chips';
+  (/^\/sayty\//.test(location.pathname) ? ['Сколько стоит сайт?', 'Какие сроки?']
+    : /^\/3d-makety\//.test(location.pathname) ? ['Сколько стоит 3D-макет?', 'Какие сроки?']
+    : /^\/uslugi\//.test(location.pathname) ? ['Сколько стоит ролик?', 'Какие сроки?']
+    : ['Сколько стоит ролик?', 'Сколько стоит сайт?']).concat(['Перезвоните мне']).forEach(t => {
+    const c = document.createElement('button'); c.type = 'button'; c.textContent = t; chips.appendChild(c);
+    c.addEventListener('click', () => {
+      form.text.value = t === 'Перезвоните мне' ? 'Перезвоните мне, мой номер: +375 ' : t;
+      form.text.dispatchEvent(new Event('input')); form.text.focus(); form.text.setSelectionRange(form.text.value.length, form.text.value.length);
+    });
+  });
   function render() {
     log.querySelectorAll('.msg.me, .msg.us.reply, .msg.sys').forEach(n => n.remove());
     S.msgs.forEach(m => {
@@ -531,6 +544,7 @@
       const s = document.createElement('small'); s.textContent = (m.from === 'us' ? 'nestudio · ' : '') + time(m.t); d.appendChild(s);
       log.appendChild(d);
     });
+    chips.hidden = S.msgs.some(m => m.from === 'me'); if (!chips.hidden) log.appendChild(chips);
     log.scrollTop = log.scrollHeight;
     who.hidden = true; me.hidden = true;   // no name or contact asked: one message is enough (21.12.2026)
   }
@@ -599,7 +613,7 @@
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.error || r.status);
       if (window.nsTrack && !S.lead) { S.lead = 1; nsTrack('chat'); }   // one conversation = one lead
-      S.msgs.push(msg); if (S.msgs.filter(m => m.from === 'me').length === 1) S.msgs.push({ from: 'sys', text: 'Сообщение у нас. Ответим здесь – окно можно закрыть, ответ сохранится.', t: Date.now() });
+      S.msgs.push(msg); if (S.msgs.filter(m => m.from === 'me').length === 1) S.msgs.push({ from: 'sys', text: 'Сообщение у нас. Ответим здесь, обычно в течение 15 минут. Если уходите с сайта – напишите телефон или Telegram, ответим туда.', t: Date.now() });
       save(); form.text.value = ''; form.text.style.height = ''; render(); idle = 0; poll();
     } catch (x) {
       err.textContent = 'Не получилось отправить. Ваш текст скопирован – отправьте его в Telegram, WhatsApp или позвоните.'; fallback(text, true);
@@ -623,12 +637,15 @@
       + '<p class="cb-note">Вы принимаете <a href="/politika-konfidentsialnosti/">политику конфиденциальности</a></p>';
     acts.after(f);
     const err = f.querySelector('.cb-err'), b = f.querySelector('button');
+    f.elements.phone.addEventListener('focus', () => { const ph = f.elements.phone; if (ph.value) return; ph.value = '+375 '; setTimeout(() => { try { ph.setSelectionRange(5, 5); } catch (e) {} }, 0); });   // the caret goes after the code
+    f.elements.phone.addEventListener('blur', () => { if (f.elements.phone.value.trim() === '+375') f.elements.phone.value = ''; });
     f.addEventListener('submit', async e => {
       e.preventDefault(); err.textContent = '';
       const name = f.elements.name.value.trim(), phone = f.elements.phone.value.trim();
       if (phone.replace(/\D/g, '').length < 7) { err.textContent = 'Укажите телефон.'; f.elements.phone.focus(); return; }
       const done = ok => {
-        f.innerHTML = ok ? '<p class="cb-ok">Спасибо! Перезвоним в рабочее время. Срочно – <a href="tel:+375299958789">+375 29 995-87-89</a>.</p>'
+        const num = phone.replace(/[^\d+ ()-]/g, '').slice(0, 24);
+        f.innerHTML = ok ? '<p class="cb-ok"><b>Заявка у нас.</b> Перезвоним на ' + num + ' – работаем ежедневно с 9:00 до 21:00. Срочно: <a href="tel:+375299958789">+375 29 995-87-89</a>.</p>'
           : '<p class="cb-ok">Не получилось отправить. Позвоните нам: <a href="tel:+375299958789">+375 29 995-87-89</a>.</p>';
       };
       if (!endpoint) { done(false); return; }

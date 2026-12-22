@@ -1022,7 +1022,7 @@ def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx,
       <p class="case-prices"><a href="#stoimost">{e(price_line)}</a></p>''' if price_line else ''}
     </div>{intro_after}
   </section>
-{("  " + trust_strip("page") + chr(10)) if strip_on(path) else ""}{showcase}
+{("  " + trust_strip("page") + chr(10)) if strip_on(path) else ""}{showcase}{grid_html}
   <div class="case-layout">
     <article class="case-body">
 {body}
@@ -1035,7 +1035,6 @@ def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx,
       </div>
     </aside>
   </div>
-{grid_html}
 
   <section class="case-cta">
     <h2>{e(cta[0])}</h2>
@@ -1237,7 +1236,7 @@ def build(parts, cards):
                 {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in SITES_FAQ]}]
     write("sayty/", page(parts, "sayty/", "Разработка сайтов в Минске от 700 BYN | nestudio",
                          "Разработка сайтов в Минске: лендинг от 700 BYN, сайт компании от 1 800 BYN, сайты госорганизаций по Положению № 645. Демо до договора – бесплатно.",
-                         "Разработка сайтов под ключ в Минске", "Второе направление студии nestudio после видео. Делаем сайты компаний, государственных организаций и учреждений образования, сайты доставки и демо для тендеров – с понятной структурой, своей CMS и видео из той же студии.",
+                         "Разработка сайтов под ключ в Минске", "Делаем сайты компаний, государственных организаций и учреждений образования, сайты доставки и демо для тендеров – с понятной структурой, своей CMS и видео из той же студии.",
                          [("Сайты", f"{SITE}/sayty/")], md(SITES_BODY) + faq_html(SITES_FAQ),
                          ("Коротко", [("Направление", "разработка сайтов, второе после видео"), ("Стоимость", f'<a href="#stoimost">от {byn(min(p for _, p in SITES_PRICES))}</a>'),
                                       ("Форматы", "сайты компаний, госорганизаций и учреждений образования, сайты доставки, демо для тендеров"),
