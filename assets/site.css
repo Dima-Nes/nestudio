@@ -3751,7 +3751,7 @@ body.dark .brand-logo,body.dark .footer-logo{content:none}
 /* same outer height, radius and shadow as the category bar below (.filters-shell); the row inside is 47px, so tall logos stay readable.
    The gap down to the category bar equals the gap up to the grey first screen (margin-bottom + the bar's own top padding). */
 .tr-strip{position:relative;margin:12px 0 8px;padding:3px 0;background:var(--surface);border:1px solid transparent;border-radius:var(--radius-lg);box-shadow:var(--shadow)}
-@media (min-width:641px){.tr-strip{padding:4px 0;border-radius:var(--radius-xl)}}
+@media (min-width:641px){.tr-strip{padding:0;border-radius:var(--radius-xl)}.tr-view{padding:4px 0}}
 .tr-strip+.sites,.tr-strip+.m3d-showcase{margin-top:0}
 .tr-strip:has(.tr-card:not([hidden])){z-index:90001}
 .tr-form{margin:40px 0 24px}
