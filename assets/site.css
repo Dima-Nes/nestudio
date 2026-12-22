@@ -3770,6 +3770,7 @@ button.tr-item:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 .tr-logo{display:block;flex:0 0 auto;height:calc(var(--h) * 1px);width:calc(var(--h) * var(--w) * 1px);background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .tr-name{white-space:nowrap;line-height:1}
 .tr-name{font:600 13px/1 var(--font-sans);letter-spacing:.06em;text-transform:uppercase}
+.tr-two{line-height:1.25;text-align:left}
 .tr-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tr-card{position:absolute;z-index:5;width:320px;padding:18px 18px 16px;background:var(--surface);color:var(--text);border:1px solid var(--surface-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-strong)}
 .tr-card::before{content:"";position:absolute;top:-7px;left:var(--ax,40px);width:12px;height:12px;background:inherit;border:1px solid var(--surface-border);border-width:1px 0 0 1px;transform:rotate(45deg)}

@@ -969,6 +969,9 @@ def trust_strip(place="home"):
                if c.get("logo") else "")
         if c.get("logo") == "mask":
             return img + f'<span class="tr-vh">{name}</span>'
+        if c.get("two"):
+            assert c["two"].replace("|", " ") == c["name"], c["k"]
+            return img + f'<span class="tr-name tr-{c.get("style", "caps")} tr-two">{e(c["two"]).replace("|", " <br>")}</span>'
         return img + f'<span class="tr-name tr-{c.get("style", "caps")}">{name}</span>'
 
     def item(c):

@@ -1,6 +1,7 @@
 """Trust block data: the clients strip ("Нам доверяют") and the thank-you letters page (/blagodarnosti/).
 
-CLIENTS – the strip, in this order. Fields:
+CLIENTS – the strip, in this order: a graphic logo (mask) and a name in letters (text or mark) take turns, long and short ones too
+(owner's request, 22.12.2026). The strip is endless, so the last and the first are neighbours as well. check_order() below keeps this. Fields:
   k      – id; also /media/clients/<k>.png when the client has a logo file (a white-on-transparent mask, painted with the theme colour)
   name   – shown in the strip (full name, never shortened)
   legal  – official name for the card (from contracts and letters); empty – the card shows `name`
@@ -13,6 +14,7 @@ CLIENTS – the strip, in this order. Fields:
   p      – the share of h used on phones (.85 when not set)
   f      – file name when it differs from k: <k>_v2 is a prepared version, the first file stays next to it
   logo   – "mask" (logo file), "mark" (logo sign + name as text) or "" (name as text); w – width/height of the logo file
+  two    – a long name set in two lines, «|» marks the break (the wording stays the same)
   style  – look of a text name: wide, caps or serif
   card   – False: the name only, no card (what we made is not confirmed yet)
 
@@ -21,24 +23,33 @@ iso, no, title, paras (full text, as in the letter), sign, lang, ru (Russian tra
 """
 
 CLIENTS = [
-    dict(k="posol", name="Посольство России в Беларуси", who="Дипломатическое представительство, Минск", did="Мультфильм ко дню рождения посла", year="2026", style="serif"),
-    dict(k="mkts", name="Минсккоммунтеплосеть", legal="КУПП «Минсккоммунтеплосеть»", who="Теплоснабжение Минска", did="Ролики по охране труда", year="2026", style="caps"),
-    dict(k="kobrinhim", name="Кобринхимсервис", legal="КУП «Кобринхимсервис»", who="Коммунальное предприятие, Кобрин", did="Официальный сайт kobrinhim.by", year="2026", link="/sayty/kobrinhim/", logo="mark", w=1.0, h=24, style="caps"),
     dict(k="krynitsa", name="Санаторий «Криница»", legal="УП «Санаторий Криница»", who="Санаторий под Минском", did="Фильм к 60-летию санатория", year="2026", link="/v/sanatoriy-krinitsa-60-let/", logo="mask", w=5.08, h=32, p=0.9),
-    dict(k="tehneks", name="ТЕХНЕКС", legal="ООО «ТЕХНЕКС»", who="Грузоподъёмное оборудование, Минск", did="Имиджевый ролик о производстве", year="2026", link="/v/tehneks-promyshlennyy-rolik/", letter="tehneks", logo="mask", w=4.09, h=26),
-    dict(k="aaronpharm", name="AARONPHARM", legal="ООО «Ааронфарм»", who="Фармацевтическая компания, Минск", did="Цифровой фармацевт Алиса", year="2026", link="/v/farmatsevt-alisa-obuchenie-personala/", letter="aaronpharm", style="caps"),
-    dict(k="nobel", name="NOBEL", who="Фармацевтическая компания", did="Корпоративный гимн и клипы для аптек", year="2025", link="/v/gimn-kompanii-nobel/", logo="mask", f="nobel_v2", w=2.82, h=36, p=0.95),
-    dict(k="palazzo", name="Palazzo · FORESTO", legal="СООО «БелМартПлаза» – ТРЦ Palazzo", who="ТРЦ и фуд-холл, Минск", did="Промо-ролик фуд-холла FORESTO", year="2026", link="/v/foresto-biznes-tsentr-palatstso-reklamnyy-rolik/", letter="belmartplaza", logo="mask", f="palazzo_v4", w=4.04, h=27, p=1),
-    dict(k="orthotec", name="Orthotec AG", who="Инженерная компания, Швейцария", did="Клип о чемпионе Марселе Хуге", year="2026", link="/v/marsel-hug-sportivnyy-klip-s-anime-vstavkami/", letter="orthotec", logo="mask", w=4.26, h=24),
-    dict(k="electroport", name="Электропорт", legal="ООО «Электропорт»", who="Зарядные станции для электромобилей", did="Сайт electroport.by", year="2026", link="/sayty/electroport/", logo="mask", w=3.28, h=36, p=0.95),
-    dict(k="newart", name="Нью Арт", legal="ООО «Компания Нью Арт»", who="Ивент-агентство", did="Ролик открытия для LED-экрана", year="2026", logo="mask", f="newart_v2", w=1.51, h=52, p=0.885),
-    dict(k="uitp", name="Универсальные ИТ Проекты", legal="ООО «Универсальные ИТ Проекты»", who="IT-интегратор, Минск", did="Веб-разработка и SEO", year="2025", logo="mark", w=0.88, h=24, style="caps"),
+    dict(k="srdouble", name="Сеньор Дубль", who="Пиццерия, Москва", did="Ролики для экранов в лифтах", year="2026", link="/v/srdouble-lift/", logo="mark", w=1.048, h=40, p=0.9, style="serif"),
     dict(k="padvokam", name="ПадВокам", legal="ЧТУП «ПадВокам»", who="Системы видеонаблюдения и безопасности, Минск", did="Сайт padvokam.by и SEO", year="2024", logo="mask", w=5.05, h=26),
-    dict(k="m2b", name="Музыка для бизнеса", legal="ООО «Музыка для бизнеса»", who="Музыкальный сервис, Москва", did="Программа M2B Matching Engine", year="2026", letter="music2business", logo="mask", w=5.36, h=28, p=0.9),
-    dict(k="srdouble", name="Сеньор Дубль", who="Пиццерия, Москва", did="Ролики для экранов в лифтах", year="2026", link="/v/srdouble-lift/", style="serif"),
-    dict(k="ek", name="ЕК Образование", who="АВА-центр помощи детям", did="Рекламный ролик", year="2026", link="/v/8k-obrazovanie-rolik-1/", style="caps"),
     dict(k="70s", name="70's Child", who="Рок-группа, США", did="Клип «Bottom of a Bottle»", year="2026", letter="70s-child", style="wide"),
+    dict(k="electroport", name="Электропорт", legal="ООО «Электропорт»", who="Зарядные станции для электромобилей", did="Сайт electroport.by", year="2026", link="/sayty/electroport/", logo="mask", w=3.28, h=36, p=0.95),
+    dict(k="mkts", name="Минсккоммунтеплосеть", legal="КУПП «Минсккоммунтеплосеть»", who="Теплоснабжение Минска", did="Ролики по охране труда", year="2026", style="caps"),
+    dict(k="nobel", name="NOBEL", who="Фармацевтическая компания", did="Корпоративный гимн и клипы для аптек", year="2025", link="/v/gimn-kompanii-nobel/", logo="mask", f="nobel_v2", w=2.82, h=36, p=0.95),
+    dict(k="uitp", name="Универсальные ИТ Проекты", legal="ООО «Универсальные ИТ Проекты»", who="IT-интегратор, Минск", did="Веб-разработка и SEO", year="2025", logo="mark", w=0.88, h=24, style="caps", two="Универсальные|ИТ Проекты"),
+    dict(k="m2b", name="Музыка для бизнеса", legal="ООО «Музыка для бизнеса»", who="Музыкальный сервис, Москва", did="Программа M2B Matching Engine", year="2026", letter="music2business", logo="mask", w=5.36, h=28, p=0.9),
+    dict(k="aaronpharm", name="AARONPHARM", legal="ООО «Ааронфарм»", who="Фармацевтическая компания, Минск", did="Цифровой фармацевт Алиса", year="2026", link="/v/farmatsevt-alisa-obuchenie-personala/", letter="aaronpharm", style="caps"),
+    dict(k="palazzo", name="Palazzo · FORESTO", legal="СООО «БелМартПлаза» – ТРЦ Palazzo", who="ТРЦ и фуд-холл, Минск", did="Промо-ролик фуд-холла FORESTO", year="2026", link="/v/foresto-biznes-tsentr-palatstso-reklamnyy-rolik/", letter="belmartplaza", logo="mask", f="palazzo_v4", w=4.04, h=27, p=1),
+    dict(k="posol", name="Посольство России в Беларуси", who="Дипломатическое представительство, Минск", did="Мультфильм ко дню рождения посла", year="2026", style="serif", two="Посольство России|в Беларуси"),
+    dict(k="newart", name="Нью Арт", legal="ООО «Компания Нью Арт»", who="Ивент-агентство", did="Ролик открытия для LED-экрана", year="2026", logo="mask", f="newart_v2", w=1.51, h=52, p=0.885),
+    dict(k="kobrinhim", name="Кобринхимсервис", legal="КУП «Кобринхимсервис»", who="Коммунальное предприятие, Кобрин", did="Официальный сайт kobrinhim.by", year="2026", link="/sayty/kobrinhim/", logo="mark", w=1.0, h=24, style="caps"),
+    dict(k="orthotec", name="Orthotec AG", who="Инженерная компания, Швейцария", did="Клип о чемпионе Марселе Хуге", year="2026", link="/v/marsel-hug-sportivnyy-klip-s-anime-vstavkami/", letter="orthotec", logo="mask", w=4.26, h=24),
+    dict(k="ek", name="ЕК Образование", who="АВА-центр помощи детям", did="Рекламный ролик", year="2026", link="/v/8k-obrazovanie-rolik-1/", style="caps"),
+    dict(k="tehneks", name="ТЕХНЕКС", legal="ООО «ТЕХНЕКС»", who="Грузоподъёмное оборудование, Минск", did="Имиджевый ролик о производстве", year="2026", link="/v/tehneks-promyshlennyy-rolik/", letter="tehneks", logo="mask", w=4.09, h=26),
 ]
+
+
+def check_order(clients):
+    """No two names in letters side by side, the join of the endless strip included."""
+    for a, b in zip(clients, clients[1:] + clients[:1]):
+        assert "mask" in (a.get("logo"), b.get("logo")), f"clients strip: {a['name']} and {b['name']} are both names in letters, put a logo between them"
+
+
+check_order(CLIENTS)
 
 LETTERS = [
     dict(k="tehneks", pages=2, org="ООО «ТЕХНЕКС»", short="ТЕХНЕКС", city="Минск", date="21 января 2026", iso="2026-01-21", no="№ 0040-1",
