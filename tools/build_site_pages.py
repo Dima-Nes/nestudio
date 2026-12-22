@@ -134,7 +134,7 @@ SERVICES = {
   "Заказать анимационный ролик в Минске: 2D и 3D анимация | nestudio",
   "2D и 3D анимационные ролики для бизнеса на заказ: объясняющие ролики, рекламная анимация, персонажи и маскоты брендов, мультфильмы. Студия nestudio, Минск.",
   "Анимационный ролик на заказ: 2D и 3D анимация для бизнеса",
-  "Делаем на заказ 2D и 3D анимационные ролики для бизнеса: объясняющие ролики о продукте и услуге, рекламную анимацию с героями, маскотов брендов, а также мультфильмы и детские серии. Герои выглядят одинаково во всех сценах и роликах, поэтому их можно развивать как серию. Анимационный ролик – от 199 BYN, точную смету считаем после брифа.",
+  "Делаем на заказ 2D и 3D анимационные ролики для бизнеса: объясняющие ролики о продукте и услуге, рекламную анимацию с героями, маскотов брендов, а также мультфильмы и детские серии. Герои выглядят одинаково во всех сценах и роликах, поэтому их можно развивать как серию. Простой анимационный ролик – от 199 BYN, за 1,5–2 дня. Точную смету и срок считаем после брифа.",
   ["anim"], ["yasik-u-kraine-vershau-pilotnaya-seriya", "korol-peschery-personazh", "anzibel-reklamnyy-klip", "mission-lego-multfilm", "olive-multklip", "game-over"],
   """## Какие анимационные ролики мы делаем
 - **Объясняющие ролики** для сайта и презентаций: услуга или продукт простым языком.
@@ -265,16 +265,22 @@ COST_OF = {"reklamnyy-rolik": "длительности, числа сцен, с
            "animatsiya": "длительности, числа персонажей и сцен и озвучки",
            "ai-avatar": "числа роликов, языков и длительности текста"}
 DEAL = f"Работаем по договору с {C.LEGAL_NAME}, оплата в белорусских рублях."
+# Timelines the owner has named, per service: (line in the «Стоимость» section, row of the facts card, question, answer).
+# The term belongs to the simplest clip at the «from» price only – never promise it for every clip.
+TERMS = {"animatsiya": ("**Срок.** Простой ролик за 199 BYN делаем за 1,5–2 дня. Срок более сложных роликов называем после брифа.",
+                        "простой ролик за 199 BYN – 1,5–2 дня",
+                        "Сколько времени занимает анимационный ролик?",
+                        "Простой ролик за 199 BYN делаем за 1,5–2 дня. Срок более сложных роликов зависит от длительности, числа персонажей и сцен и озвучки – называем его после брифа.")}
 
 
 def byn(n):
     return f"{n:,}".replace(",", " ") + " BYN"
 
 
-def price_md(prices, cost_of, demo="Раскадровку"):
+def price_md(prices, cost_of, demo="Раскадровку", term=""):
     """The «Стоимость» section of a page: a short list of «from» prices (a list, not a table: tables scroll on phones)."""
     rows = "\n".join(f"- **{n}** – от {byn(p)}" for n, p in prices)
-    return (f"## Стоимость\n{rows}\n\n"
+    return (f"## Стоимость\n{rows}\n\n" + (f"{term}\n\n" if term else "") +
             f"Цена «от» – за базовый вариант. Точную смету считаем после брифа: она зависит от {cost_of}. "
             f"{demo} показываем до договора – бесплатно. {DEAL}")
 
@@ -287,11 +293,11 @@ def price_faq(slug):
             f". Точную смету считаем после брифа, раскадровку показываем до договора бесплатно. {DEAL}"
     else:
         a = f"Стоимость зависит от {COST_OF[slug]}. Смету считаем после брифа, а раскадровку показываем до договора бесплатно. {DEAL}"
-    return [(PRICE_Q[slug], a)]
+    return [(PRICE_Q[slug], a)] + ([TERMS[slug][2:]] if slug in TERMS else [])
 
 
 def svc_body(slug, body):
-    return body + ("\n\n" + price_md(PRICES[slug], COST_OF[slug]) if slug in PRICES else "")
+    return body + ("\n\n" + price_md(PRICES[slug], COST_OF[slug], term=TERMS.get(slug, ("",))[0]) if slug in PRICES else "")
 
 
 def svc_offers(prices, url):
@@ -1175,6 +1181,7 @@ def build(parts, cards):
         facts = [("Услуга", e(name))]
         if slug in PRICES:
             facts.append(("Стоимость", f'<a href="#stoimost">от {byn(min(p for _, p in PRICES[slug]))}</a>'))
+        if slug in TERMS: facts.append(("Сроки", TERMS[slug][1]))
         facts += [("Где работаем", "Минск и вся Беларусь, удалённо – Россия, Европа, США"), ("Подходы", "съёмка, AI-видео или их сочетание"),
                   ("До договора", "раскадровка – бесплатно"), ("Договор", f"с {e(C.LEGAL_NAME)}, оплата в BYN"),
                   ("Другие услуги", f'<ul class="svc-list">{svc_links}</ul>')]
