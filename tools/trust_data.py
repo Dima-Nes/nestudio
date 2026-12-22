@@ -9,7 +9,7 @@ CLIENTS – the strip, in this order. Fields:
   year, link (our case page), letter (anchor on /blagodarnosti/)
   h      – logo height in px on a computer, set by the LETTERS, not by the picture: the client's name inside the logo must have capitals
            of about 10 px or more (a stacked or plated logo needs a bigger h than a one-line one). The strip row is 47 px high; on a computer a logo may be up to 52 px.
-           A logo on a solid plate looks heavier than the others: keep it lower (Palazzo – 30 px).
+           A logo on a solid plate looks heavier than the others: keep it lower. Palazzo stands without its plate (owner's choice, 22.12.2026).
   p      – the share of h used on phones (.85 when not set)
   f      – file name when it differs from k: <k>_v2 is a prepared version, the first file stays next to it
   logo   – "mask" (logo file), "mark" (logo sign + name as text) or "" (name as text); w – width/height of the logo file
@@ -28,7 +28,7 @@ CLIENTS = [
     dict(k="tehneks", name="ТЕХНЕКС", legal="ООО «ТЕХНЕКС»", who="Грузоподъёмное оборудование, Минск", did="Имиджевый ролик о производстве", year="2026", link="/v/tehneks-promyshlennyy-rolik/", letter="tehneks", logo="mask", w=4.09, h=26),
     dict(k="aaronpharm", name="AARONPHARM", legal="ООО «Ааронфарм»", who="Фармацевтическая компания, Минск", did="Цифровой фармацевт Алиса", year="2026", link="/v/farmatsevt-alisa-obuchenie-personala/", letter="aaronpharm", style="caps"),
     dict(k="nobel", name="NOBEL", who="Фармацевтическая компания", did="Корпоративный гимн и клипы для аптек", year="2025", link="/v/gimn-kompanii-nobel/", logo="mask", f="nobel_v2", w=2.82, h=36, p=0.95),
-    dict(k="palazzo", name="Palazzo · FORESTO", legal="СООО «БелМартПлаза» – ТРЦ Palazzo", who="ТРЦ и фуд-холл, Минск", did="Промо-ролик фуд-холла FORESTO", year="2026", link="/v/foresto-biznes-tsentr-palatstso-reklamnyy-rolik/", letter="belmartplaza", logo="mask", f="palazzo_v3", w=3.45, h=30, p=1),
+    dict(k="palazzo", name="Palazzo · FORESTO", legal="СООО «БелМартПлаза» – ТРЦ Palazzo", who="ТРЦ и фуд-холл, Минск", did="Промо-ролик фуд-холла FORESTO", year="2026", link="/v/foresto-biznes-tsentr-palatstso-reklamnyy-rolik/", letter="belmartplaza", logo="mask", f="palazzo_v4", w=4.04, h=27, p=1),
     dict(k="orthotec", name="Orthotec AG", who="Инженерная компания, Швейцария", did="Клип о чемпионе Марселе Хуге", year="2026", link="/v/marsel-hug-sportivnyy-klip-s-anime-vstavkami/", letter="orthotec", logo="mask", w=4.26, h=24),
     dict(k="electroport", name="Электропорт", legal="ООО «Электропорт»", who="Зарядные станции для электромобилей", did="Сайт electroport.by", year="2026", link="/sayty/electroport/", logo="mask", w=3.28, h=36, p=0.95),
     dict(k="newart", name="Нью Арт", legal="ООО «Компания Нью Арт»", who="Ивент-агентство", did="Ролик открытия для LED-экрана", year="2026", logo="mask", f="newart_v2", w=1.51, h=52, p=0.885),
