@@ -619,26 +619,12 @@
       err.textContent = 'Не получилось отправить. Ваш текст скопирован – отправьте его в Telegram, WhatsApp или позвоните.'; fallback(text, true);
     } finally { send.disabled = false; }
   });
-  // Short call-back form «имя + телефон» on the first screen of /sayty/, /uslugi/… and /3d-makety/, under the buttons.
-  // Goes to the same relay as the chat; success = goal «lead» (Метрика lead + contact, GA4 generate_lead, Google Ads lead).
+  // Short call-back form «имя + телефон» on /sayty/, /uslugi/… and /3d-makety/: on the first screen under the buttons, under the
+  // prices and in the closing block. Goes to the same relay as the chat; success = goal «lead» (Метрика lead + contact,
+  // GA4 generate_lead, Google Ads lead). One sent request answers every form on the page.
   (() => {
     const p = location.pathname;
     if (!/^\/(sayty|3d-makety)\/$|^\/uslugi\//.test(p)) return;
-    const acts = document.querySelector('.case-intro .case-actions');
-    if (!acts) return;
-    const f = document.createElement('form');
-    f.className = 'cb-form'; f.noValidate = true;
-    f.innerHTML = '<p class="cb-title">Перезвоним и сориентируем по срокам и цене</p>'
-      + '<div class="cb-row"><input class="ym-disable-keys" name="name" autocomplete="name" placeholder="Имя" maxlength="80" aria-label="Имя">'
-      + '<input class="ym-disable-keys" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Телефон" maxlength="40" aria-label="Телефон">'
-      + '<button type="submit" class="header-cta">Перезвоните мне</button></div>'
-      + '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
-      + '<p class="cb-err" role="alert"></p>'
-      + '<p class="cb-note">Вы принимаете <a href="/politika-konfidentsialnosti/">политику конфиденциальности</a></p>';
-    acts.after(f);
-    const err = f.querySelector('.cb-err'), b = f.querySelector('button');
-    f.elements.phone.addEventListener('focus', () => { const ph = f.elements.phone; if (ph.value) return; ph.value = '+375 '; setTimeout(() => { try { ph.setSelectionRange(5, 5); } catch (e) {} }, 0); });   // the caret goes after the code
-    f.elements.phone.addEventListener('blur', () => { if (f.elements.phone.value.trim() === '+375') f.elements.phone.value = ''; });
     // «+375 80291234567», «+375 +375 29…», «8 029…», «29 123-45-67» → «+375 29 123-45-67»; null – digits are missing
     const tidy = raw => {
       const by = /^\+?\s*375/.test(raw); let d = raw.replace(/\D/g, ''); const all = d;
@@ -650,35 +636,104 @@
       return raw.slice(0, 40);
     };
     const goal = (g, o) => { if (window.nsTrack) nsTrack(g, Object.assign({ page: p }, o)); };
-    const fail = (text, why) => { err.innerHTML = text; f.elements.phone.setAttribute('aria-invalid', why === 'phone' ? 'true' : 'false'); goal('form_error', { why }); };
-    f.elements.phone.addEventListener('input', () => { f.elements.phone.removeAttribute('aria-invalid'); err.textContent = ''; });
-    const label = b.textContent;
-    f.addEventListener('submit', async e => {
-      e.preventDefault(); if (b.disabled) return; err.textContent = '';
-      const name = f.elements.name.value.trim(), raw = f.elements.phone.value.trim(), phone = tidy(raw);
-      if (!phone) { f.elements.phone.focus(); fail(raw.replace(/\D/g, '').replace(/^375/, '') ? 'Проверьте номер: не хватает цифр.' : 'Укажите телефон, чтобы мы перезвонили.', 'phone'); return; }
-      const body = JSON.stringify({ sid: S.sid, name, contact: phone, text: 'Заявка с формы: перезвоните мне', page: location.href,
-        website: f.elements.website.value, src: window.nsSource ? nsSource() : '' });
-      // 12 s for an answer; keepalive – the request survives leaving the page
-      const post = async () => {
-        const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+    const WHERE = { top: '', price: ' (форма у цены)', bottom: ' (форма внизу страницы)' };   // the studio sees which form was used
+    const forms = [];
+    let bar = null, busy = false;
+    const lock = on => forms.forEach(x => { const q = x.querySelector('button'); if (q) q.disabled = on; });   // one request at a time, on every form
+    // a scroll without animation in every browser (html has scroll-behavior: smooth)
+    const jump = fn => { const st = document.documentElement.style, was = st.scrollBehavior; st.scrollBehavior = 'auto'; try { fn(); } finally { st.scrollBehavior = was; } };
+    const done = (phone, f) => {
+      const ok = '<p class="cb-ok"><b>Заявка у нас.</b> Перезвоним на ' + phone.replace(/[^\d+ ()-]/g, '').slice(0, 24)
+        + ' – обычно в течение 15 минут, ежедневно с 9:00 до 21:00. Срочно: <a href="tel:+375299958789">+375 29 995-87-89</a>.</p>';
+      const a = document.activeElement, free = !a || a === document.body || forms.some(x => x.contains(a));   // not typing elsewhere (the chat)
+      const above = forms.filter(x => x.getBoundingClientRect().bottom <= 0), was = above.map(x => x.offsetHeight);
+      forms.forEach(x => { x.innerHTML = ok; });
+      // the forms above the screen got shorter and scroll anchoring is off on this site: keep what the visitor sees in place
+      const dy = above.reduce((n, x, i) => n + x.offsetHeight - was[i], 0); if (dy) jump(() => scrollBy(0, dy));
+      const msg = f.querySelector('.cb-ok'); msg.setAttribute('role', 'status'); msg.tabIndex = -1;
+      if (free) msg.focus({ preventScroll: true });   // screen readers read the answer
+      try { sessionStorage.setItem('ns_lead', '1'); } catch (e) {}
+      if (bar) { bar.remove(); bar = null; }
+    };
+    function mount(anchor, where, place) {
+      const f = document.createElement('form');
+      f.className = 'cb-form'; f.noValidate = true; f.dataset.place = place;
+      f.innerHTML = '<p class="cb-title">Перезвоним и сориентируем по срокам и цене</p>'
+        + '<div class="cb-row"><input class="ym-disable-keys" name="name" autocomplete="name" placeholder="Имя" maxlength="80" aria-label="Имя">'
+        + '<input class="ym-disable-keys" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Телефон" maxlength="40" aria-label="Телефон">'
+        + '<button type="submit" class="header-cta">Перезвоните мне</button></div>'
+        + '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+        + '<p class="cb-err" role="alert"></p>'
+        + '<p class="cb-note">Вы принимаете <a href="/politika-konfidentsialnosti/">политику конфиденциальности</a></p>';
+      anchor[where](f); forms.push(f);
+      const err = f.querySelector('.cb-err'), b = f.querySelector('button'), ph = f.elements.phone;
+      ph.addEventListener('focus', () => { if (ph.value) return; ph.value = '+375 '; setTimeout(() => { try { ph.setSelectionRange(5, 5); } catch (e) {} }, 0); });   // the caret goes after the code
+      ph.addEventListener('blur', () => { if (ph.value.trim() === '+375') ph.value = ''; });
+      const fail = (text, why) => { err.innerHTML = text; ph.setAttribute('aria-invalid', why === 'phone' ? 'true' : 'false'); goal('form_error', { why, place }); };
+      ph.addEventListener('input', () => { ph.removeAttribute('aria-invalid'); err.textContent = ''; });
+      const label = b.textContent;
+      f.addEventListener('submit', async e => {
+        e.preventDefault(); if (busy) return; err.textContent = '';
+        const name = f.elements.name.value.trim(), raw = ph.value.trim(), phone = tidy(raw);
+        if (!phone) { ph.focus(); fail(raw.replace(/\D/g, '').replace(/^375/, '') ? 'Проверьте номер: не хватает цифр.' : 'Укажите телефон, чтобы мы перезвонили.', 'phone'); return; }
+        const body = JSON.stringify({ sid: S.sid, name, contact: phone, text: 'Заявка с формы: перезвоните мне' + WHERE[place], page: location.href,
+          website: f.elements.website.value, src: window.nsSource ? nsSource() : '' });
+        // 12 s for an answer; keepalive – the request survives leaving the page
+        const post = async () => {
+          const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+          try {
+            const r = await fetch(endpoint.replace(/\/$/, '') + '/msg', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true, signal: c.signal });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+          } finally { clearTimeout(t); }
+        };
+        busy = true; lock(true); b.textContent = 'Отправляем…';
         try {
-          const r = await fetch(endpoint.replace(/\/$/, '') + '/msg', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true, signal: c.signal });
-          const j = await r.json().catch(() => ({}));
-          if (!r.ok || !j.ok) throw new Error(j.error || r.status);
-        } finally { clearTimeout(t); }
-      };
-      b.disabled = true; b.textContent = 'Отправляем…';
-      try {
-        if (!endpoint) throw new Error('no endpoint');
-        try { await post(); } catch (x) { if (!(x instanceof TypeError)) throw x; await new Promise(r => setTimeout(r, 1500)); await post(); }   // the connection dropped: once more
-        goal('lead');
-        if (!S.contact) { S.name = name; S.contact = phone; save(); }
-        f.innerHTML = '<p class="cb-ok"><b>Заявка у нас.</b> Перезвоним на ' + phone.replace(/[^\d+ ()-]/g, '').slice(0, 24) + ' – работаем ежедневно с 9:00 до 21:00. Срочно: <a href="tel:+375299958789">+375 29 995-87-89</a>.</p>';
-      } catch (x) {   // the form and the number stay: the visitor can press again
-        b.disabled = false; b.textContent = label;
-        fail('Не получилось отправить. Нажмите ещё раз или позвоните: <a href="tel:+375299958789">+375 29 995-87-89</a>.', x.name === 'AbortError' ? 'timeout' : x instanceof TypeError ? 'network' : 'server');
-      }
+          if (!endpoint) throw new Error('no endpoint');
+          try { await post(); } catch (x) { if (!(x instanceof TypeError)) throw x; await new Promise(r => setTimeout(r, 1500)); await post(); }   // the connection dropped: once more
+          goal('lead', { place });
+          if (!S.contact) { S.name = name; S.contact = phone; save(); }
+          done(phone, f);
+        } catch (x) {   // the form and the number stay: the visitor can press again
+          lock(false); b.textContent = label;
+          fail('Не получилось отправить. Нажмите ещё раз или позвоните: <a href="tel:+375299958789">+375 29 995-87-89</a>.', x.name === 'AbortError' ? 'timeout' : x instanceof TypeError ? 'network' : 'server');
+        } finally { busy = false; }
+      });
+    }
+    [['.case-intro .case-actions', 'after', 'top'], ['.case-body .price-actions', 'after', 'price'], ['.case-cta .case-actions', 'before', 'bottom']]
+      .forEach(([sel, where, place]) => { const a = document.querySelector(sel); if (a) mount(a, where, place); });
+    if (!forms.length) return;
+
+    // Phones: once the first screen is scrolled away, a bar with «Позвонить» and «Оставить заявку» stays at the bottom, left of the
+    // round contact button (styles: .cta-bar, up to 640 px). It steps aside while any call-back form is on screen and is
+    // gone for the rest of the visit once a request is sent.
+    let had = false; try { had = sessionStorage.getItem('ns_lead') === '1'; } catch (e) {}
+    if (had || !('IntersectionObserver' in window)) return;
+    bar = document.createElement('div');
+    bar.className = 'cta-bar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Быстрая связь');
+    bar.innerHTML = '<a class="cta-bar-b" href="tel:+375299958789">Позвонить</a><button type="button" class="cta-bar-b cta-bar-main">Оставить заявку</button>';
+    const ic = menu.querySelector('.fi-call svg'); if (ic) bar.firstChild.prepend(ic.cloneNode(true));
+    fab.before(bar);
+    const inView = new Set();
+    const io = new IntersectionObserver(es => {
+      es.forEach(x => { if (x.isIntersecting) inView.add(x.target); else inView.delete(x.target); });
+      if (bar) bar.classList.toggle('on', !inView.size);
+    });
+    forms.forEach(f => io.observe(f));
+    bar.querySelector('button').addEventListener('click', () => {
+      const mid = innerHeight / 2; let best = forms[0], dist = Infinity;   // the form closest to what is on screen now
+      forms.forEach(f => { const r = f.getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - mid); if (d < dist) { dist = d; best = f; } });
+      goal('bar_form');
+      // first the jump (no animation to race with the keyboard), then the focus – inside the tap, so the phone opens its keyboard.
+      // The form lands right under the header (scroll-padding-top of html) and stays above the keyboard.
+      jump(() => best.scrollIntoView(true));
+      const ph = best.elements.phone; if (ph) ph.focus({ preventScroll: true });
+    });
+    // «Назад» to a page kept in memory by the browser: a request sent on another page takes the bar away here too
+    addEventListener('pageshow', e => {
+      if (!e.persisted || !bar) return;
+      let sent = false; try { sent = sessionStorage.getItem('ns_lead') === '1'; } catch (x) {}
+      if (sent) { bar.remove(); bar = null; }
     });
   })();
   function fallback(text, quiet) {

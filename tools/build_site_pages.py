@@ -313,6 +313,47 @@ def svc_body(slug, body):
     return body + ("\n\n" + price_md(PRICES[slug], COST_OF[slug], term=TERMS.get(slug, ("",))[0]) if slug in PRICES else "")
 
 
+# Prices that ads land on directly: each gets its own block with a short anchor (nestudio.by/uslugi/reklamnyy-rolik/#ii-rolik),
+# as on /sayty/. (anchor, name as in PRICES, term, what it is) – only what the page already states elsewhere.
+PRICE_BLOCKS = {"reklamnyy-rolik": [
+    ("ii-rolik", "ИИ-ролик для рекламы", "Срок – обычно 3–5 дней.",
+     "Сцены, героев и продукт создаёт искусственный интеллект – без съёмочной группы, актёров и аренды локаций."),
+    ("rolik-so-semkoy", "Рекламный ролик со съёмкой", "Срок – 5–8 рабочих дней.",
+     "Снимаем в Минске и по всей Беларуси; съёмку можно совместить со сценами, созданными искусственным интеллектом."),
+]}
+# The free storyboard is named on the first screen of the video pages ads lead to (as the free demo is on /sayty/).
+STORYBOARD_FIRST = {"reklamnyy-rolik", "ii-video", "korporativnoe-video"}
+STORYBOARD_LINE = " Раскадровку показываем до договора – бесплатно."
+
+
+def price_actions(html, where):
+    """Contact buttons right under the price note; assets/site.js puts the call-back form after them."""
+    tail = f"{DEAL}</p>"
+    assert html.count(tail) == 1, f"{where}: the sentence DEAL must end exactly one paragraph (the price note), found {html.count(tail)}"
+    return html.replace(tail, tail + f'<div class="case-actions price-actions"><a class="header-cta" href="{CONTACT["telegram"]}" target="_blank" rel="noopener">Обсудить проект</a>'
+                        f'<a class="header-cta ghost" href="tel:+375299958789">{CONTACT["phone"]}</a></div>')
+
+
+def svc_html(slug, body):
+    """Body of a service page: the text, «Стоимость» (separate price blocks with anchors where ads need them) and the buttons under it."""
+    html = md(svc_body(slug, body))
+    if slug not in PRICES: return html
+    if slug in PRICE_BLOCKS:
+        blocks, prices, exact = PRICE_BLOCKS[slug], dict(PRICES[slug]), "Точный срок называем после брифа."
+        # the blocks repeat PRICES and TERMS: a later edit of either must not leave the page behind silently
+        assert [n for _, n, _, _ in blocks] == [n for n, _ in PRICES[slug]], f"PRICE_BLOCKS of {slug} out of sync with PRICES"
+        for _, n, t, _ in blocks:
+            m = re.search(r"\d[\d,]*–\d[\d,]*", t)
+            assert m and m.group(0) in TERMS[slug][0], f"term of «{n}» in PRICE_BLOCKS differs from TERMS of {slug}"
+        assert exact in TERMS[slug][0], f"TERMS of {slug} no longer says «{exact}»"
+        old = ("<ul>" + "".join(f"<li><strong>{n}</strong> – от {byn(p)}</li>" for n, p in PRICES[slug]) + "</ul>\n"
+               + md(TERMS[slug][0]) + "\n")
+        assert html.count(old) == 1, f"price list of {slug} changed"
+        new = "".join(f'<h3 id="{a}">{n} – от {byn(prices[n])}</h3><p><strong>{t}</strong> {what}</p>' for a, n, t, what in blocks) + f"\n<p>{exact}</p>\n"
+        html = html.replace(old, new)
+    return price_actions(html, slug)
+
+
 def svc_offers(prices, url):
     return [{"@type": "Offer", "name": n, "url": url, "priceCurrency": "BYN", "availability": "https://schema.org/InStock",
              "priceSpecification": {"@type": "PriceSpecification", "minPrice": p, "priceCurrency": "BYN"}} for n, p in prices]
@@ -896,11 +937,7 @@ def sites_prices_html(html):
            '<p><strong>Срок – обычно 1,5–2 недели.</strong> Сайт на одну страницу для товара, услуги или заведения: понятное предложение и заявка в пару касаний. Подходит для рекламы в Яндексе и Google.</p>'
            f'<h3 id="korporativnyy-sayt">Корпоративный сайт – от {byn(prices["Корпоративный сайт"])}</h3>'
            '<p><strong>Срок – обычно 3–4 недели.</strong> Сайт компании: услуги, объекты, документы и понятная связь с отделом продаж. Новости, тексты и фото меняете сами через простую систему управления.</p>')
-    html = html.replace(old, new)
-    tail = f"{DEAL}</p>"
-    assert html.count(tail) == 1, "sites price note changed"
-    return html.replace(tail, tail + f'<div class="case-actions price-actions"><a class="header-cta" href="{CONTACT["telegram"]}" target="_blank" rel="noopener">Обсудить проект</a>'
-                        f'<a class="header-cta ghost" href="tel:+375299958789">{CONTACT["phone"]}</a></div>')
+    return price_actions(html.replace(old, new), "sayty")
 
 
 def faq_html(faq):
@@ -1199,9 +1236,9 @@ def build(parts, cards):
                   ("До договора", "раскадровка – бесплатно"), ("Договор", f"с {e(C.LEGAL_NAME)}, оплата в BYN"),
                   ("Другие услуги", f'<ul class="svc-list">{svc_links}</ul>')]
         aside = ("Коротко", facts)
-        write(path, page(parts, path, title, desc, h1, lead, [("Услуги", f"{SITE}/uslugi/"), (name, f"{SITE}/{path}")],
-                         md(svc_body(slug, body)) + faq_html(faq), aside, (f"Работы: {name.lower()}", grid),
-                         ("Обсудим ваш проект?", "Расскажите о задаче – предложим идею и формат. Обычно отвечаем в течение часа."), extra, "Услуги"))
+        write(path, page(parts, path, title, desc, h1, lead + (STORYBOARD_LINE if slug in STORYBOARD_FIRST else ""), [("Услуги", f"{SITE}/uslugi/"), (name, f"{SITE}/{path}")],
+                         svc_html(slug, body) + faq_html(faq), aside, (f"Работы: {name.lower()}", grid),
+                         ("Обсудим ваш проект?", "Расскажите о задаче – предложим идею и формат. Обычно отвечаем в течение 15 минут, ежедневно с 9:00 до 21:00."), extra, "Услуги"))
         pages.append((path, name, desc))
 
     # services hub

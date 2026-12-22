@@ -9,6 +9,8 @@
      contact – any of the above (one goal for ad strategies) · contacts_open – the round contact button opened
      video_play – a video started
      form_error – the form was pressed but not sent; parameter why: phone (no number or too short) · network · timeout · server
+     bar_form – «Оставить заявку» in the bottom bar on phones (leads to a form; not a contact and not a lead)
+   lead and form_error carry the parameter place: top (first screen) · price (under the prices) · bottom (closing block)
    GA4 gets generate_lead (lead, chat), contact (with method) and the rest under the same names.
 
    Source: the ad marks (utm_*, yclid, gclid, fbclid) or the site the visitor came from are remembered for 90 days;
@@ -114,7 +116,7 @@
     try {
       if (cfg.ym && window.ym) { window.ym(+cfg.ym, 'reachGoal', goal, params || {}); if (hard || soft) window.ym(+cfg.ym, 'reachGoal', 'contact', { via: goal }); }
       if (window.gtag && (cfg.ga || cfg.aw)) {
-        if (hard) window.gtag('event', 'generate_lead', { method: goal === 'lead' ? 'form' : 'chat' });
+        if (hard) window.gtag('event', 'generate_lead', Object.assign({ method: goal === 'lead' ? 'form' : 'chat' }, params && params.place ? { place: params.place } : null));
         else if (soft) window.gtag('event', 'contact', { method: goal });
         else window.gtag('event', goal, params || {});
         const label = hard ? cfg.awLead : soft ? cfg.awContact : '';

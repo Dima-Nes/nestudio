@@ -351,7 +351,7 @@ def case_section(case):
 
   <section class="case-cta">
     <h2>{e(meta.get('cta', 'Нужен похожий ролик?'))}</h2>
-    <p>{inline(meta.get('cta_text', 'Расскажите о задаче – предложим идею, сценарий и формат. Обычно отвечаем в течение часа.'))}</p>
+    <p>{inline(meta.get('cta_text', 'Расскажите о задаче – предложим идею, сценарий и формат. Обычно отвечаем в течение 15 минут, ежедневно с 9:00 до 21:00.'))}</p>
     <div class="case-actions">
       <a class="header-cta" href="https://t.me/nestudio_official" target="_blank" rel="noopener">Написать в Telegram</a>
       <a class="header-cta ghost" href="tel:+375299958789">+375 29 995-87-89</a>
