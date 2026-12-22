@@ -9,7 +9,6 @@
      contact – any of the above (one goal for ad strategies) · contacts_open – the round contact button opened
      video_play – a video started
      form_error – the form was pressed but not sent; parameter why: phone (no number or too short) · network · timeout · server
-     bar_form – «Оставить заявку» in the bottom bar on phones (leads to a form; not a contact and not a lead)
    lead and form_error carry the parameter place: top (first screen) · price (under the prices) · bottom (closing block)
    GA4 gets generate_lead (lead, chat), contact (with method) and the rest under the same names.
 

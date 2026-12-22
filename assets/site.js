@@ -638,7 +638,7 @@
     const goal = (g, o) => { if (window.nsTrack) nsTrack(g, Object.assign({ page: p }, o)); };
     const WHERE = { top: '', price: ' (форма у цены)', bottom: ' (форма внизу страницы)' };   // the studio sees which form was used
     const forms = [];
-    let bar = null, busy = false;
+    let busy = false;
     const lock = on => forms.forEach(x => { const q = x.querySelector('button'); if (q) q.disabled = on; });   // one request at a time, on every form
     // a scroll without animation in every browser (html has scroll-behavior: smooth)
     const jump = fn => { const st = document.documentElement.style, was = st.scrollBehavior; st.scrollBehavior = 'auto'; try { fn(); } finally { st.scrollBehavior = was; } };
@@ -652,8 +652,6 @@
       const dy = above.reduce((n, x, i) => n + x.offsetHeight - was[i], 0); if (dy) jump(() => scrollBy(0, dy));
       const msg = f.querySelector('.cb-ok'); msg.setAttribute('role', 'status'); msg.tabIndex = -1;
       if (free) msg.focus({ preventScroll: true });   // screen readers read the answer
-      try { sessionStorage.setItem('ns_lead', '1'); } catch (e) {}
-      if (bar) { bar.remove(); bar = null; }
     };
     function mount(anchor, where, place) {
       const f = document.createElement('form');
@@ -702,39 +700,6 @@
     }
     [['.case-intro .case-actions', 'after', 'top'], ['.case-body .price-actions', 'after', 'price'], ['.case-cta .case-actions', 'before', 'bottom']]
       .forEach(([sel, where, place]) => { const a = document.querySelector(sel); if (a) mount(a, where, place); });
-    if (!forms.length) return;
-
-    // Phones: once the first screen is scrolled away, a bar with «Позвонить» and «Оставить заявку» stays at the bottom, left of the
-    // round contact button (styles: .cta-bar, up to 640 px). It steps aside while any call-back form is on screen and is
-    // gone for the rest of the visit once a request is sent.
-    let had = false; try { had = sessionStorage.getItem('ns_lead') === '1'; } catch (e) {}
-    if (had || !('IntersectionObserver' in window)) return;
-    bar = document.createElement('div');
-    bar.className = 'cta-bar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Быстрая связь');
-    bar.innerHTML = '<a class="cta-bar-b" href="tel:+375299958789">Позвонить</a><button type="button" class="cta-bar-b cta-bar-main">Оставить заявку</button>';
-    const ic = menu.querySelector('.fi-call svg'); if (ic) bar.firstChild.prepend(ic.cloneNode(true));
-    fab.before(bar);
-    const inView = new Set();
-    const io = new IntersectionObserver(es => {
-      es.forEach(x => { if (x.isIntersecting) inView.add(x.target); else inView.delete(x.target); });
-      if (bar) bar.classList.toggle('on', !inView.size);
-    });
-    forms.forEach(f => io.observe(f));
-    bar.querySelector('button').addEventListener('click', () => {
-      const mid = innerHeight / 2; let best = forms[0], dist = Infinity;   // the form closest to what is on screen now
-      forms.forEach(f => { const r = f.getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - mid); if (d < dist) { dist = d; best = f; } });
-      goal('bar_form');
-      // first the jump (no animation to race with the keyboard), then the focus – inside the tap, so the phone opens its keyboard.
-      // The form lands right under the header (scroll-padding-top of html) and stays above the keyboard.
-      jump(() => best.scrollIntoView(true));
-      const ph = best.elements.phone; if (ph) ph.focus({ preventScroll: true });
-    });
-    // «Назад» to a page kept in memory by the browser: a request sent on another page takes the bar away here too
-    addEventListener('pageshow', e => {
-      if (!e.persisted || !bar) return;
-      let sent = false; try { sent = sessionStorage.getItem('ns_lead') === '1'; } catch (x) {}
-      if (sent) { bar.remove(); bar = null; }
-    });
   })();
   function fallback(text, quiet) {
     const body = text + (S.contact ? '\n\n' + (S.name ? S.name + ', ' : '') + S.contact : '');
