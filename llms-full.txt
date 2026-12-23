@@ -241,10 +241,12 @@
 - **Делаете мультфильмы на белорусском языке?** Да: текст, озвучку и титры на белорусском, русском и других языках.
 
 #### Примеры работ
-- [«Ясік у краіне вершаў!», пилотная серия](https://nestudio.by/v/yasik-u-kraine-vershau-pilotnaya-seriya/)
-- [Король пещеры, персонаж](https://nestudio.by/v/korol-peschery-personazh/)
+- [Аптеки, Кварталы, супергерои NOBEL](https://nestudio.by/v/apteki-kvartaly-supergeroi-nobel/)
 - [Анзибел, рекламный клип](https://nestudio.by/v/anzibel-reklamnyy-klip/)
+- [Король пещеры, персонаж](https://nestudio.by/v/korol-peschery-personazh/)
+- [Огненный монстр, персонаж](https://nestudio.by/v/ognennyy-monstr-personazh/)
 - [Mission Lego, мультфильм](https://nestudio.by/v/mission-lego-multfilm/)
+- [«Ясік у краіне вершаў!», пилотная серия](https://nestudio.by/v/yasik-u-kraine-vershau-pilotnaya-seriya/)
 - [Оливье, мультклип](https://nestudio.by/v/olive-multklip/)
 - [Game Over](https://nestudio.by/v/game-over/)
 

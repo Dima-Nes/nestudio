@@ -352,6 +352,12 @@
     }
     open(c);
   });
+  // the frame on the first screen of a service page plays the same video as its card in the grid below
+  document.querySelectorAll('.svc-hero[data-play]').forEach(a => a.addEventListener('click', e => {
+    const link = document.querySelector('.card[data-slug="' + a.dataset.play + '"] .cardlink');
+    if (!link || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); link.click();
+  }));
   modal.addEventListener('click', e => { if (e.target === modal || e.target === box) close(); });
   document.getElementById('vclose').onclick = close;
   document.getElementById('vprev').onclick = () => step(-1);

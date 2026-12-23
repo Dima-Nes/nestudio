@@ -135,7 +135,7 @@ SERVICES = {
   "2D и 3D анимационные ролики для бизнеса на заказ: объясняющие ролики, рекламная анимация, персонажи и маскоты брендов, мультфильмы. Студия nestudio, Минск.",
   "Анимационный ролик на заказ: 2D и 3D анимация для бизнеса",
   "Делаем на заказ 2D и 3D анимационные ролики для бизнеса: объясняющие ролики о продукте и услуге, рекламную анимацию с героями, маскотов брендов, а также мультфильмы и детские серии. Герои выглядят одинаково во всех сценах и роликах, поэтому их можно развивать как серию. Простой анимационный ролик до 40 секунд – от 199 BYN, за 1,5–2 дня. Точную смету и срок считаем после брифа.",
-  ["anim"], ["yasik-u-kraine-vershau-pilotnaya-seriya", "korol-peschery-personazh", "anzibel-reklamnyy-klip", "mission-lego-multfilm", "olive-multklip", "game-over"],
+  ["anim"], ["apteki-kvartaly-supergeroi-nobel", "anzibel-reklamnyy-klip", "korol-peschery-personazh", "ognennyy-monstr-personazh", "mission-lego-multfilm", "yasik-u-kraine-vershau-pilotnaya-seriya", "olive-multklip", "game-over"],
   """## Какие анимационные ролики мы делаем
 - **Объясняющие ролики** для сайта и презентаций: услуга или продукт простым языком.
 - **Рекламная анимация с героями** – сложный продукт или болезнь становятся персонажами, за которыми интересно следить.
@@ -322,6 +322,46 @@ PRICE_BLOCKS = {"reklamnyy-rolik": [
      "Снимаем в Минске и по всей Беларуси; съёмку можно совместить со сценами, созданными искусственным интеллектом."),
 ]}
 # The free storyboard is named on the first screen of the video pages ads lead to (as the free demo is on /sayty/).
+# First screen of the four video services where the ads lead (24.12.2026): one phrase, a frame that plays the video, the price and the term
+# in two lines, the button. The long introduction (lead) moves down, to the start of the text. The words of the ad queries stay on the first
+# screen: «видеостудия в Минске», «заказать анимационный ролик», «имиджевый ролик».
+#   h1 – only when the first screen needs another heading; video – slug of a card in the grid below; cap – caption; rows – (what, price and term)
+SVC_FIRST = {
+    "reklamnyy-rolik": dict(phrase="Видеостудия в Минске: придумаем и снимем ролик или создадим его с ИИ – для ТВ, экранов и соцсетей.",
+        video="foresto-biznes-tsentr-palatstso-reklamnyy-rolik", cap="Промо-ролик фуд-холла FORESTO",
+        rows=[("ИИ-ролик", "от 1 499 BYN", "обычно 3–5 дней"), ("Ролик со съёмкой", "от 2 499 BYN", "5–8 рабочих дней")]),
+    "ii-video": dict(phrase="ИИ-ролик на заказ без съёмочной группы, актёров и аренды локаций. Сценарий, монтаж, музыка и голос – наши.",
+        video="srdouble-lift", cap="ИИ-ролик пиццерии «Сеньор Дубль»",
+        rows=[("ИИ-ролик под ключ", "от 1 499 BYN", "обычно 3–5 дней")]),
+    "korporativnoe-video": dict(h1="Имиджевый ролик и фильм о компании на заказ",
+        phrase="Имиджевое и корпоративное видео для сайта, выставок и обучения персонала – делаем в Минске и по всей Беларуси.",
+        video="tehneks-promyshlennyy-rolik", cap="Имиджевый ролик о производстве, ТЕХНЕКС",
+        rows=[("Имиджевый ролик", "от 2 999 BYN", ""), ("Фильм о компании", "от 3 999 BYN", "обычно 5–8 дней")]),
+    "animatsiya": dict(phrase="Здесь можно заказать анимационный ролик – рекламный или объясняющий: сценарий, герои, анимация и озвучка.",
+        video="anzibel-reklamnyy-klip", cap="Рекламный клип «Анзибел»",
+        rows=[("Простой ролик до 40 секунд", "от 199 BYN", "1,5–2 дня")]),
+}
+
+
+def svc_first(slug, card):
+    """(hero, prices) of the first screen; stops the build when prices, terms or the card differ from the rest of the page."""
+    f = SVC_FIRST[slug]
+    assert card, f"SVC_FIRST of {slug}: {f['video']} is not among the works of the page"
+    assert [p for _, p, _ in f["rows"]] == ["от " + f"{p:,}".replace(",", " ") + " BYN" for _, p in PRICES[slug]], f"SVC_FIRST of {slug} out of sync with PRICES"
+    for _, _, t in f["rows"]:
+        m = re.search(r"\d[\d,]*–\d[\d,]*.*", t)
+        assert not t or (m and m.group(0) in TERMS[slug][0]), f"term «{t}» of {slug} differs from TERMS"
+    big = f"media/hero/{slug}-1200.webp"
+    # phones always take the small file: with srcset a sharp screen would choose the big one, three times heavier
+    wide = f'<source media="(min-width: 761px)" srcset="/{big}">' if os.path.exists(os.path.join(ROOT, big)) else ""
+    hero = (f'\n      <a class="svc-hero" href="/v/{f["video"]}/" data-play="{f["video"]}" aria-label="Смотреть: {e(f["cap"])}">'
+            f'<picture>{wide}<img src="/media/hero/{slug}-720.webp" width="720" height="405" alt="{e(f["cap"])}" loading="lazy" fetchpriority="high" decoding="async"></picture>'   # after the styles and the text, before the cards below
+            f'<span class="svc-hero-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="svc-hero-cap" aria-hidden="true">{e(f["cap"])}</span></a>')
+    rows = "".join(f'<li><span>{e(n)}</span> <b>от {byn(v)}</b>{f" <span>{e(t)}</span>" if t else ""}</li>' for (n, _, t), (_, v) in zip(f["rows"], PRICES[slug]))
+    note = f'\n      <p class="svc-note">{e(STORYBOARD_LINE.strip())}</p>' if slug in STORYBOARD_FIRST else ""
+    return hero, f'\n      <ul class="svc-prices">{rows}</ul>{note}'
+
+
 STORYBOARD_FIRST = {"reklamnyy-rolik", "ii-video", "korporativnoe-video"}
 STORYBOARD_LINE = " Раскадровку показываем до договора – бесплатно."
 
@@ -1083,7 +1123,7 @@ def letters_page(parts):
 """)
 
 
-def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx, label, showcase="", image="", second=("Смотреть работы", "#works"), section="", intro_after="", price_line=""):
+def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx, label, showcase="", image="", second=("Смотреть работы", "#works"), section="", intro_after="", price_line="", first=None):
     url = f"{SITE}/{path}"
     image = image or (B.cover(grid[1][0]) if grid and grid[1] else f"{SITE}/assets/og-cover.png")
     grid_html = (f'\n  <h2 class="section-title related-title">{e(grid[0])}</h2>\n  <section class="works" id="works" aria-label="{e(grid[0])}">\n'
@@ -1092,11 +1132,11 @@ def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx,
 {parts['header']}
 
 <main class="page">
-  <section class="portfolio-intro case-intro">
+  <section class="portfolio-intro case-intro{' svc-intro' if first else ''}">
     <div class="case-text-col">
       <div class="section-title"><a href="/">Портфолио</a> · {e(label)}</div>
       <h1 class="case-title">{e(h1)}</h1>
-      <p class="case-desc">{inline(lead)}</p>
+      <p class="case-desc">{inline(lead)}</p>{''.join(first) if first else ''}
       <div class="case-actions">
         <a class="header-cta" href="{CONTACT['telegram']}" target="_blank" rel="noopener">Обсудить проект</a>
         <a class="header-cta ghost" href="{second[1]}">{e(second[0])}</a>
@@ -1218,6 +1258,7 @@ def build(parts, cards):
 
     for slug, (name, title, desc, h1, lead, cats, featured, body, faq) in SERVICES.items():
         path = f"uslugi/{slug}/"
+        h1 = SVC_FIRST.get(slug, {}).get("h1") or h1
         chosen = [by[s] for s in featured if s in by]
         more = [c for c in main_cards if c not in chosen and set(cats) & set(attr(c, "data-cats").split())]
         more.sort(key=lambda c: not has_case(c))
@@ -1239,9 +1280,11 @@ def build(parts, cards):
                   ("До договора", "раскадровка – бесплатно"), ("Договор", f"с {e(C.LEGAL_NAME)}, оплата в BYN"),
                   ("Другие услуги", f'<ul class="svc-list">{svc_links}</ul>')]
         aside = ("Коротко", facts)
-        write(path, page(parts, path, title, desc, h1, lead + (STORYBOARD_LINE if slug in STORYBOARD_FIRST else ""), [("Услуги", f"{SITE}/uslugi/"), (name, f"{SITE}/{path}")],
-                         svc_html(slug, body) + faq_html(faq), aside, (f"Работы: {name.lower()}", grid),
-                         ("Обсудим ваш проект?", "Расскажите о задаче – предложим идею и формат. Обычно отвечаем в течение 15 минут, ежедневно с 9:00 до 21:00."), extra, "Услуги"))
+        lead += STORYBOARD_LINE if slug in STORYBOARD_FIRST else ""
+        first = svc_first(slug, next((c for c in grid if attr(c, "data-slug") == SVC_FIRST[slug]["video"]), None)) if slug in SVC_FIRST else None
+        write(path, page(parts, path, title, desc, h1, SVC_FIRST[slug]["phrase"] if first else lead, [("Услуги", f"{SITE}/uslugi/"), (name, f"{SITE}/{path}")],
+                         (f"<p>{inline(lead)}</p>\n" if first else "") + svc_html(slug, body) + faq_html(faq), aside, (f"Работы: {name.lower()}", grid),
+                         ("Обсудим ваш проект?", "Расскажите о задаче – предложим идею и формат. Обычно отвечаем в течение 15 минут, ежедневно с 9:00 до 21:00."), extra, "Услуги", first=first))
         pages.append((path, name, desc))
 
     # services hub
