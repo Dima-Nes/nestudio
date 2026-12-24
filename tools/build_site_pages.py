@@ -1123,7 +1123,13 @@ def letters_page(parts):
 """)
 
 
-def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx, label, showcase="", image="", second=("Смотреть работы", "#works"), section="", intro_after="", price_line="", first=None):
+def studio_prices():
+    """Prices of the video services on the studio page: the numbers come from PRICES, each row leads to its service."""
+    rows = [("ii-video", "ИИ-ролик", 0), ("reklamnyy-rolik", "Ролик со съёмкой", 1), ("korporativnoe-video", "Фильм о компании", 1), ("animatsiya", "Простая анимация до 40 секунд", 0)]
+    return '\n      <ul class="studio-prices">' + "".join(f'<li><a href="/uslugi/{k}/">{n}</a> <b>от {byn(PRICES[k][i][1])}</b></li>' for k, n, i in rows) + "</ul>"
+
+
+def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx, label, before_actions="", showcase="", image="", second=("Смотреть работы", "#works"), section="", intro_after="", price_line="", first=None):
     url = f"{SITE}/{path}"
     image = image or (B.cover(grid[1][0]) if grid and grid[1] else f"{SITE}/assets/og-cover.png")
     grid_html = (f'\n  <h2 class="section-title related-title">{e(grid[0])}</h2>\n  <section class="works" id="works" aria-label="{e(grid[0])}">\n'
@@ -1137,7 +1143,7 @@ def page(parts, path, title, desc, h1, lead, crumb, body, aside, grid, cta, ldx,
       <div class="section-title"><a href="/">Портфолио</a> · {e(label)}</div>
       <h1 class="case-title">{e(h1)}</h1>
       <p class="case-desc">{inline(lead)}</p>{''.join(first) if first else ''}
-      <div class="case-actions">
+{before_actions[1:] + chr(10) if before_actions else ""}      <div class="case-actions">
         <a class="header-cta" href="{CONTACT['telegram']}" target="_blank" rel="noopener">Обсудить проект</a>
         <a class="header-cta ghost" href="{second[1]}">{e(second[0])}</a>
       </div>{f'''
@@ -1343,13 +1349,13 @@ def build(parts, cards):
 
 ## Клиенты
 ТРЦ Palazzo и фуд-холл FORESTO, AARONPHARM, ТЕХНЕКС, NOBEL, Orthotec AG и команда Марселя Хуга, пиццерия «Сеньор Дубль» – подробнее на странице [клиентов](/klienty/)."""
-    write("o-studii/", page(parts, "o-studii/", "О студии nestudio – видеопродакшн и AI-видео, Минск",
-                            "nestudio – студия видеопродакшна из Минска: рекламные ролики, клипы и песни, корпоративное видео, анимация. Съёмка и генеративный ИИ, своя музыка.",
-                            "О студии nestudio", "Студия видеопродакшна из Минска: снимаем, создаём видео с помощью искусственного интеллекта и пишем свою музыку – для брендов, компаний и людей.",
+    write("o-studii/", page(parts, "o-studii/", "Видеостудия nestudio в Минске: видео, сайты и 3D-макеты",
+                            "Видеостудия nestudio в Минске: рекламные ролики, фильмы о компаниях, анимация, клипы и песни. Съёмка и генеративный ИИ, своя музыка. ИИ-ролик от 1 499 BYN.",
+                            "nestudio – видеостудия в Минске, а также сайты и 3D-макеты", "Видеостудия из Минска: снимаем рекламные ролики и фильмы о компаниях, делаем анимацию и видео с помощью искусственного интеллекта. Отдельные направления – [сайты](/sayty/) и [3D-макеты](/3d-makety/). Работаем по договору с ООО «Нестудио», оплата в BYN.",
                             [("О студии", f"{SITE}/o-studii/")], md(about),
                             ("Контакты", [("Город", "Минск, Беларусь"), ("Telegram", f'<a href="{CONTACT["telegram"]}">@nestudio_official</a>'), ("Телефон", CONTACT['phone']), ("Почта", CONTACT['email'])]),
                             ("Избранные работы", [by[s] for s in ["foresto-biznes-tsentr-palatstso-reklamnyy-rolik", "tehneks-promyshlennyy-rolik", "marsel-hug-sportivnyy-klip-s-anime-vstavkami", "farmatsevt-alisa-obuchenie-personala", "srdouble-lift", "yasik-u-kraine-vershau-pilotnaya-seriya"] if s in by]),
-                            ("Обсудим ваш проект?", "Напишите – ответим и предложим идею."), [], "О студии", image=f"{SITE}/assets/og-cover.png"))
+                            ("Обсудим ваш проект?", "Напишите – ответим и предложим идею."), [], "О студии", image=f"{SITE}/assets/og-cover.png", before_actions=studio_prices()))
     pages.append(("o-studii/", "О студии", ""))
 
     # websites: the hub /sayty/ and one page per site

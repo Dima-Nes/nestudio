@@ -3960,3 +3960,10 @@ button.tr-item:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 .vorder:hover{background:rgba(255,255,255,.86)}
 .vorder:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media (max-width:350px){.vacts{gap:6px}.vorder,.vacts .vshare{padding:8px 12px}}
+
+/* prices on the studio page */
+.studio-prices{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px;line-height:1.4}
+.studio-prices li{display:flex;flex-wrap:wrap;gap:0 8px}
+.studio-prices a{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}
+.studio-prices b{font-weight:var(--fw-semibold);white-space:nowrap}
+@media (max-width:640px){.studio-prices{font-size:14px}}
