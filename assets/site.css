@@ -3952,3 +3952,11 @@ button.tr-item:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 }
 @media (max-width:760px) and (max-height:600px){.svc-intro{gap:10px}.svc-hero{aspect-ratio:5/2}}
 @media (prefers-reduced-motion:reduce){.svc-hero-play{transition:none}.svc-hero:hover .svc-hero-play{transform:none}}
+
+/* the order button in the video window, next to «Поделиться» */
+.vacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.vacts .vshare{margin-top:0}
+.vorder{display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;background:#fff;color:#111;font-size:13px;font-weight:var(--fw-semibold);text-decoration:none}
+.vorder:hover{background:rgba(255,255,255,.86)}
+.vorder:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (max-width:350px){.vacts{gap:6px}.vorder,.vacts .vshare{padding:8px 12px}}

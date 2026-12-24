@@ -360,6 +360,12 @@
   }));
   modal.addEventListener('click', e => { if (e.target === modal || e.target === box) close(); });
   document.getElementById('vclose').onclick = close;
+  // «Хочу похожий ролик»: the video closes, the chat opens (see [data-chat-cta] below) with the title of the video typed in
+  const order = document.getElementById('vorder');
+  if (order) order.addEventListener('click', e => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !current) return;
+    order.dataset.text = 'Хочу похожий ролик: ' + current.dataset.title; close();
+  });
   document.getElementById('vprev').onclick = () => step(-1);
   document.getElementById('vnext').onclick = () => step(1);
   addEventListener('keydown', e => { if (!current) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1);
@@ -598,7 +604,11 @@
   if (endpoint) document.querySelectorAll('a[href="https://t.me/nestudio_official"]').forEach(a => {
     if (!/^(Обсудить|Хочу похож)/.test(a.textContent.trim())) return;
     a.dataset.chatCta = '1';
-    a.addEventListener('click', e => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openChat(); });
+    a.addEventListener('click', e => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openChat();
+      // typed in for the visitor; replaces only an empty field or the previous such text, never the visitor's own words
+      const t = form.text;
+      if (a.dataset.text && (!t.value.trim() || t.value === t.dataset.auto)) { t.value = t.dataset.auto = a.dataset.text; t.dispatchEvent(new Event('input')); }
+    });
   });
   chat.querySelector('[data-chat-close]').addEventListener('click', closeChat);
   form.text.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
