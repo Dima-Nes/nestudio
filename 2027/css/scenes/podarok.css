@@ -1,0 +1,222 @@
+/* «Главный подарок». 1em внутри .podarok-place – 10 точек картинки коробки, внутри .podarok-shelf – 1 % ширины полки */
+.scene-podarok .podarok{position:relative;height:calc(100dvh - var(--bar));overflow:hidden;overflow:clip;text-align:center}
+.scene-podarok .podarok-stage{--sw:134cqw;--sy:76px;--b:min(78cqw,40cqh);--bx:50cqw;position:absolute;inset:0;container-type:size}
+.scene-podarok .podarok--open{container-type:size}
+
+/* полка */
+.scene-podarok .podarok-shelf{position:absolute;left:50%;bottom:var(--sy);width:var(--sw);translate:-50% 0;font-size:calc(var(--sw)/100)}
+.scene-podarok .podarok-shelf>img{max-width:none;height:auto}
+.scene-podarok .podarok-shelf>img:first-child{width:100%;filter:drop-shadow(0 26px 26px rgba(3,18,12,.55))}
+.scene-podarok .podarok-shelf .podarok-d{position:absolute;filter:drop-shadow(0 .5em .45em rgba(20,40,40,.38))}
+.scene-podarok .podarok-d1,.scene-podarok .podarok-d3,.scene-podarok .podarok-d4{display:none}
+.scene-podarok .podarok-d2{left:13.5em;bottom:16.6em;width:8.4em}
+.scene-podarok .podarok-d5{left:76em;bottom:14.6em;width:11em}
+.scene-podarok .podarok-d6{left:72.5em;bottom:13.2em;width:5em}
+
+/* коробка */
+.scene-podarok .podarok-place{position:absolute;left:var(--bx);bottom:calc(var(--sy) + var(--sw)*.149);width:var(--b);height:calc(var(--b)*1.0321);margin-left:calc(var(--b)/-2);font-size:calc(var(--b)/28);transition:left .8s var(--ease),width .8s var(--ease),height .8s var(--ease),margin .8s var(--ease),font-size .8s var(--ease)}
+.scene-podarok .podarok-box,.scene-podarok .podarok-shake{position:absolute;inset:0;display:block;width:100%;height:100%}
+.scene-podarok .podarok-box{border-radius:3em;-webkit-touch-callout:none}
+.scene-podarok .podarok-shake{transform-origin:50% 96%}
+.scene-podarok .podarok-low,.scene-podarok .podarok-lid{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none}
+.scene-podarok .podarok-low{z-index:3}
+.scene-podarok .podarok-lid{z-index:5;transition:transform .8s var(--ease);transform-origin:50% 34%;--rest:translate(19.6em,11.4em) rotate(13deg) scale(.94)}
+.scene-podarok .podarok-shade{position:absolute;left:-2em;right:-2em;bottom:-1.3em;height:4.6em;border-radius:50%;background:radial-gradient(closest-side,rgba(40,58,74,.62),rgba(40,58,74,.3) 60%,transparent)}
+.scene-podarok .podarok-inner{position:absolute;z-index:1;left:1.9em;top:11em;width:24.2em;height:6.7em;border-radius:50%;background:radial-gradient(60% 90% at 50% 75%,#571a12,#220806)}
+.scene-podarok .podarok-inner::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#fff6d2,#ffce69 55%,#c9742a);opacity:0;transition:opacity .3s}
+.scene-podarok .is-open .podarok-inner::after{opacity:1}
+.scene-podarok .podarok-leak{position:absolute;inset:0;z-index:4;opacity:0;visibility:hidden;transition:opacity .35s}
+.scene-podarok [data-knock]:not(.is-open) .podarok-leak{visibility:visible}
+.scene-podarok .podarok-leak svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round}
+.scene-podarok .podarok-leak path:first-child{stroke:#ffb347;stroke-width:15;opacity:.75;filter:blur(7px)}
+.scene-podarok .podarok-leak path:last-child{stroke:#fff3c4;stroke-width:3}
+.scene-podarok [data-knock="1"] .podarok-leak{opacity:.45}
+.scene-podarok [data-knock="2"] .podarok-leak{opacity:.78}
+.scene-podarok [data-knock="3"] .podarok-leak{opacity:1}
+.scene-podarok .is-open .podarok-leak{opacity:0;transition-duration:.1s}
+.scene-podarok .podarok-rays{position:absolute;left:14em;top:9em;width:0;height:0;opacity:0;transition:opacity .5s}
+.scene-podarok .podarok-rays canvas{position:absolute;left:-46em;top:-46em;width:92em;height:92em;will-change:transform;animation:podarok-rays 70s linear infinite paused}
+.scene-podarok .is-open .podarok-rays canvas{animation-play-state:running}
+.scene-podarok .podarok-rays::after{content:"";position:absolute;left:-26em;top:-26em;width:52em;height:52em;border-radius:50%;background:radial-gradient(closest-side,rgba(255,222,146,.8),rgba(255,190,92,.3) 48%,transparent)}
+@keyframes podarok-rays{to{transform:rotate(360deg)}}
+.scene-podarok .is-open .podarok-rays{opacity:1}
+
+/* Коза в коробке: низ прячет передняя стенка */
+.scene-podarok .podarok-goat{position:absolute;z-index:2;left:-8em;right:-8em;bottom:8.6em;height:70em;overflow:hidden;pointer-events:none;visibility:hidden}
+.scene-podarok .is-open .podarok-goat{visibility:visible}
+.scene-podarok .podarok-goat img{position:absolute;left:50%;bottom:-9.4em;height:36em;width:auto;max-width:none;margin-left:-13em;transform-origin:50% 80%}
+.scene-podarok .is-open .podarok-lid{transform:var(--rest)}
+.scene-podarok .is-quick .podarok-place{transition:none}
+
+/* глаза из-под крышки, когда ещё рано */
+.scene-podarok .podarok-eyes{position:absolute;z-index:2;left:0;right:0;top:14.3em;display:flex;justify-content:center;gap:2.2em;opacity:0;transition:opacity .12s}
+.scene-podarok .podarok-eyes i{width:2.3em;height:2.5em;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff 0 12%,transparent 15%),radial-gradient(circle at 50% 50%,#1c120c 0 54%,#fdf4df 58%);box-shadow:0 0 1em rgba(255,226,160,.5)}
+.scene-podarok .podarok--locked .podarok-lid{transition:transform .32s var(--back)}
+.scene-podarok .is-peek .podarok-lid{transform:translateY(-3.3em) rotate(-3deg)}
+.scene-podarok .is-peek .podarok-eyes{opacity:1}
+.scene-podarok .is-peek .podarok-eyes i{animation:podarok-blink 1.3s .25s}
+@keyframes podarok-blink{0%,38%,52%,100%{scale:1}45%{scale:1 .08}}
+
+/* коробка напоминает о себе */
+.scene-podarok .podarok--open:not(.is-open):not([data-knock]) .podarok-box{animation:podarok-call 3.4s 1.2s ease-in-out infinite}
+@keyframes podarok-call{0%,70%,100%{rotate:0deg;translate:0 0}74%{rotate:-3deg}78%{rotate:3deg;translate:0 -2%}82%{rotate:-2.4deg}86%{rotate:1.6deg}90%{rotate:0deg}}
+.scene-podarok .podarok-box{transform-origin:50% 96%}
+@media (hover:hover){.scene-podarok .podarok--open:not(.is-open) .podarok-box:hover .podarok-lid{translate:0 -.5em;transition:translate .25s var(--back)}}
+
+/* шапка сцены */
+.scene-podarok .podarok-head{position:absolute;left:0;right:0;top:0;z-index:2;padding:0 16px;transition:opacity .3s,transform .5s var(--ease)}
+.scene-podarok .podarok-head h2{font:400 clamp(38px,11.4vw,56px)/1.02 var(--display);text-shadow:0 2px 0 rgba(6,28,20,.4),0 10px 30px rgba(0,0,0,.35);margin-top:4px}
+.scene-podarok .podarok-head p{margin-top:8px;font-size:17px;line-height:1.35;color:#dbe7da;text-wrap:balance}
+.scene-podarok .is-open .podarok-head{opacity:0;transform:translateY(-24px);pointer-events:none}
+.scene-podarok .podarok-air{position:absolute;height:auto;filter:drop-shadow(0 8px 10px rgba(3,18,12,.45));animation:podarok-float 6s ease-in-out infinite}
+.scene-podarok .podarok-a1{left:9%;top:calc(100% + 5vh);width:46px;animation-delay:-2s}
+.scene-podarok .podarok-a2{left:29%;top:calc(100% + 2.5vh);width:24px}
+.scene-podarok .podarok-a3{right:10%;top:calc(100% + 2vh);width:42px;animation-delay:-4s}
+.scene-podarok .podarok-a4{right:27%;top:calc(100% + 6vh);width:20px;animation-delay:-3s}
+@keyframes podarok-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9%) rotate(5deg)}}
+.scene-podarok .podarok-garland{position:relative;height:60px;margin:0 -16px}
+.scene-podarok .podarok-garland svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.scene-podarok .podarok-garland path{fill:none;stroke:#0a2119;stroke-width:3;vector-effect:non-scaling-stroke}
+.scene-podarok .podarok-bulb{position:absolute;width:15px;height:22px;margin:4px 0 0 -7.5px;border-radius:50% 50% 50% 50%/38% 38% 62% 62%;background:radial-gradient(circle at 35% 30%,#54796a,#24493a 70%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);transform-origin:50% -6px;animation:podarok-swing 3.6s ease-in-out infinite;animation-delay:var(--dl)}
+.scene-podarok .podarok-bulb::before{content:"";position:absolute;left:4px;right:4px;top:-7px;height:8px;border-radius:2px 2px 0 0;background:#0a2119}
+.scene-podarok .podarok-bulb.is-lit{background:radial-gradient(circle at 38% 34%,#fff8df,var(--c) 58%,var(--c2));box-shadow:0 0 14px 3px var(--c),0 0 46px 14px color-mix(in srgb,var(--c) 45%,transparent)}
+@keyframes podarok-swing{0%,100%{rotate:-7deg}50%{rotate:7deg}}
+.scene-podarok .podarok-hint{position:absolute;z-index:4;left:50%;bottom:max(26px,env(safe-area-inset-bottom));translate:-50% 0;padding:10px 20px;font-size:17px;white-space:nowrap;box-shadow:0 0 0 3px #d9bd8d,0 10px 22px -8px rgba(0,0,0,.6);transition:opacity .25s;pointer-events:none}
+.scene-podarok .is-open .podarok-hint{opacity:0}
+
+/* свиток и кнопки */
+.scene-podarok .podarok-fx{position:absolute;inset:0;z-index:6;width:100%;height:100%;pointer-events:none}
+.scene-podarok .podarok-told{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;padding:12px 14px calc(14px + env(safe-area-inset-bottom));pointer-events:none}
+.scene-podarok .is-told .podarok-scroll,.scene-podarok .is-told .podarok-btns,.scene-podarok .is-told .podarok-badge{pointer-events:auto}
+.scene-podarok .podarok-scroll{width:min(100%,480px);display:grid;grid-template-rows:auto 0fr auto;color:var(--ink);opacity:0;transform:translateY(34cqh) scale(.3);transition:grid-template-rows .55s cubic-bezier(.4,.1,.2,1),opacity .2s,transform .6s var(--back);filter:drop-shadow(0 18px 22px rgba(3,18,12,.5));border-radius:16px}
+.scene-podarok .is-told .podarok-scroll{opacity:1;transform:none}
+.scene-podarok .podarok-scroll.is-out{grid-template-rows:auto 1fr auto;transition-delay:.12s,0s,0s}
+.scene-podarok .podarok-rod{position:relative;z-index:2;height:16px;border-radius:8px;background:linear-gradient(#f0c49a,#c98a5a 30%,#8a4f28 82%,#6b3a1b);box-shadow:0 4px 7px rgba(60,30,8,.4)}
+.scene-podarok .podarok-rod::before,.scene-podarok .podarok-rod::after{content:"";position:absolute;top:-3px;width:16px;height:22px;border-radius:7px;background:linear-gradient(90deg,#b9822d,#f6dfa6 40%,#c48b34);box-shadow:0 3px 5px rgba(40,20,4,.4)}
+.scene-podarok .podarok-rod::before{left:-5px}.scene-podarok .podarok-rod::after{right:-5px}
+.scene-podarok .podarok-paper{min-height:0;overflow:hidden;margin:-3px 13px;background:linear-gradient(rgba(150,96,44,.42),rgba(150,96,44,0) 16px calc(100% - 16px),rgba(150,96,44,.38)),linear-gradient(90deg,rgba(178,126,66,.28),transparent 7% 93%,rgba(178,126,66,.28)),var(--cream)}
+.scene-podarok .podarok-text{padding:24px 20px 22px}
+.scene-podarok .podarok-text p{font:500 clamp(18px,4.9vw,23px)/1.32 var(--serif);text-wrap:balance}
+.scene-podarok .podarok-text b{display:block;font-weight:700;font-size:1.14em;line-height:1.24;margin-bottom:.32em;color:var(--terra-lo)}
+.scene-podarok .podarok-sign{display:block;margin-top:12px;font-size:14px;line-height:1.3;color:var(--ink-2)}
+.scene-podarok .podarok-btns{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:min(100%,440px);margin-top:auto;opacity:0;transform:translateY(30px);transition:opacity .4s .25s,transform .6s .25s var(--back)}
+.scene-podarok .podarok-btns .btn{flex:1 1 auto;padding:12px 16px;min-width:38%}
+.scene-podarok .podarok-btns .btn--ghost{min-width:0;background:rgba(8,37,26,.66)}
+.scene-podarok .is-told .podarok-btns{opacity:1;transform:none}
+.scene-podarok .podarok-badge{min-height:44px;margin-bottom:10px;padding:5px 18px 5px 10px;opacity:0;transition:opacity .4s,transform .3s var(--back);box-shadow:0 0 0 3px var(--gold),0 0 30px rgba(255,206,105,.5)}
+.scene-podarok .podarok-badge img{width:28px;height:auto}
+.scene-podarok .podarok-badge:hover{transform:scale(1.04)}
+.scene-podarok .is-told .podarok-badge{opacity:1}
+.scene-podarok .is-told .podarok-stage{--b:min(60cqw,28cqh);--bx:39cqw}
+.scene-podarok .is-told .podarok-lid{--rest:translate(18.4em,11.4em) rotate(13deg) scale(.92)}
+
+/* ещё рано: коробка закрыта, внизу занятия */
+.scene-podarok .podarok--locked{height:auto;min-height:calc(100dvh - var(--bar));display:grid;grid-template-rows:auto minmax(190px,1fr) auto;overflow:clip}
+.scene-podarok .podarok--locked .podarok-head,.scene-podarok .podarok--locked .podarok-stage{position:relative;inset:auto}
+.scene-podarok .podarok--locked .podarok-stage{--sw:min(120cqw,900px);--sy:calc(var(--sw)*-.09);--b:min(56cqw,calc((100cqh - var(--sw)*.06)*.86),300px)}
+.scene-podarok .podarok--locked .podarok-hint{bottom:3px;font-size:15px;padding:8px 18px}
+.scene-podarok .podarok--locked .podarok-shelf>img:first-child{-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}
+.scene-podarok .podarok-tasks{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:12px clamp(8px,3vw,20px);max-width:460px;margin:0 auto;padding:14px 10px calc(16px + env(safe-area-inset-bottom))}
+.scene-podarok .podarok-tasks[data-n="5"],.scene-podarok .podarok-tasks[data-n="6"]{max-width:350px}
+.scene-podarok .podarok-tasks[data-n="5"] .podarok-task,.scene-podarok .podarok-tasks[data-n="6"] .podarok-task{width:calc(33.3% - 16px)}
+.scene-podarok .podarok-task{display:grid;justify-items:center;gap:6px;width:calc(25% - 15px);min-width:74px;font:400 18px/1.1 var(--display);white-space:nowrap;border-radius:20px}
+.scene-podarok .podarok-ic{width:clamp(62px,17.5vw,84px);aspect-ratio:1;overflow:hidden;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 28%,#1e6547,#0e3b2a 72%);box-shadow:inset 0 0 0 5px #11402e,inset 0 0 0 6.5px rgba(226,178,90,.75),0 14px 26px -8px rgba(0,0,0,.65);transition:transform .35s var(--back),box-shadow .3s}
+.scene-podarok .podarok-ic img{width:62%;height:64%;object-fit:contain;filter:drop-shadow(0 5px 5px rgba(0,0,0,.4));transition:transform .4s var(--back)}
+.scene-podarok .podarok-task:hover .podarok-ic{transform:translateY(-4px);box-shadow:inset 0 0 0 5px #155039,inset 0 0 0 7.5px var(--gold-hi),0 20px 30px -8px rgba(0,0,0,.65)}
+.scene-podarok .podarok-task:hover img{transform:scale(1.12) rotate(-5deg)}
+.scene-podarok .podarok-task:active .podarok-ic{transform:scale(.94)}
+
+/* поздравление Хранителя */
+.scene-podarok .finish .podarok-garland{height:46px;margin:0 -18px 6px}
+.scene-podarok .finish .podarok-garland path{stroke:#1d4a38}
+.scene-podarok .finish .podarok-bulb{box-shadow:0 0 10px 1px var(--c),0 2px 4px rgba(120,70,10,.4)}
+.scene-podarok .finish .podarok-bulb::before{background:#1d4a38}
+
+@media (max-width:374px){.scene-podarok .podarok-btns .btn{padding:12px 12px;font-size:15px}}
+
+/* широкий экран и телефон на боку: коробка уезжает влево, свиток справа */
+@media (min-aspect-ratio:1/1){
+  .scene-podarok .podarok--open .podarok-stage{--sw:min(88cqw,170cqh);--sy:calc(4cqh - 6px);--b:min(30cqw,43cqh)}
+  .scene-podarok .podarok--open.is-told .podarok-stage{--b:min(26cqw,41cqh);--bx:calc(50cqw - var(--sw)*.275)}
+  .scene-podarok .podarok-head h2{font-size:clamp(30px,9.4vh,76px)}
+  .scene-podarok .podarok-head p{font-size:clamp(15px,2.5vh,20px);margin-top:4px}
+  .scene-podarok .podarok-garland{height:clamp(34px,9vh,70px)}
+  .scene-podarok .podarok--open .podarok-hint{bottom:calc(4cqh + 4cqw)}
+  .scene-podarok .podarok--open .podarok-d1{display:block;left:5em;bottom:17.4em;width:12em}
+  .scene-podarok .podarok--open .podarok-d2{left:16.4em;bottom:14.6em;width:5.2em;transition:opacity .4s}
+  .scene-podarok .podarok--open .podarok-d3,.scene-podarok .podarok--open .podarok-d4,.scene-podarok .podarok--open .podarok-d5{transition:opacity .4s}
+  /* на снег встают кнопки: фигуры под ними уходят, чтобы кнопка не легла Снеговику на лицо */
+  .scene-podarok .podarok--open.is-told .podarok-d2,.scene-podarok .podarok--open.is-told .podarok-d3,.scene-podarok .podarok--open.is-told .podarok-d4{opacity:0}
+  .scene-podarok .podarok--open .podarok-d3{display:block;left:66em;bottom:16em;width:7.4em}
+  .scene-podarok .podarok--open .podarok-d4{display:block;left:84em;bottom:15.6em;width:9em}
+  .scene-podarok .podarok--open .podarok-d5{left:74.5em;bottom:14.8em;width:6.4em}
+  .scene-podarok .podarok--open .podarok-d6{left:63.6em;bottom:13.8em;width:3em}
+  .scene-podarok .podarok-told{left:48%;right:clamp(12px,3vw,90px);justify-content:center;padding:10px 0 min(20vh,200px)}
+  .scene-podarok .podarok-scroll{width:min(100%,620px);transform:translate(-26cqw,20cqh) scale(.3)}
+  .scene-podarok .podarok-text{padding:clamp(16px,4.4vh,40px) clamp(18px,3vw,48px) clamp(14px,3.6vh,32px)}
+  .scene-podarok .podarok-text p{font-size:clamp(16px,3.4vh,27px)}
+  .scene-podarok .podarok-btns{margin-top:clamp(10px,3vh,28px);width:100%}
+  .scene-podarok .podarok-btns .btn{min-width:0;flex:0 1 auto;padding:12px 22px}
+  .scene-podarok .podarok-a1{left:21%;top:52%;width:clamp(30px,4vw,58px)}
+  .scene-podarok .podarok-a2{left:30%;top:88%;width:clamp(16px,2vw,30px)}
+  .scene-podarok .podarok-a3{right:20%;top:64%;width:clamp(28px,3.7vw,54px)}
+  .scene-podarok .podarok-a4{right:29%;top:104%;width:clamp(14px,1.8vw,26px)}
+
+  .scene-podarok .podarok--locked{grid-template-columns:1.05fr 1fr;grid-template-rows:auto auto minmax(0,1fr);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,48px);height:max(calc(100dvh - var(--bar)),300px)}
+  .scene-podarok .podarok--locked .podarok-stage{grid-row:1/4;grid-column:1;--sw:min(104cqw,760px);--sy:10cqh;--b:min(52cqw,52cqh)}
+  .scene-podarok .podarok--locked .podarok-shelf>img:first-child{-webkit-mask:none;mask:none}
+  .scene-podarok .podarok--locked .podarok-hint{bottom:calc(10cqh + 6cqw)}
+  .scene-podarok .podarok--locked .podarok-head{grid-column:2;padding-top:clamp(4px,6vh,70px)}
+  .scene-podarok .podarok--locked .podarok-tasks{grid-column:2;align-content:start;max-width:560px;padding-top:clamp(8px,4vh,40px);gap:clamp(8px,2.6vh,26px) clamp(10px,2vw,30px)}
+  .scene-podarok .podarok-tasks[data-n="5"],.scene-podarok .podarok-tasks[data-n="6"]{max-width:clamp(330px,36vw,500px)}
+  .scene-podarok .podarok-tasks[data-n] .podarok-task{width:auto}
+  .scene-podarok .podarok-ic{width:clamp(56px,14vh,108px)}
+  .scene-podarok .podarok-task{width:auto;min-width:clamp(74px,8vw,112px);font-size:clamp(17px,2.7vh,21px)}
+}
+@media (max-height:480px) and (orientation:landscape){
+  .scene-podarok .podarok-told{padding-bottom:12px}
+  .scene-podarok .podarok--open .podarok-stage{--sw:88cqw;--sy:-54px;--b:43cqh}
+  .scene-podarok .podarok--open.is-told .podarok-stage{--b:51cqh;--bx:22.5cqw}
+  .scene-podarok .podarok--open.is-told .podarok-d5{opacity:0}
+  .scene-podarok .podarok--open .podarok-hint{bottom:10px;font-size:15px;padding:8px 18px}
+  .scene-podarok .podarok-btns{gap:8px}
+  .scene-podarok .podarok-btns .btn{min-height:44px;padding:8px 14px;font-size:15px}
+  .scene-podarok .podarok-badge{display:none}
+  .scene-podarok .podarok-sign{margin-top:6px;font-size:13px}
+  .scene-podarok .finish-wrap{padding:10px 16px}
+  .scene-podarok .finish{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-content:center;width:min(640px,100%);padding:18px 26px;text-align:left}
+  .scene-podarok .finish>*{grid-column:2}
+  .scene-podarok .finish-art{grid-column:1;grid-row:1/7;align-self:center;height:200px;margin:0}
+  .scene-podarok .finish-title{font-size:27px}
+  .scene-podarok .finish-text{margin:2px 0 0;font-size:15px;line-height:1.4}
+  .scene-podarok .finish .btn-row{margin-top:12px;justify-content:flex-start;flex-wrap:nowrap;gap:8px}
+  .scene-podarok .finish .btn{min-height:46px;padding:10px 18px;font-size:15px}
+}
+
+/* спокойный режим и слабое устройство */
+.calm .scene-podarok .podarok *,.calm .scene-podarok .podarok *::before,.calm .scene-podarok .podarok-bulb{animation:none!important}
+.calm .scene-podarok .podarok-place,.calm .scene-podarok .podarok-scroll,.calm .scene-podarok .podarok-btns,.calm .scene-podarok .podarok-lid{transition:none!important}
+.lite .scene-podarok .podarok-shelf img{filter:none!important}
+.lite .scene-podarok .podarok-rays canvas{animation:none}
+
+@media (max-height:700px) and (max-aspect-ratio:1/1){
+  .scene-podarok .podarok-badge{display:none}
+  .scene-podarok .podarok-text{padding:15px 14px 13px}.scene-podarok .podarok-sign{margin-top:7px;font-size:13px}
+  .scene-podarok .podarok-text p{font-size:17px;line-height:1.28}
+  .scene-podarok .podarok--locked .podarok-garland{height:50px}.scene-podarok .podarok--locked .podarok-head h2{font-size:36px}}
+@media (max-height:480px) and (orientation:landscape){
+  .scene-podarok .podarok--locked .podarok-head h2{white-space:nowrap;font-size:clamp(24px,3.7vw,32px)}
+  .scene-podarok .podarok--locked .podarok-head p{font-size:15px}
+  .scene-podarok .podarok--locked .podarok-tasks{padding-bottom:8px;gap:7px 10px}
+  .scene-podarok .podarok--locked .podarok-task{gap:3px}
+}
+@media (max-height:600px) and (max-aspect-ratio:1/1){
+  .scene-podarok .podarok-told{padding-top:8px}
+  .scene-podarok .podarok-scroll{width:calc(100% + 8px)}
+  .scene-podarok .podarok-text{padding:12px 6px 10px}.scene-podarok .podarok-text p{font-size:15px}.scene-podarok .podarok-sign{margin-top:5px}
+  .scene-podarok .podarok--open.is-told .podarok-stage{--b:23cqh}
+}
+@media (max-height:380px) and (orientation:landscape){
+  .scene-podarok .podarok-text{padding:11px 16px 9px}.scene-podarok .podarok-rod{height:12px}.scene-podarok .podarok-rod::before,.scene-podarok .podarok-rod::after{height:18px}
+  .scene-podarok .podarok-told{padding-top:6px;padding-bottom:8px}
+}

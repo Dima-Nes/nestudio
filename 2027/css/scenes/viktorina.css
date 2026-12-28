@@ -1,0 +1,181 @@
+/* «Правда или выдумка?»: комната Лошади, гирлянда шаров, стопка листов */
+.scene-viktorina{--h:calc(100vh - var(--bar));--h:calc(100dvh - var(--bar));--paper:#f8edd6;--ink-wood:#6d4122;height:var(--h);min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+
+/* картинка: внутренний блок всегда 4:3, поэтому огоньки и реплики стоят на своих местах */
+.scene-viktorina .viktorina-room{position:relative;flex:none;width:100%;height:clamp(126px,calc(100dvh - 484px),75vw);overflow:hidden;background:var(--deep)}
+.scene-viktorina .viktorina-pic{position:absolute;left:0;width:100vw;aspect-ratio:4/3;top:calc((clamp(126px,calc(100dvh - 484px),75vw) - 75vw)*.34)}
+.scene-viktorina .viktorina-pic>img{width:100%;height:100%;max-width:none}
+.scene-viktorina .viktorina-room::after{content:"";position:absolute;inset:auto 0 0;height:70px;background:linear-gradient(rgba(12,51,36,0),rgba(12,51,36,.85))}
+.scene-viktorina .viktorina-lights i{position:absolute;width:9%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,226,150,.85) 0,rgba(255,196,92,.35) 28%,rgba(255,190,80,0) 68%);animation:viktorina-glow 3.4s ease-in-out infinite;pointer-events:none}
+@keyframes viktorina-glow{0%,100%{opacity:.25}45%{opacity:.95}60%{opacity:.7}}
+
+/* реплики Лошади и Козы */
+.scene-viktorina .viktorina-bubble{position:absolute;left:53%;top:21%;z-index:2;padding:7px 15px 8px;border-radius:18px;background:var(--cream);color:var(--ink);font:600 clamp(16px,2.3vw,24px)/1.2 var(--serif);white-space:nowrap;box-shadow:0 8px 20px -6px rgba(0,0,0,.55);opacity:0;translate:-50% 0;transform:scale(.4);transition:transform .2s,opacity .2s;pointer-events:none}
+.scene-viktorina .viktorina-bubble::after{content:"";position:absolute;top:calc(100% - 7px);width:16px;height:16px;background:inherit;clip-path:polygon(0 0,100% 0,100% 100%)}
+.scene-viktorina .viktorina-bubble.is-horse{transform-origin:10% 120%}
+.scene-viktorina .viktorina-bubble.is-horse::after{left:16px;clip-path:polygon(0 0,100% 0,0 100%)}
+.scene-viktorina .viktorina-bubble.is-goat{transform-origin:90% 120%}
+.scene-viktorina .viktorina-bubble.is-goat::after{right:16px}
+.scene-viktorina .viktorina-bubble.is-on{opacity:1;transform:none;transition:transform .42s var(--back),opacity .15s}
+
+/* гирлянда: сколько прошли и что угадали */
+.scene-viktorina .viktorina-beads{position:absolute;z-index:3;left:0;right:0;top:0;height:26px;pointer-events:none}
+.scene-viktorina .viktorina-beads svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.scene-viktorina .viktorina-beads path{fill:none;stroke:#0a2018;stroke-width:2.5}
+.scene-viktorina .viktorina-bead{position:absolute;width:26px;margin:-3px 0 0 -13px;transform-origin:50% 0;transition:width .3s var(--back),margin .3s var(--back)}
+.scene-viktorina .viktorina-bead img{width:100%;height:auto;filter:brightness(.72) drop-shadow(0 3px 3px rgba(0,0,0,.4));transition:filter .3s}
+.scene-viktorina .viktorina-bead.is-now{width:34px;margin-left:-17px;animation:viktorina-swing 2.6s ease-in-out infinite}
+.scene-viktorina .viktorina-bead.is-now img{filter:brightness(1.04) drop-shadow(0 0 9px rgba(255,214,130,.85))}
+.scene-viktorina .viktorina-bead.is-ok img{filter:brightness(1.08) drop-shadow(0 0 8px rgba(255,205,105,.75))}
+.scene-viktorina .viktorina-bead.is-no img{filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
+.scene-viktorina .viktorina-bead.is-ok,.scene-viktorina .viktorina-bead.is-no{animation:viktorina-pop .5s var(--back)}
+@keyframes viktorina-swing{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes viktorina-pop{0%{transform:scale(.2)}}
+
+/* стопка */
+.scene-viktorina .viktorina-stack{position:relative;z-index:4;flex:1 1 0;min-height:0;width:min(100% - 40px,540px);max-height:520px;margin-top:-26px;container-type:size;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.scene-viktorina .viktorina-stack.is-held{cursor:grabbing}
+.scene-viktorina .viktorina-sheet{position:absolute;inset:0;font-size:15px;font-size:clamp(14px,min(4.95cqw,4.2cqh),27px);color:var(--ink);will-change:transform;backface-visibility:hidden}
+.scene-viktorina .viktorina-shade{position:absolute;inset:0;filter:drop-shadow(0 1px 1px rgba(60,30,5,.5)) drop-shadow(0 12px 14px rgba(0,0,0,.34))}
+.scene-viktorina .viktorina-paper{position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 15px 14%,#2b1c10 0 3px,rgba(120,80,35,.35) 3.6px,transparent 5px),
+    radial-gradient(circle at 15px 50%,#2b1c10 0 3px,rgba(120,80,35,.35) 3.6px,transparent 5px),
+    radial-gradient(circle at 15px 86%,#2b1c10 0 3px,rgba(120,80,35,.35) 3.6px,transparent 5px),
+    linear-gradient(90deg,rgba(130,85,35,.42),rgba(150,100,45,.13) 22px,rgba(255,255,255,0) 44px),
+    var(--grain,none) 0 0/256px 256px,
+    radial-gradient(130% 110% at 45% 35%,#fdf6e6 0,var(--paper) 55%,#e9d3a6 100%);
+  box-shadow:inset 0 0 34px rgba(160,105,40,.3)}
+.scene-viktorina .viktorina-paper::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(96,58,18,.2),rgba(96,58,18,.34));opacity:0;transition:opacity .35s}
+.scene-viktorina .viktorina-sheet[style*="z-index: 9"] .viktorina-paper::after{opacity:.55}
+.scene-viktorina .viktorina-sheet[style*="z-index: 8"] .viktorina-paper::after,.scene-viktorina .viktorina-sheet[style*="z-index: 7"] .viktorina-paper::after{opacity:1}
+.scene-viktorina .is-turned .viktorina-paper{transform:scaleX(-1)}
+
+/* содержимое листа */
+.scene-viktorina .viktorina-body{--fs:calc(1em*var(--fit,1));position:absolute;inset:0;padding:1.75em 1.5em 1.3em 2.35em}
+.scene-viktorina .is-turned .viktorina-body{padding:1.6em 2.35em 1.3em 1.5em}
+.scene-viktorina .viktorina-say{font:600 calc(var(--fs)*1.8)/1.18 var(--serif);letter-spacing:-.005em;text-wrap:balance}
+.scene-viktorina .viktorina-art{position:absolute;right:.7em;bottom:.6em;width:50%;height:46%;width:50cqw;height:min(48cqh,48cqw);display:flex;align-items:flex-end;justify-content:flex-end;pointer-events:none}
+.scene-viktorina .viktorina-art img{max-width:100%;max-height:100%;width:auto;height:auto;rotate:3deg;filter:drop-shadow(0 8px 8px rgba(80,45,10,.38))}
+.scene-viktorina .viktorina-foot{position:absolute;left:2.35em;bottom:1.35em;width:38%;width:36cqw}
+.scene-viktorina .viktorina-note{font:italic 500 calc(var(--fs)*1.06)/1.3 var(--serif);color:var(--ink-wood)}
+.scene-viktorina .viktorina-num{margin-top:.35em;font-size:max(13px,.82em);color:#6a5536}
+.scene-viktorina .viktorina-why{margin-top:.65em;font-size:var(--fs);line-height:1.5;color:#2c4636;text-wrap:wrap}
+.scene-viktorina .is-back .viktorina-art{right:auto;left:1.3em;bottom:1.1em;width:40cqw;height:min(35cqh,40cqw);align-items:flex-end;justify-content:flex-start}
+.scene-viktorina .is-back .viktorina-art img{rotate:-2deg}
+.scene-viktorina .viktorina-seal{position:absolute;right:1.6em;bottom:.3em;width:36%;width:min(36cqw,38cqh);opacity:0;filter:drop-shadow(0 5px 5px rgba(50,20,0,.42));will-change:transform}
+.scene-viktorina .viktorina-seal svg{display:block;width:100%;height:auto;overflow:visible}
+.scene-viktorina .viktorina-seal text{font-family:var(--display);text-anchor:middle}
+.scene-viktorina .viktorina-seal.is-in{opacity:1;rotate:-9deg;animation:viktorina-slam .3s cubic-bezier(.5,0,.9,.6)}
+@keyframes viktorina-slam{0%{opacity:0;transform:scale(2.5) rotate(26deg)}35%{opacity:1}100%{transform:none}}
+
+/* титул */
+.scene-viktorina .is-title{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:calc(var(--fs)*1)}
+.scene-viktorina .viktorina-title{font:400 calc(var(--fs)*3.05)/1 var(--display);text-wrap:balance}
+.scene-viktorina .viktorina-lead{font-size:calc(var(--fs)*1.08);line-height:1.45;max-width:26em}
+.scene-viktorina .viktorina-how{display:flex;gap:1.6em;align-items:center;color:var(--ink-wood)}
+.scene-viktorina .viktorina-how span{display:flex;align-items:center;gap:.5em;font-size:calc(var(--fs)*1.22)}
+.scene-viktorina .viktorina-how b{font:600 1em/1 var(--serif)}
+.scene-viktorina .viktorina-how svg{width:1.7em;height:1.2em}
+.scene-viktorina .viktorina-hint{font-size:max(13px,calc(var(--fs)*.88));line-height:1.4;color:#6a5536;max-width:24em}
+
+/* грамота */
+.scene-viktorina .is-final{padding-top:1.6em}
+.scene-viktorina .is-final .viktorina-say{font:400 calc(var(--fs)*2.35)/1.02 var(--display)}
+.scene-viktorina .viktorina-record{margin-top:.5em;font:italic 500 calc(var(--fs)*1.02)/1.3 var(--serif);color:var(--ink-wood)}
+.scene-viktorina .viktorina-seal--big{right:auto;left:1.7em;bottom:.7em;width:min(40cqw,42cqh)}
+.scene-viktorina .is-final .viktorina-art{right:1em;height:min(45cqh,58cqw)}
+.scene-viktorina .is-final .viktorina-art img{rotate:none}
+
+/* чернильный штамп, проступает под рукой */
+.scene-viktorina .viktorina-ink{position:absolute;left:50%;top:44%;padding:.12em .42em .2em;border:.1em solid currentColor;border-radius:.24em;outline:.035em solid currentColor;outline-offset:.07em;color:var(--ink-wood);background:rgba(250,240,218,.8);font:800 min(14.5cqw,4.4em)/1.1 var(--serif);white-space:nowrap;opacity:0;pointer-events:none;will-change:opacity}
+.scene-viktorina .viktorina-ink--yes{translate:-50% -50%;rotate:-11deg}
+.scene-viktorina .viktorina-ink--no{translate:-50% -50%;rotate:9deg}
+
+/* кнопки */
+.scene-viktorina .viktorina-acts{position:relative;z-index:6;flex:none;width:min(100% - 32px,540px);height:66px;margin:22px 0 calc(16px + env(safe-area-inset-bottom))}
+.scene-viktorina .viktorina-choice,.scene-viktorina .viktorina-last{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:100%}
+.scene-viktorina .viktorina-choice:focus,.scene-viktorina .viktorina-acts:not([data-keys]) :focus-visible{outline:none}
+.scene-viktorina .viktorina-choice{transition:opacity .2s}
+.scene-viktorina .viktorina-choice.is-off{opacity:.35;pointer-events:none}
+.scene-viktorina .viktorina-key{--k:0;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2.6vw,14px);border-radius:18px;background:var(--cream);color:var(--ink);font:600 clamp(19px,5.4vw,23px)/1 var(--serif);box-shadow:inset 0 -3px 0 rgba(140,100,50,.22),inset 0 0 0 4px var(--cream),inset 0 0 0 5.5px rgba(201,138,90,.55),0 12px 24px -10px rgba(0,0,0,.6);transform:scale(calc(1 + var(--k)*.07));transition:background-color .2s,box-shadow .2s}
+.scene-viktorina .viktorina-key svg{width:26px;height:19px;color:var(--terra);transition:transform .3s var(--ease)}
+.scene-viktorina .viktorina-key svg,.scene-viktorina .viktorina-how svg{flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.scene-viktorina .viktorina-key--no svg,.scene-viktorina .viktorina-how span:first-child svg{scale:-1 1}
+@media (hover:hover){.scene-viktorina .viktorina-key:hover{background:#fff}.scene-viktorina .viktorina-key--no:hover svg,.scene-viktorina .viktorina-key--yes:hover svg{transform:translateX(5px)}}
+.scene-viktorina .viktorina-key:active{transform:translateY(2px) scale(.98)}
+.scene-viktorina .viktorina-next{width:100%;height:62px;font-size:20px}
+.scene-viktorina .viktorina-last .btn{height:62px;padding-inline:12px;font-size:18px}
+.scene-viktorina .viktorina-choice:not(.is-off),.scene-viktorina .viktorina-next,.scene-viktorina .viktorina-last{animation:viktorina-rise .4s var(--ease)}
+@keyframes viktorina-rise{from{opacity:0;transform:translateY(12px)}}
+
+/* невысокий телефон: реплика ниже гирлянды */
+@media (max-height:740px) and (max-aspect-ratio:1/1){.scene-viktorina .viktorina-bubble{top:37%}}
+@media (max-height:600px) and (max-aspect-ratio:1/1){.scene-viktorina .viktorina-bubble{top:36%;font-size:15px;padding:4px 12px 5px}}
+
+/* планшет стоя: листу больше места */
+@media (min-width:700px){
+  .scene-viktorina .viktorina-room{height:clamp(126px,calc(100dvh - 640px),75vw)}
+  .scene-viktorina .viktorina-pic{top:calc((clamp(126px,calc(100dvh - 640px),75vw) - 75vw)*.34)}
+  .scene-viktorina .viktorina-beads{height:44px}
+  .scene-viktorina .viktorina-bead{width:38px;margin-left:-19px}
+  .scene-viktorina .viktorina-bead.is-now{width:48px;margin-left:-24px}
+}
+
+/* компьютер и телефон лёжа: комната слева, книга справа */
+@media (min-aspect-ratio:23/20){
+  .scene-viktorina{--pw:min(calc(var(--h)*1.148),59vw);display:grid;grid-template-columns:var(--pw) 1fr;grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr);justify-items:center}
+  .scene-viktorina .viktorina-room{grid-area:1/1/-1/2;width:var(--pw);height:var(--h);box-shadow:14px 0 40px -10px rgba(0,0,0,.6);z-index:1}
+  .scene-viktorina .viktorina-room::after{display:none}
+  .scene-viktorina .viktorina-pic{width:auto;height:100%;top:0;left:auto;right:calc((var(--h)*1.3333 - var(--pw))*-.28)}
+  .scene-viktorina .viktorina-bubble{font-size:clamp(15px,3vh,28px)}
+  .scene-viktorina .viktorina-beads{position:relative;grid-area:2/2;width:100%;height:54px;margin-bottom:34px;align-self:end}
+  .scene-viktorina .viktorina-beads path{stroke:#061710}
+  .scene-viktorina .viktorina-bead{width:clamp(38px,2.9vw,56px);margin-left:calc(clamp(38px,2.9vw,56px)*-.5)}
+  .scene-viktorina .viktorina-bead.is-now{width:clamp(48px,3.7vw,70px);margin-left:calc(clamp(48px,3.7vw,70px)*-.5)}
+  .scene-viktorina .viktorina-stack{grid-area:3/2;width:min(100% - 72px,680px);height:min(calc(var(--h) - 250px),650px);max-height:none;margin:0}
+  .scene-viktorina .viktorina-acts{grid-area:4/2;width:min(100% - 72px,680px);height:clamp(66px,9.4vh,84px);margin:30px 0 0}
+  .scene-viktorina .viktorina-key{font-size:clamp(20px,1.75vw,27px)}
+  .scene-viktorina .viktorina-next,.scene-viktorina .viktorina-last .btn{height:100%;font-size:clamp(18px,1.4vw,23px)}
+}
+/* окно почти квадратное: картинка целиком, висит на стене */
+@media (min-aspect-ratio:23/20) and (max-aspect-ratio:29/20){
+  .scene-viktorina .viktorina-room{height:calc(var(--pw)*.75);align-self:center;border-radius:0 26px 26px 0}
+  .scene-viktorina{--pw:52vw}
+  .scene-viktorina .viktorina-pic{width:100%;height:auto;right:0}
+}
+/* телефон лёжа */
+@media (min-aspect-ratio:23/20) and (max-height:520px){
+  .scene-viktorina{--pw:min(calc(var(--h)*1.148),44vw)}
+  .scene-viktorina .viktorina-beads{position:absolute;grid-area:auto;left:0;right:auto;width:var(--pw);height:24px;margin:0}
+  .scene-viktorina .viktorina-bead{width:26px;margin-left:-13px}
+  .scene-viktorina .viktorina-bead.is-now{width:33px;margin-left:-16px}
+  .scene-viktorina .viktorina-stack{width:min(100% - 36px,560px);height:calc(var(--h) - 94px)}
+  .scene-viktorina .viktorina-acts{width:min(100% - 36px,560px);height:52px;margin-top:14px}
+  .scene-viktorina .viktorina-key{border-radius:15px;font-size:19px}
+  .scene-viktorina .viktorina-next,.scene-viktorina .viktorina-last .btn{height:50px;min-height:50px;font-size:17px}
+}
+/* широкий низкий лист: рисунок и печать сбоку */
+@container (min-aspect-ratio:7/5){
+  .scene-viktorina .viktorina-sheet{font-size:clamp(14px,min(3.9cqw,7cqh),21px)}
+  .scene-viktorina .viktorina-body{padding:1.2em 1.2em .9em 2em}
+  .scene-viktorina .is-turned .viktorina-body{padding:1em 1.9em .8em 1.1em}
+  .scene-viktorina .viktorina-say{padding-right:27cqw;font-size:calc(var(--fs)*1.5)}
+  .scene-viktorina .viktorina-art{width:27cqw;height:74cqh}
+  .scene-viktorina .viktorina-foot{width:62cqw;left:2em;bottom:.9em}
+  .scene-viktorina .viktorina-why{padding-right:24cqw;margin-top:.35em;line-height:1.42}
+  .scene-viktorina .is-turned .viktorina-say{padding-right:0;font-size:calc(var(--fs)*1.4)}
+  .scene-viktorina .is-back .viktorina-art{display:none}
+  .scene-viktorina .viktorina-seal{width:min(25cqw,54cqh);right:1.2em;bottom:.4em}
+  .scene-viktorina .is-title{gap:calc(var(--fs)*.55)}
+  .scene-viktorina .viktorina-title{font-size:calc(var(--fs)*2.3)}
+  .scene-viktorina .is-final .viktorina-say{font-size:calc(var(--fs)*1.9);padding-right:36cqw}
+  .scene-viktorina .is-final .viktorina-why,.scene-viktorina .is-final .viktorina-record{padding-right:42cqw}
+  .scene-viktorina .viktorina-seal--big{left:auto;right:21cqw;bottom:.6em;width:min(23cqw,50cqh)}
+  .scene-viktorina .is-final .viktorina-art{width:22cqw;height:86cqh}
+}
+
+.calm .scene-viktorina *,.calm .scene-viktorina *::before,.calm .scene-viktorina *::after{animation:none!important;transition:none!important}
+.calm .scene-viktorina .viktorina-lights i{opacity:.55}
+.lite .scene-viktorina .viktorina-lights i{animation:none;opacity:.55}
+.lite .scene-viktorina .viktorina-shade,.lite .scene-viktorina .viktorina-seal,.lite .scene-viktorina .viktorina-bead img,.lite .scene-viktorina .viktorina-art img{filter:none!important}

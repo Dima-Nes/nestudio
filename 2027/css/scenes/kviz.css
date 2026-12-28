@@ -1,0 +1,280 @@
+/* Квиз «Кто вы в новогоднем городке?» */
+.scene-kviz .kviz{position:relative;min-height:calc(100vh - var(--bar));min-height:calc(100dvh - var(--bar));overflow:hidden}
+.scene-kviz .kviz-snow{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.scene-kviz .kviz-fly{position:absolute;inset:0;z-index:20;overflow:hidden;pointer-events:none}
+.scene-kviz .kviz-item{position:absolute;left:0;top:0;max-width:none;object-fit:contain;filter:drop-shadow(0 10px 8px rgba(3,18,12,.4));will-change:transform}
+.scene-kviz .kviz-puff{position:absolute;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#dfe9ea)}
+
+/* ---------- вопрос: телефон ---------- */
+.scene-kviz .kviz-play{position:relative;display:flex;flex-direction:column;height:calc(100vh - var(--bar));height:calc(100dvh - var(--bar));min-height:430px;transition:opacity .25s,transform .4s var(--ease)}
+.scene-kviz .kviz-play.is-gone{position:absolute;inset:0;opacity:0;transform:scale(1.04);pointer-events:none}
+.scene-kviz .kviz-art{position:relative;order:0;flex:1 1 0;min-height:88px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.scene-kviz .kviz-frame{position:absolute;inset:0;overflow:hidden;-webkit-mask:linear-gradient(#000 calc(100% - 46px),transparent);mask:linear-gradient(#000 calc(100% - 46px),transparent)}
+.scene-kviz .kviz-pic{--warm:0;position:absolute;pointer-events:none}
+.scene-kviz .kviz-pic>*{position:absolute}
+.scene-kviz .kviz-still{position:absolute;max-width:none;pointer-events:none}
+.scene-kviz .kviz-live{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.scene-kviz .kviz-panel{position:relative;z-index:3;order:1;flex:none;display:grid;grid-template:"top balls" auto "q q" auto "a a" auto/auto 1fr;align-items:center;gap:8px 12px;padding:0 max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));margin-top:-20px}
+.scene-kviz .kviz-top{grid-area:top;display:flex;align-items:center;gap:6px}
+.scene-kviz .kviz-num{white-space:nowrap}
+.scene-kviz .kviz-back{display:grid;place-items:center;width:44px;height:44px;margin-left:-8px;border-radius:50%;color:var(--cream);transition:background-color .2s,color .2s,width .35s var(--ease),opacity .2s,margin .35s var(--ease)}
+.scene-kviz .kviz-back:hover{background:rgba(251,243,228,.12);color:var(--gold-hi)}
+.scene-kviz .kviz-back:active{transform:translateX(-3px)}
+.scene-kviz .kviz-back.is-off{width:0;margin-left:-6px;opacity:0;pointer-events:none}
+.scene-kviz .kviz-back svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* гирлянда из шаров */
+.scene-kviz .kviz-balls{grid-area:balls;justify-self:end;--sh:16px;position:relative;width:min(100%,176px);height:50px}
+.scene-kviz .kviz-balls svg{position:absolute;left:0;top:0;width:100%;height:var(--sh);overflow:visible}
+.scene-kviz .kviz-balls path{fill:none;stroke:rgba(226,178,90,.55);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.scene-kviz .kviz-ball{position:absolute;top:calc(var(--y)*var(--sh));width:26px;height:34px;margin:-1px 0 0 -13px;transform-origin:50% 1px}
+.scene-kviz .kviz-ball img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .35s,transform .5s var(--back),filter .35s}
+.scene-kviz .kviz-ball img:first-child{opacity:.42;filter:saturate(.5) brightness(.8)}
+.scene-kviz .kviz-ball img:last-child{opacity:0;transform:scale(.6)}
+.scene-kviz .kviz-ball.is-lit img:first-child{opacity:0}
+.scene-kviz .kviz-ball.is-lit img:last-child{opacity:1;transform:none;filter:drop-shadow(0 0 7px rgba(240,150,90,.75))}
+.scene-kviz .kviz-ball.is-now img:first-child{opacity:1;filter:drop-shadow(0 0 8px rgba(246,223,166,.7))}
+.scene-kviz .kviz-ball.is-now{animation:kviz-swing 3.4s ease-in-out infinite}
+.scene-kviz .kviz-ball.is-swing{animation:kviz-ring 1.3s var(--ease)}
+@keyframes kviz-swing{0%,100%{rotate:-7deg}50%{rotate:7deg}}
+@keyframes kviz-ring{0%{rotate:0deg}15%{rotate:26deg}35%{rotate:-20deg}55%{rotate:13deg}75%{rotate:-7deg}100%{rotate:0deg}}
+
+.scene-kviz .kviz-q{grid-area:q;display:flex;flex-direction:column;justify-content:center;min-height:2.3em;font:600 clamp(23px,6.9vw,40px)/1.15 var(--serif);color:var(--cream);outline:none;text-shadow:0 2px 10px rgba(4,22,15,.5)}
+.scene-kviz .kviz-q span{text-wrap:balance}
+
+/* ответы */
+.scene-kviz .kviz-answers{grid-area:a;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scene-kviz .kviz-a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,.9vh,10px);height:clamp(92px,17.4vh,190px);padding:8px 10px;border-radius:20px;background:var(--cream);color:var(--ink);font-weight:600;font-size:clamp(15px,4.1vw,20px);line-height:1.18;text-align:center;
+  box-shadow:inset 0 0 0 4px var(--cream),inset 0 0 0 5px rgba(201,138,90,.42),inset 0 -5px 8px rgba(160,115,60,.16),0 12px 22px -10px rgba(3,18,12,.75);transition:transform .3s var(--back),background-color .22s,color .22s,opacity .3s,box-shadow .22s,filter .3s;-webkit-user-select:none;user-select:none}
+.scene-kviz .kviz-a-pic{flex:1 1 0;min-height:0;width:100%;display:block}
+.scene-kviz .kviz-a-pic img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 4px rgba(70,45,20,.28));transition:transform .45s var(--back)}
+.scene-kviz .kviz-a-text{text-wrap:balance}
+.scene-kviz .kviz-a-key{display:none}
+.scene-kviz .kviz-a:active{transform:scale(.965)}
+.scene-kviz .kviz-a:active .kviz-a-pic img{transform:scale(1.1) rotate(-5deg)}
+.scene-kviz .kviz-a[aria-pressed=true]{background:#c44e29;color:#fff;box-shadow:inset 0 0 0 4px #c44e29,inset 0 0 0 5px rgba(255,226,200,.5),inset 0 -6px 10px rgba(90,25,5,.25),0 14px 26px -10px rgba(3,18,12,.8)}
+.scene-kviz .kviz-a.is-rest{opacity:.5}
+.scene-kviz .kviz-a.is-sent{transform:scale(1.02)}
+.scene-kviz .kviz-a.is-sent .kviz-a-pic img{animation:kviz-regrow 1s var(--back)}
+@keyframes kviz-regrow{0%,62%{transform:scale(0)}100%{transform:none}}
+@media (hover:hover){
+  .scene-kviz .kviz-a:hover:not(.is-rest){transform:translateY(-3px)}
+  .scene-kviz .kviz-a:hover:not(.is-rest) .kviz-a-pic img{transform:scale(1.12) rotate(-6deg)}
+}
+/* смена вопроса */
+.scene-kviz .is-in .kviz-q span{animation:kviz-in .5s var(--ease) both}
+.scene-kviz .is-in .kviz-q span+span{animation-delay:.07s}
+.scene-kviz .is-in .kviz-a{animation:kviz-deal .55s var(--ease) both;animation-delay:calc(.06s + var(--i)*.055s)}
+@keyframes kviz-in{from{opacity:0;transform:translateX(calc(var(--dir,1)*34px))}}
+@keyframes kviz-deal{from{opacity:0;transform:translate(calc(var(--dir,1)*46px),14px) rotate(calc(var(--dir,1)*3deg))}}
+.scene-kviz .is-out .kviz-q,.scene-kviz .is-out .kviz-answers{opacity:0;transform:translateX(calc(var(--dir,1)*-30px));transition:opacity .16s,transform .17s ease-in}
+
+/* ---------- домик Козы ---------- */
+.scene-kviz .kviz-goat{position:absolute;z-index:1;border-radius:20px}
+.scene-kviz .kviz-say{position:absolute;z-index:4;width:max-content;padding:9px 13px;border-radius:17px;background:var(--cream);color:var(--ink);font-weight:600;font-size:15px;line-height:1.28;box-shadow:0 14px 26px -8px rgba(3,18,12,.75);opacity:0;visibility:hidden;transform:scale(.5);transform-origin:100% 40%;transition:opacity .18s,transform .18s,visibility .18s;pointer-events:none;text-wrap:balance}
+.scene-kviz .kviz-say::after{content:"";position:absolute;right:-9px;top:22px;width:22px;height:18px;background:inherit;clip-path:polygon(0 0,100% 62%,0 100%)}
+.scene-kviz .kviz-say.is-on{opacity:1;visibility:visible;transform:none;transition:opacity .15s,transform .42s var(--back)}
+.scene-kviz .is-full .kviz-say{transform-origin:0 100%;font-size:17px;padding:13px 19px;border-radius:22px}
+.scene-kviz .is-full .kviz-say::after{right:auto;left:14px;top:auto;bottom:-15px;width:26px;height:22px;clip-path:polygon(12% 0,100% 0,0 100%)}
+
+.scene-kviz .kviz-head-puppet{left:46.296%;top:43.556%;width:21.296%;height:14.222%;background:url(../../assets/img/sc_window.webp?v=202612281008) 58.8235% 50.777%/469.565% 703.125% no-repeat;transform-origin:54% 93%;animation:kviz-nod 5.2s ease-in-out infinite;
+  -webkit-mask:radial-gradient(27.8% 41% at 50.9% 56.2%,#000 80%,transparent),radial-gradient(14.8% 14.5% at 19.6% 41%,#000 78%,transparent),radial-gradient(12.500% 14.5% at 81.7% 36%,#000 78%,transparent),radial-gradient(11% 16% at 33.5% 19.5%,#000 76%,transparent),radial-gradient(6.8% 14.5% at 64.8% 15%,#000 76%,transparent);
+  mask:radial-gradient(27.8% 41% at 50.9% 56.2%,#000 80%,transparent),radial-gradient(14.8% 14.5% at 19.6% 41%,#000 78%,transparent),radial-gradient(12.500% 14.5% at 81.7% 36%,#000 78%,transparent),radial-gradient(11% 16% at 33.5% 19.5%,#000 76%,transparent),radial-gradient(6.8% 14.5% at 64.8% 15%,#000 76%,transparent)}
+@keyframes kviz-nod{0%,100%{transform:rotate(-.8deg)}40%{transform:rotate(1.1deg) translateY(.5%)}55%{transform:rotate(1.1deg)}75%{transform:rotate(-.9deg) translateY(.8%)}}
+.scene-kviz .kviz-head-puppet.is-glad{animation:kviz-glad .9s var(--ease)}
+@keyframes kviz-glad{0%,100%{transform:none}20%{transform:translateY(-2.4%) rotate(-1.8deg)}45%{transform:translateY(1%) rotate(1.8deg)}70%{transform:translateY(-1.2%) rotate(-1deg)}}
+.scene-kviz .kviz-eye{position:absolute;left:39.4%;top:54.6%;width:10%;height:14%;border-radius:50%;background:linear-gradient(100deg,#9c8b79,#b0a08c 55%,#a39381);opacity:0;animation:kviz-blink 4.4s infinite}
+.scene-kviz .kviz-eye::after{content:"";position:absolute;inset:26% 6% 14%;border-radius:50%;border:solid #2b211b;border-width:0 0 max(1.4px,.12em) 0}
+.scene-kviz .kviz-eye--r{left:68%;top:52%;width:6.6%;height:13.500%;background:#e4ddd3}
+@keyframes kviz-blink{0%,94%,98.5%,100%{opacity:0}95%,97.5%{opacity:1}}
+.scene-kviz .is-glad .kviz-eye{animation:none;opacity:1}
+.scene-kviz .is-glad .kviz-eye::after{inset:34% 6% 6%;border-width:max(1.4px,.12em) 0 0 0}
+
+.scene-kviz .kviz-bang{transform:scale(.9) rotate(-6deg);opacity:0;transform-origin:20% 40%;transition:opacity .12s,transform .2s}
+.scene-kviz .kviz-bang svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 3px rgba(50,30,10,.35))}
+.scene-kviz .kviz-bang.is-on{opacity:1;transform:scale(1.04) rotate(0deg);transition:opacity .08s,transform .5s var(--back)}
+.scene-kviz .kviz-glow{border-radius:50%;background:radial-gradient(closest-side,rgba(255,176,74,.62),rgba(255,160,60,.2) 55%,transparent);opacity:calc(.12 + var(--warm)*.6);transition:opacity 1s}
+.scene-kviz .kviz-bulb{border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,178,.95),rgba(255,196,96,.42) 34%,transparent);animation:kviz-twinkle 3s ease-in-out infinite;animation-delay:calc(var(--i)*-.71s)}
+@keyframes kviz-twinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.scene-kviz .kviz-smoke i{position:absolute;left:-14px;top:-16px;width:28px;height:28px;border-radius:50%;background:radial-gradient(closest-side,rgba(236,240,236,.5),transparent);opacity:0;animation:kviz-smoke 5.6s linear infinite;animation-delay:calc(var(--i)*-1.4s)}
+@keyframes kviz-smoke{0%{opacity:0;transform:scale(.5)}15%{opacity:.8}100%{opacity:0;transform:translate(46px,-120px) scale(2.8)}}
+.scene-kviz .kviz-slot::before{content:"";position:absolute;left:4%;right:4%;bottom:-6%;height:20%;border-radius:50%;background:radial-gradient(closest-side,rgba(52,62,78,.55),transparent);opacity:0;transition:opacity .2s}
+.scene-kviz .kviz-slot.is-in::before{opacity:1}
+.scene-kviz .kviz-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;animation:kviz-land .5s var(--ease)}
+@keyframes kviz-land{0%{transform:scale(1.12,.78)}40%{transform:scale(.94,1.1)}70%{transform:scale(1.04,.97)}}
+
+/* ---------- вопрос: телефон на боку и низкие окна ---------- */
+@media (orientation:portrait) and (min-width:600px){.scene-kviz .kviz-panel{padding:0 32px 28px;gap:12px}.scene-kviz .kviz-answers{gap:16px}.scene-kviz .kviz-a{font-size:21px;padding:14px;border-radius:26px}}
+@media (orientation:landscape) and (min-width:600px){
+  .scene-kviz .kviz-play{flex-direction:row;min-height:290px}
+  .scene-kviz .kviz-art{flex:0 0 40%}
+  .scene-kviz .kviz-frame{-webkit-mask:linear-gradient(90deg,#000 70%,transparent);mask:linear-gradient(90deg,#000 70%,transparent)}
+  .scene-kviz .kviz-panel{flex:1 1 0;min-width:0;margin:0;align-content:center;padding:10px max(18px,env(safe-area-inset-right)) 10px 6px;gap:6px 14px}
+  .scene-kviz .kviz-q{font-size:clamp(20px,min(3.1vw,7.4vh),40px);min-height:0}
+  .scene-kviz .kviz-q.is-two{display:block}
+  .scene-kviz .kviz-q span{display:inline-block}
+  .scene-kviz .kviz-answers{gap:8px}
+  .scene-kviz .kviz-a{flex-direction:row;justify-content:flex-start;gap:12px;height:clamp(66px,21vh,116px);padding:8px 14px;font-size:clamp(15px,1.9vw,19px);text-align:left;border-radius:18px}
+  .scene-kviz .kviz-a-pic{flex:0 0 clamp(44px,7vw,72px);height:100%}
+}
+/* ---------- вопрос: компьютер ---------- */
+@media (orientation:landscape) and (min-width:900px) and (min-height:600px){
+  .scene-kviz .kviz-art{flex-basis:51%}
+  .scene-kviz .kviz-frame{-webkit-mask:linear-gradient(90deg,#000 72%,transparent),linear-gradient(transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#000 72%,transparent),linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-composite:intersect}
+  .scene-kviz .kviz-panel{grid-template:"top" auto "q" auto "balls" auto "a" auto/minmax(0,1fr);gap:0;max-width:880px;padding:0 clamp(28px,5.6vw,110px) 0 clamp(12px,3.6vw,70px)}
+  .scene-kviz .kviz-top{min-height:46px}
+  .scene-kviz .kviz-num{font-size:16px;padding:8px 18px}
+  .scene-kviz .kviz-q{font-size:clamp(30px,min(3.05vw,5.7vh),54px);line-height:1.13;min-height:2.26em;margin:clamp(8px,1.8vh,22px) 0 clamp(8px,1.8vh,20px);justify-content:flex-start}
+  .scene-kviz .kviz-q.is-two{display:flex}
+  .scene-kviz .kviz-q span{display:block}
+  .scene-kviz .kviz-balls{justify-self:start;width:270px;height:62px;--sh:20px;margin:0 0 clamp(10px,2.2vh,26px) -8px}
+  .scene-kviz .kviz-ball{width:36px;height:47px;margin-left:-18px}
+  .scene-kviz .kviz-answers{grid-template-columns:1fr;gap:clamp(8px,1.5vh,16px)}
+  .scene-kviz .kviz-a{gap:20px;height:clamp(56px,10.2vh,100px);padding:8px 22px 8px 20px;font-size:clamp(18px,1.45vw,23px);border-radius:22px}
+  .scene-kviz .kviz-a-pic{flex-basis:clamp(56px,5.4vw,84px)}
+}
+@media (orientation:landscape) and (min-width:900px) and (min-height:600px) and (hover:hover) and (pointer:fine){
+  .scene-kviz .kviz-a-key{display:grid;place-items:center;margin-left:auto;width:30px;height:30px;border-radius:50%;font-size:15px;font-weight:500;color:var(--ink-2);box-shadow:inset 0 0 0 1.5px rgba(201,138,90,.5)}
+  .scene-kviz .kviz-a[aria-pressed=true] .kviz-a-key{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,226,200,.6)}
+}
+
+/* ---------- пауза: конверт ---------- */
+.scene-kviz .kviz-show{position:absolute;inset:0;z-index:4;height:calc(100vh - var(--bar));height:calc(100dvh - var(--bar));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,4vh,44px);overflow:hidden;cursor:pointer;transition:opacity .26s;animation:kviz-fade .35s both}
+.scene-kviz .kviz-show.is-gone{opacity:0}
+@keyframes kviz-fade{from{opacity:0}}
+.scene-kviz .kviz-show-text{font:600 clamp(24px,min(4vw,7vh),44px)/1.15 var(--serif);text-align:center;padding:0 20px}
+.scene-kviz .kviz-desk{--u:min(9.4px,1.46vw,calc((100vh - 170px)/66));position:relative;flex:none;width:calc(var(--u)*100);height:calc(var(--u)*62)}
+.scene-kviz .kviz-desk>*{position:absolute}
+.scene-kviz .kviz-desk-shelf{left:0;bottom:0;width:100%;max-width:none;filter:drop-shadow(0 22px 22px rgba(3,18,12,.55))}
+.scene-kviz .kviz-desk-goat{left:15%;bottom:calc(var(--u)*14.6);height:calc(var(--u)*34);width:auto;max-width:none;transform-origin:50% 100%;animation:kviz-lean 1.7s ease-in-out infinite}
+.scene-kviz .kviz-desk-horse{right:9%;bottom:calc(var(--u)*14.6);height:calc(var(--u)*41);width:auto;max-width:none;transform-origin:50% 100%;animation:kviz-lean 1.9s -.7s ease-in-out infinite reverse}
+@keyframes kviz-lean{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.8deg) scaleY(1.01)}}
+.scene-kviz .kviz-env{--e:calc(var(--u)*34);left:50%;bottom:calc(var(--u)*12.4);width:var(--e);height:calc(var(--e)*.66);margin-left:calc(var(--e)*-.5);perspective:900px;filter:drop-shadow(0 14px 14px rgba(3,18,12,.5));animation:kviz-drop .5s var(--back) both}
+@keyframes kviz-drop{from{transform:translateY(-60px) rotate(-7deg) scale(.7);opacity:0}}
+.scene-kviz .kviz-env>*{position:absolute;inset:0}
+.scene-kviz .kviz-env-back{border-radius:0 0 10px 10px;background:linear-gradient(#17553d,#0b2f21)}
+.scene-kviz .kviz-env-letter{inset:6% 6% 4%!important;opacity:0}
+.scene-kviz .kviz-env-front{border-radius:0 0 10px 10px;overflow:hidden}
+.scene-kviz .kviz-env-front::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#efe0c4,#f6ead3 50%,#ecdcbd);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+.scene-kviz .kviz-env-front::after{content:"";position:absolute;inset:0;background:linear-gradient(#fffaf0,#f7ebd5);clip-path:polygon(0 101%,46% 50%,50% 47.5%,54% 50%,100% 101%)}
+.scene-kviz .kviz-env-flap{bottom:auto!important;height:60%;transform-origin:50% 0;transform:rotateX(180deg);transform-style:preserve-3d;transition:transform .32s ease-in-out;z-index:0}
+.scene-kviz .kviz-env-flap i{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,54% 95%,50% 98%,46% 95%);background:linear-gradient(#f3e5c9,#fdf6e8);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.scene-kviz .kviz-env-flap i+i{background:linear-gradient(#0f3d2c,#1b6046);transform:rotateX(180deg) scaleY(-1)}
+.scene-kviz .kviz-env-letter{z-index:1}.scene-kviz .kviz-env-front{z-index:2}
+.scene-kviz .is-shut .kviz-env-flap{transform:none;z-index:3}
+.scene-kviz .kviz-env-seal{inset:auto!important;left:50%!important;top:40%!important;width:24%;aspect-ratio:1;margin-left:-12%;z-index:4;display:grid;place-items:center;border-radius:49% 51% 47% 53%/52% 48% 53% 47%;background:radial-gradient(circle at 38% 32%,#e27a50,#c9532d 48%,#93361a);box-shadow:inset 0 0 0 calc(var(--e)*.014) rgba(120,38,14,.5),0 4px 8px rgba(60,25,5,.45);opacity:0;transform:scale(2.4) rotate(-30deg)}
+.scene-kviz .kviz-env-seal img{width:62%}
+.scene-kviz .is-sealed .kviz-env-seal{opacity:1;transform:none;transition:transform .26s cubic-bezier(.5,0,.9,.6),opacity .1s}
+.scene-kviz .is-open .kviz-env-seal{opacity:0;transform:translateY(120%) rotate(50deg);transition:transform .35s ease-in,opacity .35s}
+.scene-kviz .is-open .kviz-env-letter{opacity:1;transform:translateY(-62%);transition:transform .42s .1s var(--ease),opacity .05s}
+.scene-kviz .kviz-env.is-gulp{animation:kviz-gulp .22s}
+@keyframes kviz-gulp{40%{transform:scale(1.05,.94) translateY(3%)}}
+.scene-kviz .kviz-env.is-buzz{animation:kviz-buzz .62s linear}
+@keyframes kviz-buzz{0%,100%{transform:none}12%{transform:translateY(-5%) rotate(-5deg)}26%{transform:translateY(-8%) rotate(5deg)}42%{transform:translateY(-8%) rotate(-5deg)}58%{transform:translateY(-6%) rotate(4deg)}76%{transform:translateY(-3%) rotate(-2deg)}}
+
+/* обложка открытки: одна и та же в конверте и у ответа */
+.scene-kviz .kviz-cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%;border-radius:10px;background:radial-gradient(90% 90% at 50% 30%,#d9643c,#b8431f);color:var(--gold-hi);text-align:center;box-shadow:inset 0 0 0 7px #c14c27,inset 0 0 0 8.5px rgba(246,223,166,.75)}
+.scene-kviz .kviz-cover img{width:22%;height:auto}
+.scene-kviz .kviz-cover b{font:400 clamp(30px,min(5.6vw,10vh),76px)/1 var(--display)}
+.scene-kviz .kviz-cover i{font:italic 500 clamp(15px,min(2vw,3.4vh),26px)/1.2 var(--serif)}
+.scene-kviz .kviz-env .kviz-cover b{font-size:calc(var(--e)*.17)}
+.scene-kviz .kviz-env .kviz-cover i{font-size:calc(var(--e)*.07)}
+
+/* ---------- ответ: телефон ---------- */
+.scene-kviz .kviz-res{position:relative;z-index:3;padding:14px max(14px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:center;gap:16px;animation:kviz-fade .3s both}
+.scene-kviz .kviz-stand{position:relative;width:min(100%,560px);perspective:1500px}
+.scene-kviz .kviz-stand-shelf,.scene-kviz .kviz-stand-tree{display:none}
+.scene-kviz .kviz-card{position:relative;z-index:2;display:flex;flex-direction:column;color:var(--ink);transform-style:preserve-3d;transition:transform .8s var(--ease)}
+.scene-kviz .kviz-leaf{position:relative;z-index:2;flex:none;transform-style:preserve-3d;transform-origin:50% 100%}
+.scene-kviz .kviz-res:not(.is-shut):not(.is-opening) .kviz-card{border-radius:14px;box-shadow:0 26px 44px -20px rgba(3,18,12,.8)}
+.scene-kviz .kviz-leaf-in{padding:12px 12px 10px;border-radius:14px 14px 0 0;background:linear-gradient(#fffaf0,var(--cream) 80%,#efe1c6)}
+.scene-kviz .kviz-leaf-out{display:none;position:absolute;inset:0;border-radius:12px}
+.scene-kviz .is-shut .kviz-leaf-in,.scene-kviz .is-opening .kviz-leaf-in,.scene-kviz .kviz-leaf-out{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.scene-kviz .is-shut .kviz-leaf-out,.scene-kviz .is-opening .kviz-leaf-out{display:block;transform:rotateX(180deg)}
+.scene-kviz .kviz-photo{--r:20px;padding:2px;background:linear-gradient(120deg,var(--gold),#f3dba0 40%,var(--copper));aspect-ratio:4/3}
+.scene-kviz .kviz-photo,.scene-kviz .kviz-photo img{
+  -webkit-mask:radial-gradient(circle at 0 0,transparent var(--r),#000 calc(var(--r) + .6px)) 0 0/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent var(--r),#000 calc(var(--r) + .6px)) 100% 0/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent var(--r),#000 calc(var(--r) + .6px)) 0 100%/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent var(--r),#000 calc(var(--r) + .6px)) 100% 100%/51% 51% no-repeat;
+  mask:radial-gradient(circle at 0 0,transparent var(--r),#000 calc(var(--r) + .6px)) 0 0/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent var(--r),#000 calc(var(--r) + .6px)) 100% 0/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent var(--r),#000 calc(var(--r) + .6px)) 0 100%/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent var(--r),#000 calc(var(--r) + .6px)) 100% 100%/51% 51% no-repeat}
+.scene-kviz .kviz-photo img{width:100%;height:100%;object-fit:cover}
+.scene-kviz .kviz-note{position:relative;border-radius:0 0 14px 14px;padding:20px 20px 20px;background:linear-gradient(#ecdcbe,var(--cream) 18px)}
+.scene-kviz .kviz-role{font:italic 600 clamp(23px,6.45vw,40px)/1.12 var(--serif);color:var(--terra-lo);outline:none;text-align:center;text-wrap:balance}
+.scene-kviz .kviz-role span{white-space:nowrap}
+.scene-kviz .kviz-about{margin-top:8px}
+.scene-kviz .kviz-year{margin-top:10px;padding-top:10px;border-top:1px solid rgba(201,138,90,.5)}
+.scene-kviz .kviz-mate{display:flex;align-items:center;gap:12px;margin-top:12px}
+.scene-kviz .kviz-mate i{flex:none;width:60px;height:60px;border-radius:50%;background-size:400% auto!important;box-shadow:0 0 0 2px var(--cream),0 0 0 3.5px var(--gold);background-color:var(--wall)}
+.scene-kviz .kviz-note b{font-weight:700;color:var(--terra-lo)}
+.scene-kviz .kviz-things{position:absolute;z-index:4;left:0;right:0;top:-38px;display:flex;justify-content:center;gap:10px;pointer-events:none}
+.scene-kviz .kviz-things span{width:44px;height:44px}
+.scene-kviz .kviz-things img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 4px 3px rgba(60,40,15,.4))}
+.scene-kviz .kviz-btns{width:min(100%,560px);gap:10px}
+@media (orientation:portrait) and (max-width:560px){.scene-kviz .kviz-btns .btn{flex:1 1 100%}}
+/* открытка раскрывается */
+.scene-kviz .is-shut .kviz-card{transform:translateY(-24%) scale(.8)}
+.scene-kviz .kviz-leaf{--fold:rotateX(-180deg) translateZ(-2px)}
+.scene-kviz .is-shut .kviz-leaf{transform:var(--fold)}
+.scene-kviz .is-shut .kviz-card{animation:kviz-rise .45s var(--back)}
+@keyframes kviz-rise{from{transform:translateY(-10%) scale(.42) rotate(-4deg)}}
+.scene-kviz .is-shut .kviz-note>*,.scene-kviz .is-shut .kviz-things,.scene-kviz .is-shut .kviz-btns{opacity:0}
+.scene-kviz .is-opening .kviz-leaf{animation:kviz-unfold .85s cubic-bezier(.35,0,.2,1)}
+@keyframes kviz-unfold{from{transform:var(--fold)}}
+.scene-kviz .is-opening .kviz-note>*{animation:kviz-up .55s var(--ease) both;animation-delay:.42s}
+.scene-kviz .is-opening .kviz-note>*:nth-child(2){animation-delay:.52s}
+.scene-kviz .is-opening .kviz-note>*:nth-child(3){animation-delay:.62s}
+.scene-kviz .is-opening .kviz-note>*:nth-child(4){animation-delay:.72s}
+.scene-kviz .is-opening .kviz-btns{animation:kviz-up .55s .8s var(--ease) both}
+@keyframes kviz-up{from{opacity:0;transform:translateY(16px)}}
+.scene-kviz .is-opening .kviz-things span{animation:kviz-pop .5s calc(.6s + var(--i)*.09s) var(--back) both}
+@keyframes kviz-pop{from{opacity:0;transform:translateY(-30px) scale(.4)}}
+
+/* ---------- ответ: разворот и полка на компьютере ---------- */
+@media (orientation:landscape) and (min-width:700px){
+  .scene-kviz .kviz-stand{width:min(960px,100%)}
+  .scene-kviz .kviz-btns{width:100%}
+  .scene-kviz .kviz-btns .btn{padding:12px 20px}
+  .scene-kviz .kviz-card{flex-direction:row;align-items:stretch}
+  .scene-kviz .kviz-leaf{width:49%;transform-origin:100% 50%;--fold:rotateY(180deg) translateZ(-2px)}
+  .scene-kviz .kviz-leaf-in{height:100%;padding:14px 10px 14px 14px;border-radius:14px 0 0 14px;background:linear-gradient(90deg,#fffaf0,var(--cream) 86%,#ead9b8)}
+  .scene-kviz .kviz-photo{aspect-ratio:auto;height:100%;min-height:calc(49vw*.6)}
+  .scene-kviz .kviz-photo img{position:relative}
+  .scene-kviz .kviz-note{flex:1 1 0;min-width:0;border-radius:0 14px 14px 0;padding:18px 24px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#e6d4b2,var(--cream) 26px);font-size:15px;line-height:1.45}
+  .scene-kviz .kviz-role{text-align:left;font-size:clamp(22px,2.75vw,37px)}
+  .scene-kviz .is-shut .kviz-leaf-out,.scene-kviz .is-opening .kviz-leaf-out{transform:rotateY(180deg)}
+  .scene-kviz .is-shut .kviz-card{transform:translateX(-25%) scale(.9)}
+  .scene-kviz .kviz-things{display:none}
+  @keyframes kviz-rise{from{transform:translateX(-25%) translateY(10%) scale(.42) rotate(-4deg)}}
+}
+@media (orientation:landscape) and (min-width:900px) and (min-height:600px){
+  .scene-kviz .kviz-res{--w:min(1700px,97vw,calc((100vh - 130px)/.475));--u:calc(var(--w)/100);padding:clamp(14px,3.4vh,40px) 0 20px;gap:0;min-height:calc(100dvh - var(--bar));justify-content:center}
+  .scene-kviz .kviz-stand{display:flex;flex-direction:column;width:var(--w);perspective:2200px}
+  .scene-kviz .kviz-card{width:calc(var(--u)*78);margin:0 auto}
+  .scene-kviz .kviz-note{position:static}
+  .scene-kviz .kviz-leaf-in{padding:calc(var(--u)*1.3)}
+  .scene-kviz .kviz-photo{--r:26px;min-height:0;height:auto;aspect-ratio:4/3}
+  .scene-kviz .kviz-leaf-in{display:grid;align-items:center}
+  .scene-kviz .kviz-note{padding:calc(var(--u)*1.6) calc(var(--u)*2.9);font-size:clamp(14.5px,calc(var(--u)*1.27),21px);line-height:1.5}
+  .scene-kviz .kviz-role{font-size:clamp(24px,calc(var(--u)*2.68),45px)}
+  .scene-kviz .kviz-about{margin-top:.7em}
+  .scene-kviz .kviz-year{margin-top:.8em;padding-top:.8em}
+  .scene-kviz .kviz-mate{margin-top:.9em;gap:16px}
+  .scene-kviz .kviz-mate i{width:clamp(60px,calc(var(--u)*5.1),88px);height:clamp(60px,calc(var(--u)*5.1),88px)}
+  .scene-kviz .kviz-btns .btn{padding:12px clamp(16px,calc(var(--u)*1.9),30px);font-size:clamp(15px,calc(var(--u)*1.24),19px)}
+  .scene-kviz .kviz-stand-shelf{display:block;order:2;position:relative;z-index:1;width:100%;max-width:none;margin-top:calc(var(--u)*-6.4);filter:drop-shadow(0 26px 26px rgba(3,18,12,.55))}
+  .scene-kviz .kviz-stand-tree{display:block;position:absolute;z-index:1;left:1.5%;bottom:calc(var(--u)*16);height:calc(var(--u)*27);width:auto;max-width:none}
+  .scene-kviz .kviz-stand-tree--r{left:auto;right:1.5%}
+  .scene-kviz .kviz-things{display:block;top:auto;bottom:0;height:0}
+  .scene-kviz .kviz-things span{position:absolute;left:calc(var(--u)*var(--x));bottom:calc(var(--u)*var(--b));width:calc(var(--u)*6.4);height:calc(var(--u)*6.4);margin-left:calc(var(--u)*-3.2)}
+  .scene-kviz .kviz-things span:nth-child(1){--x:-7.2;--b:-1.2}
+  .scene-kviz .kviz-things span:nth-child(2){--x:-1.7;--b:-2}
+  .scene-kviz .kviz-things span:nth-child(3){--x:37.3;--b:-2.7;width:calc(var(--u)*5.6);height:calc(var(--u)*5.6)}
+  .scene-kviz .kviz-things span:nth-child(4){--x:79.7;--b:-2}
+  .scene-kviz .kviz-things span:nth-child(5){--x:85.2;--b:-1.2}
+  .scene-kviz .kviz-btns{position:relative;z-index:4;width:auto;gap:14px;margin-top:calc(var(--u)*-9.4)}
+}
+
+/* ---------- без самодвижения ---------- */
+.calm .scene-kviz *,.calm .scene-kviz *::before,.calm .scene-kviz *::after{animation:none!important;transition-duration:.01s!important}
+.calm .scene-kviz .kviz-bulb{opacity:.7}
+.calm .scene-kviz .kviz-head-puppet,.calm .scene-kviz .kviz-smoke{display:none}
+.lite .scene-kviz .kviz-smoke,.lite .scene-kviz .kviz-bulb{display:none}
+.lite .scene-kviz .kviz-a-pic img,.lite .scene-kviz .kviz-stand-shelf,.lite .scene-kviz .kviz-desk-shelf{filter:none}

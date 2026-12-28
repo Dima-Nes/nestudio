@@ -1,0 +1,189 @@
+/* Кинозал. Размеры зала (--hw, --hh, --hx, --hy, --u, --wide) считает kino.js */
+.scene-kino{background:#0a1812}
+.scene-kino .kino-room{position:relative;height:calc(100vh - var(--bar));height:calc(100dvh - var(--bar));min-height:300px;overflow:hidden;overflow:clip;background:linear-gradient(#0c2c20,#1a120b 62%,#0d0906);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.scene-kino .kino-room.has-films{height:calc(100dvh - var(--bar) - 168px);min-height:min(520px,calc(100dvh - var(--bar)))}
+.scene-kino button:focus-visible{outline:3px solid var(--gold-hi);outline-offset:3px}
+
+/* зал: на компьютере камера подъезжает к экрану, на телефоне он сразу крупный */
+.scene-kino .kino-hall{position:absolute;left:var(--hx);top:var(--hy);width:var(--hw);height:var(--hh);transform:var(--wide);transform-origin:0 0;transition:transform 1.9s cubic-bezier(.6,.02,.2,1)}
+.scene-kino .is-on .kino-hall{transform:none}
+.calm .scene-kino .kino-hall{transition:none}
+.scene-kino .kino-bg{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.scene-kino .is-tall .kino-hall{-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+.scene-kino .is-tall.has-sign .kino-hall{-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 88%,transparent)}
+.scene-kino .kino-dark{position:absolute;inset:0;background:radial-gradient(60% 62% at 50% 44%,rgba(7,20,18,.5),rgba(3,10,9,.88));opacity:0;transition:opacity 1.6s ease;pointer-events:none}
+.scene-kino .is-dark .kino-dark{opacity:1}
+/* отсвет экрана: цвет меняется вместе со сценой */
+.scene-kino .kino-spill{position:absolute;left:8%;top:2%;width:84%;height:98%;background:radial-gradient(closest-side,var(--spill,rgba(80,170,155,.5)) 38%,transparent);mix-blend-mode:screen;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
+.scene-kino .is-dark .kino-spill{opacity:.55}
+.scene-kino [data-ch="1"]{--spill:rgba(110,190,170,.55)}
+.scene-kino [data-ch="3"]{--spill:rgba(200,150,70,.42)}
+.scene-kino [data-ch="4"]{--spill:rgba(235,180,90,.55)}
+.scene-kino [data-ch="5"]{--spill:rgba(60,170,135,.6)}
+
+/* лампочки рамы бегут огоньком */
+.scene-kino .kino-lamps{position:absolute;inset:0;pointer-events:none;opacity:.9;transition:opacity 1.4s}
+.scene-kino .is-dark .kino-lamps{opacity:.5}
+.scene-kino .kino-lamps i{position:absolute;mix-blend-mode:screen}
+.scene-kino .kino-lt,.scene-kino .kino-lb{left:24.13%;width:51.74%;height:4.4%;background:radial-gradient(circle at 25% 50%,rgba(255,236,180,.95) 0 6%,rgba(255,180,80,.5) 12%,transparent 24%) 0 0/9.5238% 100%}
+.scene-kino .kino-lt{top:14.38%}.scene-kino .kino-lb{top:69.75%}
+.scene-kino .kino-ll,.scene-kino .kino-lr{top:19.1%;height:50.5%;width:2.5%;background:radial-gradient(circle at 50% 25%,rgba(255,236,180,.95) 0 6%,rgba(255,180,80,.5) 12%,transparent 24%) 0 0/100% 18.18%}
+.scene-kino .kino-ll{left:23.95%}.scene-kino .kino-lr{left:73.55%}
+.scene-kino .kino-lamps i{animation:kinoRun 1.6s steps(1) infinite}
+.scene-kino .kino-ll,.scene-kino .kino-lr{animation-name:kinoRunY!important}
+@keyframes kinoRun{50%{background-position:4.99% 0}}
+@keyframes kinoRunY{50%{background-position:0 11.1%}}
+.calm .scene-kino .kino-lamps i{animation:none}
+
+/* зрители первого ряда: при свете смотрят на вас, в темноте – силуэты */
+.scene-kino .kino-guests{position:absolute;inset:0}
+.scene-kino .kino-guest{position:absolute;overflow:hidden;transform-origin:50% 100%}
+.scene-kino .kino-guest::after{content:"";position:absolute;inset:0}
+.scene-kino .kino-guest img{position:absolute;left:0;top:0;width:100%;max-width:none;transition:filter 1.5s ease,transform .5s var(--back)}
+.scene-kino .is-dark .kino-guest img{filter:brightness(.22) saturate(.7)}
+.scene-kino .is-dark .kino-guest.is-say img{filter:brightness(1.5);transition-duration:.25s}
+.scene-kino .kino-say{position:absolute;z-index:6;padding:11px 16px;border-radius:16px;background:var(--cream);color:var(--ink);font-weight:600;font-size:16px;line-height:1.32;text-align:center;text-wrap:balance;box-shadow:0 12px 30px -8px rgba(0,0,0,.7);opacity:0;visibility:hidden;transform:translateY(10px) scale(.8);transform-origin:var(--tail,50%) 100%;transition:transform .35s var(--back),opacity .2s,visibility .35s;pointer-events:none}
+.scene-kino .kino-say::after{content:"";position:absolute;left:var(--tail,50%);bottom:-8px;width:18px;height:18px;margin-left:-9px;border-radius:0 0 4px 0;background:inherit;transform:rotate(45deg)}
+.scene-kino .kino-say.is-on{opacity:1;visibility:visible;transform:none}
+.scene-kino .is-full .kino-say{display:none}
+.calm .scene-kino .kino-say{transition:none}
+.scene-kino .kino-g1{left:28.2%;top:68.6%;width:6.9%;height:11.1%}
+.scene-kino .kino-g2{left:35.6%;top:68.2%;width:7.3%;height:11.4%}
+.scene-kino .kino-g3{left:57.9%;top:69.8%;width:6.4%;height:9.8%}
+.scene-kino .kino-guest:hover img{transform:translateY(-3%)}
+.scene-kino .kino-guest.is-hop img{animation:kinoHop .62s var(--ease)}
+@keyframes kinoHop{0%{transform:none}18%{transform:translateY(7%) scaleY(.92)}45%{transform:translateY(-5%) rotate(-4deg)}70%{transform:rotate(3deg)}100%{transform:none}}
+.calm .scene-kino .kino-guest.is-hop img{animation:none}
+.scene-kino .kino-corn{position:absolute;left:54.8%;top:75.6%;width:4.9%;height:11.4%;border-radius:12px;z-index:2}
+.scene-kino .kino-kernel{position:absolute;left:50%;top:8%;width:calc(20*var(--u));height:calc(17*var(--u));min-width:7px;min-height:6px;border-radius:50% 46% 55% 48%;background:radial-gradient(circle at 35% 35%,#fffdf2,#f3d998 62%,#c98f3e);pointer-events:none}
+
+/* экран */
+.scene-kino .kino-screen{position:absolute;left:28.31%;top:22.09%;width:43.38%;height:44.71%;background:#060908;z-index:3}
+.scene-kino .kino-cv{display:block;width:100%;height:100%}
+.scene-kino .kino-tap{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
+.scene-kino .kino-tap:focus-visible{outline-offset:-5px;border-radius:4px}
+.scene-kino .kino-start{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.scene-kino .kino-start:active{transform:translate(-50%,-48%) scale(.985)}
+.scene-kino .kino-flash{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--terra);opacity:0;pointer-events:none;box-shadow:0 0 0 4px rgba(226,178,90,.8)}
+.scene-kino .kino-flash svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-linecap:round}
+.scene-kino .is-side .kino-flash svg{transform:rotate(90deg)}
+.scene-kino .kino-flash.is-on{animation:kinoFlash .7s ease-out}
+.scene-kino .is-paused .kino-flash{opacity:1;animation:kinoStay .3s var(--back)}
+@keyframes kinoFlash{0%{opacity:0;transform:scale(.7)}25%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.25)}}
+@keyframes kinoStay{0%{opacity:0;transform:scale(.7)}}
+.scene-kino .kino-video{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain;z-index:2}
+
+/* пульт киномеханика: дощечка со сливочными кнопками, лента времени – гирлянда */
+.scene-kino .kino-ui{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 max(12px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));pointer-events:none}
+.scene-kino .kino-ui>*{pointer-events:auto}
+.scene-kino .kino-plank{display:flex;align-items:center;gap:10px;width:min(820px,100%);padding:8px 12px;border-radius:20px;color:var(--cream);background:repeating-linear-gradient(1.2deg,rgba(40,20,8,.16) 0 2px,transparent 2px 9px),linear-gradient(#8a5a34,#6a4124 55%,#543219);box-shadow:inset 0 2px 0 rgba(255,220,170,.35),inset 0 -3px 0 rgba(30,12,2,.4),0 0 0 2px #3a200e,0 14px 30px -8px rgba(0,0,0,.75)}
+.scene-kino .kino-b{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--ink);box-shadow:inset 0 -3px 0 rgba(140,100,50,.28),0 3px 8px -2px rgba(0,0,0,.6);transition:transform .22s var(--back),background-color .2s,color .2s}
+.scene-kino .kino-b:hover{background:#fff;color:var(--terra-lo);transform:translateY(-2px)}
+.scene-kino .kino-b:active{transform:scale(.92)}
+.scene-kino .kino-b svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.scene-kino .kino-play{width:54px;height:54px;background:var(--terra);color:#fff;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(90,25,5,.35),0 3px 10px -2px rgba(0,0,0,.6)}
+.scene-kino .kino-play:hover{background:var(--terra-hi);color:#fff}
+.scene-kino .kino-play svg{width:30px;height:30px}
+.scene-kino .kino-snd[aria-pressed=true]{background:var(--gold-hi);color:var(--ink)}
+.scene-kino .kino-full{width:auto;display:inline-flex;align-items:center;gap:8px;padding:0 16px 0 12px;border-radius:999px;font-weight:600;font-size:15px;white-space:nowrap}
+.scene-kino .kino-time{flex:none;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;min-width:5.6em;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.scene-kino .kino-line{position:relative;flex:1;min-width:0;height:46px;margin:0 12px}
+.scene-kino .kino-range{position:absolute;inset:0 -12px;width:calc(100% + 24px);height:100%;margin:0;opacity:0;cursor:pointer;touch-action:none}
+.scene-kino .kino-track{position:absolute;left:0;right:0;top:50%;height:8px;margin-top:-4px;border-radius:8px;background:#2f1a0b;box-shadow:inset 0 1px 3px rgba(0,0,0,.7),0 1px 0 rgba(255,220,170,.25)}
+.scene-kino .kino-range:focus-visible+*,.scene-kino .kino-line:focus-within .kino-track{outline:3px solid var(--gold-hi);outline-offset:9px}
+.scene-kino .kino-line:has(.kino-range:not(:focus-visible)) .kino-track{outline:none}
+.scene-kino .kino-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:8px;background:linear-gradient(#f6dfa6,#e2b25a)}
+.scene-kino .kino-track i{position:absolute;top:50%;width:13px;height:17px;margin:-9px 0 0 -6px;border-radius:50% 50% 46% 46%/42% 42% 58% 58%;background:#5c6d5f;box-shadow:inset 0 -2px 3px rgba(0,0,0,.35);transition:background-color .3s,box-shadow .3s}
+.scene-kino .kino-track i.is-lit{background:#ffe7ad;box-shadow:0 0 5px 2px rgba(255,205,110,.75),0 0 18px 5px rgba(255,180,80,.45)}
+.scene-kino .kino-knob{position:absolute;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:var(--cream);box-shadow:inset 0 0 0 3px var(--cream),inset 0 0 0 9px var(--terra),0 2px 7px rgba(0,0,0,.6);transition:transform .2s var(--back)}
+.scene-kino .kino-line.is-drag .kino-knob,.scene-kino .kino-line:hover .kino-knob{transform:scale(1.22)}
+
+/* подпись под экраном – на телефоне; на компьютере она в кадре, а здесь остаётся для читалок */
+.scene-kino .kino-cap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.scene-kino .is-tall:not(.is-full) .kino-cap{left:50%;top:calc(var(--hy) + var(--hh)*.752);z-index:4;width:min(520px,calc(100% - 28px));height:auto;overflow:visible;clip-path:none;transform:translateX(-50%);font:600 20px/1.3 var(--serif);text-align:center;text-wrap:balance;text-shadow:0 1px 3px #000,0 2px 10px #000,0 0 22px #000;transition:opacity .3s;pointer-events:none}
+.scene-kino .is-tall:not(.is-full):not(.is-on) .kino-cap{top:min(calc(var(--hy) + var(--hh)*.9),calc(100% - 172px));font-size:18px}
+.scene-kino .kino-cap b{display:block;color:var(--gold-hi);font-size:1.12em}
+.scene-kino .kino-cap b:not(:empty){animation:kinoPochti .45s var(--back)}
+/* вывеска над залом: занимает свободное место на высоком телефоне */
+.scene-kino .kino-sign{display:none}
+.scene-kino .is-tall.has-sign:not(.is-full) .kino-sign{position:absolute;left:50%;top:calc(var(--hy)/2 + 2px);transform:translate(-50%,-50%);display:grid;place-items:center;width:min(330px,86%);height:62px;padding:0 14px;border-radius:12px;font:400 27px/1.1 var(--display);color:#4a1c0c;white-space:nowrap;background:linear-gradient(#fff3d2,#f8dc9f);background-clip:padding-box;border:11px solid #9c3218;box-shadow:0 0 0 2px #5b1a0a,0 10px 24px -6px #000,0 0 40px rgba(255,200,110,.28),inset 0 0 14px rgba(200,120,30,.35);transition:filter 1.4s}
+.scene-kino .kino-sign span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.scene-kino .kino-sign::before{content:"";position:absolute;inset:-11px;border-radius:12px;background:radial-gradient(circle at 25% 50%,#fff0c4 0 14%,rgba(255,190,90,.6) 20%,transparent 38%) 0 0/24px 11px repeat-x,radial-gradient(circle at 25% 50%,#fff0c4 0 14%,rgba(255,190,90,.6) 20%,transparent 38%) 0 100%/24px 11px repeat-x;animation:kinoSign 1.6s steps(1) infinite}
+@keyframes kinoSign{50%{background-position:12px 0,12px 100%}}
+.calm .scene-kino .kino-sign::before{animation:none}
+.scene-kino .is-dark .kino-sign{filter:brightness(.72)}
+@keyframes kinoPochti{0%{opacity:0;transform:scale(.6)}}
+.scene-kino .kino-cap.is-empty{opacity:0}
+.scene-kino .kino-end{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;animation:kinoEnd .6s var(--back)}
+@keyframes kinoEnd{0%{opacity:0;transform:translateY(20px)}}
+.calm .scene-kino .kino-end,.calm .scene-kino .kino-cap b{animation:none}
+.scene-kino .is-film .kino-plank,.scene-kino .is-film .kino-end,.scene-kino .is-film .kino-cap{visibility:hidden}
+
+/* телефон стоя: пульт в два ряда */
+.scene-kino .is-tall .kino-ui{gap:12px}
+.scene-kino .is-tall:not(.is-full) .kino-plank{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);gap:6px 10px;padding:6px 12px 12px;max-width:480px}
+.scene-kino .is-tall:not(.is-full) .kino-line{grid-column:1/-1;grid-row:1;margin:0 104px 0 14px}
+.scene-kino .is-tall:not(.is-full) .kino-time{position:absolute;right:14px;top:18px;min-width:0;font-size:14px}
+.scene-kino .is-tall:not(.is-full) .kino-plank{position:relative}
+.scene-kino .is-tall:not(.is-full) .kino-play{width:50px;height:50px}
+.scene-kino .is-tall:not(.is-full) .kino-again,.scene-kino .is-tall:not(.is-full) .kino-snd{width:50px;height:50px}
+.scene-kino .is-tall:not(.is-full) .kino-full{justify-self:end;height:50px;width:100%;max-width:210px;justify-content:center;padding:0 8px}
+.scene-kino .is-tall:not(.is-full) .kino-end{position:static}
+/* конец показа: на компьютере кнопки встают по бокам пульта, на телефоне лёжа – по бокам экрана */
+.scene-kino .kino-room:not(.is-tall):not(.is-low) .kino-ui.is-ended:not(.is-turned){flex-direction:row;justify-content:center}
+.scene-kino .kino-room:not(.is-tall):not(.is-low) .is-ended:not(.is-turned) .kino-end:not([hidden]){display:contents}
+.scene-kino .kino-room:not(.is-tall):not(.is-low) .is-ended:not(.is-turned) .kino-plank{order:1;flex:0 1 560px;width:auto;min-width:0}
+.scene-kino .kino-room:not(.is-tall):not(.is-low) .is-ended:not(.is-turned) .btn--light{order:2}
+.scene-kino .kino-room:not(.is-tall):not(.is-low) .is-ended .kino-again,.scene-kino .kino-room:not(.is-tall):not(.is-low) .is-ended .kino-full span{display:none}
+.scene-kino .kino-room:not(.is-tall):not(.is-low) .is-ended .kino-full{width:46px;padding:0;justify-content:center}
+.scene-kino .is-low .kino-end:not([hidden]){position:absolute;left:14px;right:14px;bottom:124px;display:flex;flex-wrap:nowrap;justify-content:space-between;pointer-events:none}
+.scene-kino .is-low .kino-end .btn{pointer-events:auto;white-space:normal;max-width:158px;padding:10px 18px}
+.scene-kino .is-tall .kino-flash,.scene-kino .is-low .kino-flash{width:62px;height:62px;margin:-31px}
+.scene-kino .is-tall .kino-flash svg,.scene-kino .is-low .kino-flash svg{width:33px;height:33px}
+/* телефон лёжа: пульт тоньше */
+.scene-kino .is-low .kino-ui{padding-bottom:calc(5px + env(safe-area-inset-bottom));gap:6px}
+.scene-kino .is-low .kino-plank{padding:4px 10px;border-radius:16px;max-width:700px}
+.scene-kino .is-low .kino-play,.scene-kino .is-low .kino-b{height:46px}.scene-kino .is-low .kino-play{width:46px}
+
+/* на весь экран */
+.scene-kino .kino-room.is-full .kino-hall{transform:none!important;transition:none;-webkit-mask:none!important;mask:none!important}
+.scene-kino .kino-screen.is-full{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:30;background:#060908}
+.scene-kino .kino-screen:fullscreen{width:100%;height:100%}
+.scene-kino .kino-screen.is-full .kino-ui{transition:opacity .35s}
+.scene-kino .kino-screen.is-quiet .kino-ui{opacity:0;pointer-events:none}
+.scene-kino .kino-screen.is-quiet .kino-ui>*{pointer-events:none}
+.scene-kino .kino-screen.is-quiet{cursor:none}
+.scene-kino .kino-screen.is-full .kino-cap{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important}
+.scene-kino .kino-ui.is-turned{left:100%;right:auto;top:0;bottom:auto;width:100vh;width:100dvh;height:100vw;justify-content:flex-end;transform:rotate(90deg);transform-origin:0 0}
+
+/* афиши */
+.scene-kino .kino-bills{position:relative;padding:20px var(--pad) 28px;background:linear-gradient(#1a120b,#0d0906)}
+.scene-kino .kino-bills h2{font:400 clamp(24px,3vw,32px)/1.15 var(--display);margin-bottom:14px}
+.scene-kino .kino-row{display:flex;gap:18px;overflow-x:auto;padding:8px 6px 12px;margin:0 -6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.scene-kino .kino-bill{flex:none;width:clamp(170px,20vw,250px);text-align:left;scroll-snap-align:start;transition:transform .3s var(--back)}
+.scene-kino .kino-bill:hover{transform:translateY(-4px)}
+.scene-kino .kino-poster{display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:var(--wall);box-shadow:0 0 0 3px #7a4f2c,0 0 0 5px #c98a5a,0 12px 24px -8px #000}
+.scene-kino .kino-poster img{width:100%;height:100%;object-fit:cover}
+.scene-kino .kino-poster{position:relative;container-type:inline-size}
+.scene-kino .kino-poster::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 38%,rgba(6,28,20,.55) 62%,rgba(6,28,20,.94))}
+.scene-kino .kino-poster::after{content:"";position:absolute;inset:3.2cqw;z-index:1;border:1px solid rgba(246,223,166,.75);border-radius:6px;pointer-events:none}
+.scene-kino .kino-title{position:absolute;left:6cqw;right:6cqw;bottom:6.4cqw;z-index:2;font:400 12.4cqw/1 var(--display);color:var(--gold-hi);text-align:center;text-shadow:0 2px 8px rgba(3,18,12,.9);white-space:nowrap}
+.scene-kino .kino-unmute{position:absolute;z-index:3;left:50%;top:14px;translate:-50% 0;white-space:nowrap}
+.scene-kino .kino-poster .kino-noposter{width:auto;height:70%;object-fit:contain}
+.scene-kino .kino-bill[aria-pressed=true] .kino-poster{box-shadow:0 0 0 3px #7a4f2c,0 0 0 6px var(--gold),0 0 26px rgba(226,178,90,.5)}
+.scene-kino .kino-name{display:block;margin-top:13px;font:600 17px/1.3 var(--serif)}
+
+@media (max-width:900px){.scene-kino .kino-room:not(.is-tall) .kino-full:not(.kino-x) span{display:none}.scene-kino .kino-room:not(.is-tall) .kino-full{width:46px;padding:0;justify-content:center}}
+@media (max-width:380px){.scene-kino .is-tall:not(.is-full) .kino-full{font-size:14px;gap:5px}.scene-kino .is-tall:not(.is-full) .kino-full svg{width:21px;height:21px}}
+@media (max-width:350px){.scene-kino .is-tall:not(.is-full) .kino-plank{gap:6px 6px;padding-left:8px;padding-right:8px}.scene-kino .kino-full{font-size:14px;padding:0 10px 0 8px;gap:5px}}
+.scene-kino .kino-corn::before{content:"";position:absolute;inset:-6px -7px}
+@media (max-width:380px){.scene-kino .is-tall:not(.is-full) .kino-end:not([hidden]){flex-wrap:nowrap;gap:8px}.scene-kino .is-tall:not(.is-full) .kino-end .btn{padding-left:16px;padding-right:16px;font-size:15px;white-space:nowrap}}
+.scene-kino .is-low.is-full .kino-end:not([hidden]){bottom:168px}
+/* широкий экран: заголовок слева, обе афиши целиком видны под залом */
+@media (min-width:901px) and (min-height:621px){
+  .scene-kino .kino-room.has-films{height:calc(100dvh - var(--bar) - 198px)}
+  .scene-kino .kino-bills{display:flex;align-items:center;justify-content:center;gap:clamp(24px,4vw,64px);padding-top:12px;padding-bottom:14px}
+  .scene-kino .kino-bills h2{margin:0}
+  .scene-kino .kino-bill{width:210px}
+  .scene-kino .kino-row{padding-bottom:4px}
+}
