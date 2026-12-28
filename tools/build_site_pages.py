@@ -1051,7 +1051,7 @@ def letter_text(paras):
 def letters_page(parts):
     url = f"{SITE}/{LETTERS_PATH}"
     title = "Благодарственные письма заказчиков nestudio"
-    desc = "Подписанные благодарственные письма заказчиков nestudio – «Кобринхимсервис», ТЕХНЕКС, БелМартПлаза (ТРЦ Palazzo), Ааронфарм, «Музыка для бизнеса», Orthotec AG, 70's Child: полный текст и скан."
+    desc = "Подписанные благодарственные письма заказчиков nestudio – Посольство России в Беларуси, «Кобринхимсервис», ТЕХНЕКС, БелМартПлаза (ТРЦ Palazzo), Ааронфарм, «Музыка для бизнеса», Orthotec AG, 70's Child: полный текст и скан."
     arts, items = [], []
     for i, l in enumerate(TD.LETTERS):
         k = l["k"]
@@ -1311,7 +1311,7 @@ def build(parts, cards):
         if quote: body.append(f"<blockquote>{e(quote)}</blockquote>")
         if works: body.append(f"<p>Работы: {links(works)}</p>")
         items.append({"@type": "ListItem", "position": i + 1, "name": name, **({"url": f"{SITE}/v/{works[0]}/"} if works else {})})
-    body.append('<h2 id="otzyvy">Благодарственные письма</h2>\n<p>Благодарственные письма заказчиков – от государственного предприятия «Кобринхимсервис», ООО «ТЕХНЕКС», СООО «БелМартПлаза», ООО «Ааронфарм», ООО «Музыка для бизнеса», Orthotec AG и группы 70\'s Child – полным текстом и со сканами на странице <a href="/blagodarnosti/">«Благодарственные письма»</a>.</p>')
+    body.append('<h2 id="otzyvy">Благодарственные письма</h2>\n<p>Благодарственные письма заказчиков – от Посольства России в Беларуси, государственного предприятия «Кобринхимсервис», ООО «ТЕХНЕКС», СООО «БелМартПлаза», ООО «Ааронфарм», ООО «Музыка для бизнеса», Orthotec AG и группы 70\'s Child – полным текстом и со сканами на странице <a href="/blagodarnosti/">«Благодарственные письма»</a>.</p>')
     grid = [by[s] for _, _, _, w, _ in CLIENTS for s in w[:1] if s in by]
     write("klienty/", page(parts, "klienty/", "Клиенты nestudio: Palazzo, FORESTO, AARONPHARM, ТЕХНЕКС, NOBEL",
                            "Клиенты nestudio: ТРЦ Palazzo, FORESTO, AARONPHARM, ТЕХНЕКС, NOBEL, Orthotec AG, «Сеньор Дубль», «Кобринхимсервис». Кейсы, ролики и отзывы заказчиков.",
