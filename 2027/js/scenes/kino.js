@@ -618,8 +618,9 @@
     const fullB = el('button.kino-b.kino-full', { type: 'button', onclick: function () { NY.audio.play('pop'); setFull(!full); } });
     const plank = el('div.kino-plank', { role: 'group', 'aria-label': 'Управление показом' }, playB, bar, time, btn('kino-again', 'again', 'Ещё раз', again), sndB, fullB);
     const sign = el('p.kino-sign', null, el('span', { text: 'Сегодня: «Звезда»' }));
-    const ui = el('div.kino-ui', null, end, plank), room = el('div.kino-room', null, sign, hall, cap, say, ui);
-    room.classList.toggle('has-films', !!films.length); root.append(room);
+    const upright = el('div.kino-upright', { hidden: true });       // вертикальный экран: выезжает перед залом
+    const ui = el('div.kino-ui', null, end, plank), room = el('div.kino-room', null, sign, hall, cap, say, ui, upright);
+    room.classList.toggle('has-films', !!films.length); room.classList.toggle('has-three', films.length > 1); root.append(room);
     if (films.length) root.append(bills());
 
     /* ---------- размеры: где экран и какой величины зал ---------- */
@@ -757,32 +758,35 @@
     /* ---------- афиши: наш мультфильм и ролики из настроек ---------- */
     function bills() {
       const list = [{ title: 'Звезда', poster: NY.img('sc_friends'), time: mmss(DUR) }].concat(films);
-      return el('div.kino-bills', null, el('h2', { text: 'Сегодня в\u00a0кино' }), el('div.kino-row', null, list.map(function (f, i) {
-        const b = el('button.kino-bill', { type: 'button', 'aria-pressed': String(!i) }, el('span.kino-poster', null, f.poster ? el('img', { src: f.poster, alt: '', loading: 'lazy' }) : NY.pic('q_clapper', { class: 'kino-noposter' }), el('b.kino-title', { text: f.title || 'Без названия' })), el('span.kino-name', { text: (['Первый', 'Второй', 'Третий'][i] || 'Ещё один') + ' сеанс' + (f.time ? ', ' + f.time : '') }));
+      return el('div.kino-bills', { class: list.length > 2 ? 'is-three' : '' }, el('h2', { text: 'Сегодня в\u00a0кино' }), el('div.kino-row', null, list.map(function (f, i) {
+        const b = el('button.kino-bill', { type: 'button', 'aria-pressed': String(!i) }, el('span.kino-poster', null, f.poster ? el('img', { src: f.poster, alt: '', loading: 'lazy' }) : NY.pic('q_clapper', { class: 'kino-noposter' }), el('b.kino-title', { text: f.title || 'Без названия' })), el('span.kino-name', null, el('span', { text: (['Первый', 'Второй', 'Третий'][i] || 'Ещё один') + ' сеанс' }), f.time ? el('i', { text: ', ' }) : null, f.time ? el('span', { text: f.time }) : null));
         b.addEventListener('click', function () { NY.audio.play('page'); root.querySelectorAll('.kino-bill').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); showFilm(i ? f : null); root.parentNode.scrollTo({ top: 0, behavior: NY.motion ? 'smooth' : 'auto' }); });
         return b;
       })));
     }
     function showFilm(f) {
-      screen.querySelectorAll('.kino-unmute').forEach(function (b) { b.remove(); }); const old = screen.querySelector('video'); if (old) { old.pause(); old.removeAttribute('src'); old.load(); old.remove(); }
-      const back = film && !f; film = f; room.classList.toggle('is-film', !!f);
+      room.querySelectorAll('.kino-unmute,.kino-next').forEach(function (b) { b.remove(); }); const old = room.querySelector('.kino-video'); if (old) { old.pause(); old.removeAttribute('src'); old.load(); old.remove(); }
+      const back = film && !f, tall = !!(f && f.tall); film = f; room.classList.toggle('is-film', !!f); room.classList.toggle('is-upright', tall); upright.hidden = !tall;
       if (!f) { if (back) { sign.firstChild.textContent = 'Сегодня: «Звезда»'; root.querySelectorAll('.kino-bill').forEach(function (x, i) { x.setAttribute('aria-pressed', String(!i)); }); dirty = true; if (!started) { startB.hidden = NY.motion; if (NY.motion) start(); } else play(); } return; }
       if (playing) pause(); if (full) setFull(false); sign.firstChild.textContent = 'Сегодня: «' + (f.title || 'Без названия') + '»'; startB.hidden = true; end.hidden = true; room.classList.add('is-on', 'is-dark'); NY.audio.music('off');
       const hear = el('button.btn.btn--main.kino-unmute', { type: 'button', text: 'Включить звук', onclick: function () { v.muted = false; if (!NY.audio.on) NY.audio.toggle(); if (v.paused) v.play(); } });
-      const v = el('video.kino-video', { src: f.src, poster: f.poster || null, controls: true, playsinline: true, preload: 'metadata', 'aria-label': f.title || 'Ролик' });
+      const v = el('video.kino-video', { src: f.src, poster: (f.still ? NY.img(f.still) : f.poster) || null, controls: true, playsinline: true, preload: 'metadata', 'aria-label': f.title || 'Ролик' });
       v.addEventListener('timeupdate', function () { if (v.duration && v.currentTime / v.duration >= 0.9) NY.progress.done('kino'); });
-      v.addEventListener('ended', function () { room.classList.remove('is-dark'); }); v.addEventListener('play', function () { room.classList.add('is-dark'); });
+      // после титров зовём на следующий сеанс, после последнего – к открытке
+      const nx = films.indexOf(f) + 1, more = nx < films.length;
+      const next = el('button.btn.btn--main.kino-next', { type: 'button', hidden: true, text: more ? ['Второй', 'Третий'][nx] ? ['Второй', 'Третий'][nx] + ' сеанс' : 'Следующий сеанс' : 'Подписать открытку', onclick: function () { if (more) root.querySelectorAll('.kino-bill')[nx + 1].click(); else { NY.audio.play('page'); NY.go('#/otkrytka'); } } });
+      v.addEventListener('ended', function () { room.classList.remove('is-dark'); next.hidden = false; hear.hidden = true; }); v.addEventListener('play', function () { room.classList.add('is-dark'); next.hidden = true; });
       v.addEventListener('error', function () { if (film === f) NY.toast('Ролик не загрузился. Зато мультфильм всегда на месте.'); });
-      // звук ролика следует за общей кнопкой звука: по умолчанию тихо
-      v.muted = !NY.audio.on; hear.hidden = !v.muted; v.addEventListener('volumechange', function () { hear.hidden = !v.muted; });
-      screen.append(v, hear); const p = v.play(); if (p && p.catch) p.catch(function () { /* браузер ждёт касания: кнопки уже на экране */ });
+      // звук ролика следует за общей кнопкой звука
+      v.muted = !NY.audio.soon(); hear.hidden = !v.muted; v.addEventListener('volumechange', function () { hear.hidden = !v.muted; });
+      (tall ? upright : screen).append(v, hear, next); const p = v.play(); if (p && p.catch) p.catch(function () { /* браузер ждёт касания: кнопки уже на экране */ });
     }
 
     /* ---------- старт ---------- */
-    const snd = function () { const v = !!NY.audio.on, clip = screen.querySelector('video'); if (clip) clip.muted = !v; sndB.innerHTML = svg(v ? 'on' : 'off'); sndB.setAttribute('aria-pressed', String(v)); const l = v ? 'Выключить звук' : 'Включить звук'; sndB.setAttribute('aria-label', l); sndB.title = l; if (v && !dead) NY.audio.music(playing ? tuneAt(T) : film || started && !ended ? 'off' : 'auto'); };
+    const snd = function () { const v = !!NY.audio.on, clip = room.querySelector('.kino-video'); if (clip) clip.muted = !v; sndB.innerHTML = svg(v ? 'on' : 'off'); sndB.setAttribute('aria-pressed', String(v)); const l = v ? 'Выключить звук' : 'Включить звук'; sndB.setAttribute('aria-label', l); sndB.title = l; if (v && !dead) NY.audio.music(playing ? tuneAt(T) : film || started && !ended ? 'off' : 'auto'); };
     if (!NY._kinoSnd) { NY._kinoSnd = {}; NY.on('audio', function () { if (NY._kinoSnd.f) NY._kinoSnd.f(); }); }   // у NY.on нет отписки: один слушатель на всё время
     NY._kinoSnd.f = snd; snd(); apply(false); hud(true);
-    const lg = new Image(); lg.onload = function () { if (!lg.naturalWidth) return; const c = mk(952, 258); c.getContext('2d').drawImage(lg, 0, 0, 952, 258); LOGO = c; }; lg.src = 'assets/logo.svg?v=202612300810';
+    const lg = new Image(); lg.onload = function () { if (!lg.naturalWidth) return; const c = mk(952, 258); c.getContext('2d').drawImage(lg, 0, 0, 952, 258); LOGO = c; }; lg.src = 'assets/logo.svg?v=202612301033';
     const fonts = document.fonts && document.fonts.load ? Promise.all(['400 60px Oranienbaum', '600 40px Playfair'].map(function (f) { return document.fonts.load(f, 'Звезда 2027').catch(function () {}); })) : Promise.resolve();
     Promise.all([NY.load(IMGS), Promise.race([fonts, new Promise(function (ok) { setTimeout(ok, 2500); })])]).then(function (r) {
       if (dead) return; imgs = r[0]; ready = true; remake(); draw(); hud(true); room.classList.add('is-ready');
@@ -794,7 +798,7 @@
 
     return function () {
       dead = true; lift = 0; stop(); ro.disconnect(); if (view) view.stop(); timers.forEach(clearTimeout); off.forEach(function (f) { f(); }); NY._kinoSnd.f = null;
-      const v = screen.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } exit(); B = null; X = null; WINS = null; P4 = null; NY.audio.music('auto');
+      const v = room.querySelector('.kino-video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } exit(); B = null; X = null; WINS = null; P4 = null; NY.audio.music('auto');
     };
   }
 

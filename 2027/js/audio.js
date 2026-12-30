@@ -2,7 +2,8 @@
    Правило звука: чистые синусы, плавное начало, один голос мелодии и редкий бас, без звона выше 3 кГц.
    NY.audio = { on, toggle(), play(name, step), music(name) }
    music: 'auto' – мелодии по очереди, 'jingle' | 'silent' | 'shchedryk' – одна по кругу, 'off' – пауза.
-   Звук всегда выключен при заходе; AudioContext создаётся только по касанию кнопки. */
+   Звук включён по умолчанию. Браузер разрешает его только после первого касания, поэтому до касания on = false
+   и значок показывает «выключено». Выбор гостя хранится в ny27_state: sound = false – сам звук больше не включается. */
 (function () {
   'use strict';
   const NY = window.NY;
@@ -150,6 +151,7 @@
 
   /* ---------- шкатулка: ноты ставятся в расписание с небольшим запасом ---------- */
   const ORDER = ['silent', 'jingle', 'shchedryk'];              // первой – самая тихая
+  let ctx = null, auto = NY.store.get('sound', null) !== false;    // auto – ждём первого касания, чтобы включиться
   let D = null, want = 'auto', now = null, timer = 0, order = 0, ready = false, sleep = 0;
   const running = function () { return D && A.on && ready && !document.hidden; };
   function startSong(name, delay) {
@@ -192,6 +194,24 @@
     sleep = setTimeout(function () { ready = false; if (D.ctx.suspend) { const p = D.ctx.suspend(); if (p && p.catch) p.catch(function () {}); } }, sec * 1000 + 120);
   }
 
+  /* ---------- включение ---------- */
+  function begin() {
+    if (!D) { D = desk(ctx || (ctx = new AC())); D.master.gain.value = 0; }
+    auto = false; A.on = true; wake(); NY.emit('audio', true);
+  }
+  const OWN = '.js-sound,.js-sound-text,.kino-snd';             // кнопки звука включают его сами
+  let own = 0;
+  function tryAuto(ev) {
+    if (!auto || A.on || document.hidden) return;
+    if (ev && ev.target && ev.target.closest && ev.target.closest(OWN)) { own = Date.now(); return; }
+    const ok = function () { if (auto && !A.on && Date.now() - own > 700 && ctx.state === 'running' && !document.hidden) { try { begin(); } catch (e) { auto = false; } } };
+    try {
+      if (!ctx) ctx = new AC();
+      if (ctx.state === 'running') { ok(); return; }
+      const p = ctx.resume(); if (p && p.then) p.then(ok, function () { /* ещё рано: ждём следующего касания */ });
+    } catch (e) { auto = false; }
+  }
+
   /* ---------- то, что видит сайт ---------- */
   const last = {}, run = {};
   function stepOf(name, step) {                        // частые повторы поднимаются по гамме, пауза – снова снизу
@@ -202,15 +222,13 @@
   }
   const A = NY.audio = {
     on: false,
+    soon: function () { return A.on || auto; },         // звук включён или включится этим же касанием
     toggle: function () {
       if (!AC) return A.on;
       try {
-        if (!A.on) {
-          if (!D) { const c = new AC(); D = desk(c); D.master.gain.value = 0; }
-          A.on = true; wake();
-        } else { A.on = false; hush(0.35); }
-      } catch (e) { A.on = false; }
-      NY.emit('audio', A.on);
+        if (!A.on) begin(); else { auto = false; A.on = false; hush(0.35); NY.emit('audio', false); }
+        NY.store.set('sound', A.on);
+      } catch (e) { A.on = false; NY.emit('audio', false); }
       return A.on;
     },
     play: function (name, step) {
@@ -236,7 +254,10 @@
       return ctx.startRendering();
     }
   };
-  if (!AC) return;
+  if (!AC) { auto = false; return; }
+  // где браузер разрешает – сразу после загрузки, иначе при первом касании, щелчке или клавише
+  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(function (n) { addEventListener(n, tryAuto, { passive: true, capture: true }); });
+  addEventListener('load', function () { setTimeout(tryAuto, 400); });
   document.addEventListener('visibilitychange', function () { if (D && A.on) { if (document.hidden) hush(0.12); else wake(); } });
   addEventListener('pagehide', function () { if (D && A.on) hush(0.05); });
   addEventListener('pageshow', function (e) { if (e.persisted && D && A.on) wake(); });

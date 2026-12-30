@@ -156,6 +156,14 @@
 .scene-kino .kino-screen.is-full .kino-cap{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important}
 .scene-kino .kino-ui.is-turned{left:100%;right:auto;top:0;bottom:auto;width:100vh;width:100dvh;height:100vw;justify-content:flex-end;transform:rotate(90deg);transform-origin:0 0}
 
+/* вертикальный ролик: свой экран в золотой раме перед залом, во всю его высоту */
+.scene-kino .kino-upright{--uh:min(100cqh - 30px,(100cqw - 34px)*16/9);position:absolute;z-index:8;left:50%;top:50%;height:var(--uh);width:calc(var(--uh)*9/16);translate:-50% -50%;background:#000;border-radius:6px;box-shadow:0 0 0 3px #7a4f2c,0 0 0 7px #c98a5a,0 0 0 8px var(--gold-hi),0 0 60px rgba(226,178,90,.28),0 24px 60px #000}
+.scene-kino .kino-upright[hidden]{display:none}
+.scene-kino .kino-upright .kino-video{border-radius:6px}
+.scene-kino .is-upright{container-type:size}
+.scene-kino .is-upright .kino-screen>*,.scene-kino .is-upright .kino-sign,.scene-kino .is-upright .kino-say{visibility:hidden}
+.scene-kino .is-upright .kino-screen{background:linear-gradient(#0d2a20,#081a13)}
+
 /* афиши */
 .scene-kino .kino-bills{position:relative;padding:20px var(--pad) 28px;background:linear-gradient(#1a120b,#0d0906)}
 .scene-kino .kino-bills h2{font:400 clamp(24px,3vw,32px)/1.15 var(--display);margin-bottom:14px}
@@ -168,6 +176,10 @@
 .scene-kino .kino-poster::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 38%,rgba(6,28,20,.55) 62%,rgba(6,28,20,.94))}
 .scene-kino .kino-poster::after{content:"";position:absolute;inset:3.2cqw;z-index:1;border:1px solid rgba(246,223,166,.75);border-radius:6px;pointer-events:none}
 .scene-kino .kino-title{position:absolute;left:6cqw;right:6cqw;bottom:6.4cqw;z-index:2;font:400 12.4cqw/1 var(--display);color:var(--gold-hi);text-align:center;text-shadow:0 2px 8px rgba(3,18,12,.9);white-space:nowrap}
+.scene-kino .kino-next{position:absolute;z-index:3;left:50%;top:50%;translate:-50% -50%;white-space:nowrap}
+.scene-kino .kino-next[hidden]{display:none}
+.scene-kino .kino-upright .kino-next{top:17%;translate:-50% 0}      /* ниже – название и логотип из титров ролика */
+.scene-kino .kino-name i{font-style:normal}
 .scene-kino .kino-unmute{position:absolute;z-index:3;left:50%;top:14px;translate:-50% 0;white-space:nowrap}
 .scene-kino .kino-poster .kino-noposter{width:auto;height:70%;object-fit:contain}
 .scene-kino .kino-bill[aria-pressed=true] .kino-poster{box-shadow:0 0 0 3px #7a4f2c,0 0 0 6px var(--gold),0 0 26px rgba(226,178,90,.5)}
@@ -194,7 +206,21 @@
   .scene-kino .kino-bill{width:calc(50% - 7px)}
   .scene-kino .kino-name{font-size:16px}
 }
+/* телефон стоя, три афиши: квадратные, все в один ряд */
+@media (max-width:600px) and (orientation:portrait){
+  .scene-kino .is-three{padding-top:10px;padding-bottom:12px}
+  .scene-kino .is-three h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .scene-kino .is-three .kino-row{gap:12px;padding-bottom:4px}
+  .scene-kino .is-three .kino-bill{width:calc((100% - 24px)/3)}
+  .scene-kino .is-three .kino-poster{aspect-ratio:1}
+  .scene-kino .is-three .kino-title{font-size:max(16px,15.5cqw);line-height:1.02;white-space:normal;text-wrap:balance}
+  .scene-kino .is-three .kino-name{margin-top:10px;font-size:14.5px;line-height:1.2;text-align:center;white-space:nowrap}
+  .scene-kino .is-three .kino-name i{display:none}
+  .scene-kino .kino-room.has-three{height:calc(100dvh - var(--bar) - 62px - (100vw - var(--pad)*2 + 12px)/3);min-height:min(490px,calc(100dvh - var(--bar)))}
+  .scene-kino .is-three .kino-name span{display:block}
+}
 @media (max-width:350px){
+  .scene-kino .is-three .kino-row{gap:8px}.scene-kino .is-three .kino-bill{width:calc((100% - 16px)/3)}.scene-kino .is-three .kino-name{font-size:14px;letter-spacing:-.25px}
   .scene-kino .is-tall:not(.is-full) .kino-end:not([hidden]){gap:6px}
   .scene-kino .is-tall:not(.is-full) .kino-end .btn{padding-inline:8px;font-size:14.5px}
 }

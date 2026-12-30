@@ -43,11 +43,13 @@
       n.e.style.setProperty('--x', p[0]); n.e.style.setProperty('--y', p[1]); n.e.style.setProperty('--iw', p[2]);
     });
   }
+  // картинки нижних разделов ждут, пока появится городок: иначе они отнимают у него сеть
+  function rest() { $$('#home img[data-src]').forEach(function (i) { i.src = i.dataset.src; i.removeAttribute('data-src'); }); }
   function build() {
     world.append(NY.pic('shelf', { class: 'shelf shelf--top', width: 2400, height: 561 }), NY.pic('shelf', { class: 'shelf shelf--low', width: 2400, height: 561 }));
     ITEMS.forEach(function (it) {
       const tag = it.href ? 'a' : it.act ? 'button' : 'div';
-      const pic = NY.pic(it.n);
+      const pic = NY.pic(it.n, it[portrait.matches ? 'm' : 'd'] ? null : { loading: 'lazy' });
       const live = it.idle ? el('span', { class: it.idle }, pic) : it.air ? el('span.floaty', null, pic) : pic;
       const inner = el('span.it-in', null, el('span.hop', null, live));
       if (it.marquee) inner.append(el('span.marquee', { id: 'marquee', 'aria-hidden': 'true' }));
@@ -62,16 +64,16 @@
       nodes.push({ it: g, e: e }); world.append(e);
     });
     // табличка студии: на полке, а на телефоне – подвесная вывеска под верхней полкой
-    const sign = el('div.it.it--air.sign', { 'aria-hidden': 'true', style: { '--d': 0, '--zi': 3 } }, el('span.sign-in', null, el('img', { src: 'assets/logo.svg?v=202612300810', alt: '', width: 4758, height: 1290 })));
+    const sign = el('div.it.it--air.sign', { 'aria-hidden': 'true', style: { '--d': 0, '--zi': 3 } }, el('span.sign-in', null, el('img', { src: 'assets/logo.svg?v=202612301033', alt: '', width: 4758, height: 1290 })));
     nodes.push({ it: { d: [50, 11.5, 14.6], m: [48, 50.6, 31] }, e: sign }); world.append(sign);
     // дым из трубы домика
     const smoke = el('div.it.it--air', { 'aria-hidden': 'true', style: { '--d': 0, '--zi': 3 } });
     for (let i = 0; i < 5; i++) smoke.append(el('i', { style: { '--i': i } }));
     smoke.classList.add('smoke'); nodes.push({ it: { d: [62, 32, 1], m: [35, 47, 1] }, e: smoke }); world.append(smoke);
     $('#stage').append(world);
-    // фигуры «вырастают», когда картинки уже готовы; ждём не дольше четырёх секунд
-    const k = portrait.matches ? 'm' : 'd', ready = function () { world.classList.add('is-ready'); };
-    Promise.race([Promise.all(nodes.filter(function (n) { return n.it.n && n.it[k]; }).map(function (n) { const i = $('img', n.e); return i.decode ? i.decode().catch(function () {}) : null; })), new Promise(function (ok) { setTimeout(ok, 4000); })]).then(ready);
+    // фигуры «вырастают», когда готовы домики, Лошадь и Коза (ёлки и шары догоняют); ждём не дольше четырёх секунд
+    const k = portrait.matches ? 'm' : 'd', ready = function () { world.classList.add('is-ready'); rest(); };
+    Promise.race([Promise.all(nodes.filter(function (n) { return n.it.n && n.it.href && n.it[k]; }).map(function (n) { const i = $('img', n.e); return i.decode ? i.decode().catch(function () {}) : null; })), new Promise(function (ok) { setTimeout(ok, 4000); })]).then(ready);
     place(); portrait.addEventListener('change', place);
   }
   // табличка для пальца: первое касание называет предмет, второе (по нему или по табличке) ведёт внутрь, касание мимо закрывает
@@ -198,8 +200,8 @@
   ];
   function games() {
     GAMES.forEach(function (g) {
-      const art = el('div.game-art', { 'aria-hidden': 'true' }, NY.pic('shelf', { class: 'plank', loading: 'lazy', width: 2400, height: 561 }));
-      g.art.forEach(function (a) { art.append(el('span.g', { style: { '--x': a[1], '--y': a[2], '--gw': a[3], '--hx': a[4] || 0, '--hy': a[5] == null ? -2 : -(-a[5]), '--hr': a[6] || 0 } }, NY.pic(a[0], { loading: 'lazy' }))); });
+      const art = el('div.game-art', { 'aria-hidden': 'true' }, NY.pic('shelf', { class: 'plank', src: null, 'data-src': NY.img('shelf'), loading: 'lazy', width: 2400, height: 561 }));
+      g.art.forEach(function (a) { art.append(el('span.g', { style: { '--x': a[1], '--y': a[2], '--gw': a[3], '--hx': a[4] || 0, '--hy': a[5] == null ? -2 : -(-a[5]), '--hr': a[6] || 0 } }, NY.pic(a[0], { src: null, 'data-src': NY.img(a[0]), loading: 'lazy' }))); });
       const e = el('a.game', { href: '#/' + g.id, 'data-id': g.id }, art, el('div.game-text', null, el('h3', { text: g.title }), el('p', { text: g.text }), el('span.game-best', { hidden: true }), el('span.btn.btn--main', { text: 'Играть' })));
       e._fmt = g.fmt; $('#games').append(e);
     });

@@ -10,8 +10,11 @@
   /* ---------- настройки ---------- */
   NY.config = {
     site: 'https://nestudio.by/',
-    // второй сеанс в кинозале; ролик загружается только по нажатию на афишу
-    films: [{ title: 'Снеговик в бане', src: 'assets/video/snegovik.mp4?v=202612300810', img: 'film_snegovik', time: '0:42' }],
+    // сеансы после «Звезды»; ролик загружается только по нажатию на афишу. tall – ролик вертикальный, still – его первый кадр
+    films: [
+      { title: 'Снеговик в бане', src: 'assets/video/snegovik.mp4?v=202612301033', img: 'film_snegovik', time: '0:42' },
+      { title: 'Кота оставьте', src: 'assets/video/kot.mp4?v=202612301033', img: 'film_kot', still: 'film_kot_kadr', time: '1:01', tall: true }
+    ],
     giftAt: 3             // сколько лампочек открывают главный подарок
   };
 
@@ -35,9 +38,9 @@
     }
     return e;
   };
-  NY.img = function (name) { return 'assets/img/' + name + '.webp?v=202612300810'; };
+  NY.img = function (name) { return 'assets/img/' + name + '.webp?v=202612301033'; };
   NY.pic = function (name, attrs) {
-    return NY.el('img', Object.assign({ src: NY.img(name), alt: '', draggable: 'false', decoding: 'async' }, attrs || {}));
+    return NY.el('img', Object.assign({ loading: null, src: NY.img(name), alt: '', draggable: 'false', decoding: 'async' }, attrs || {}));
   };
   const cache = {};
   NY.load = function (names) {               // Promise<{имя: HTMLImageElement}>
@@ -90,7 +93,7 @@
   NY.emit = function (n, d) { (subs[n] || []).forEach(function (f) { try { f(d); } catch (e) { console.error(e); } }); };
 
   /* ---------- звук: заглушка, настоящий – в audio.js ---------- */
-  NY.audio = { on: false, play: function () {}, toggle: function () {}, music: function () {} };
+  NY.audio = { on: false, play: function () {}, toggle: function () {}, soon: function () { return false; }, music: function () {} };
 
   /* ---------- движение ---------- */
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;

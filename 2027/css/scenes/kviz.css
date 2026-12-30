@@ -77,7 +77,7 @@
 .scene-kviz .is-full .kviz-say{transform-origin:0 100%;font-size:17px;padding:13px 19px;border-radius:22px}
 .scene-kviz .is-full .kviz-say::after{right:auto;left:14px;top:auto;bottom:-15px;width:26px;height:22px;clip-path:polygon(12% 0,100% 0,0 100%)}
 
-.scene-kviz .kviz-head-puppet{left:46.296%;top:43.556%;width:21.296%;height:14.222%;background:url(../../assets/img/sc_window.webp?v=202612300810) 58.8235% 50.777%/469.565% 703.125% no-repeat;transform-origin:54% 93%;animation:kviz-nod 5.2s ease-in-out infinite;
+.scene-kviz .kviz-head-puppet{left:46.296%;top:43.556%;width:21.296%;height:14.222%;background:url(../../assets/img/sc_window.webp?v=202612301033) 58.8235% 50.777%/469.565% 703.125% no-repeat;transform-origin:54% 93%;animation:kviz-nod 5.2s ease-in-out infinite;
   -webkit-mask:radial-gradient(27.8% 41% at 50.9% 56.2%,#000 80%,transparent),radial-gradient(14.8% 14.5% at 19.6% 41%,#000 78%,transparent),radial-gradient(12.500% 14.5% at 81.7% 36%,#000 78%,transparent),radial-gradient(11% 16% at 33.5% 19.5%,#000 76%,transparent),radial-gradient(6.8% 14.5% at 64.8% 15%,#000 76%,transparent);
   mask:radial-gradient(27.8% 41% at 50.9% 56.2%,#000 80%,transparent),radial-gradient(14.8% 14.5% at 19.6% 41%,#000 78%,transparent),radial-gradient(12.500% 14.5% at 81.7% 36%,#000 78%,transparent),radial-gradient(11% 16% at 33.5% 19.5%,#000 76%,transparent),radial-gradient(6.8% 14.5% at 64.8% 15%,#000 76%,transparent)}
 @keyframes kviz-nod{0%,100%{transform:rotate(-.8deg)}40%{transform:rotate(1.1deg) translateY(.5%)}55%{transform:rotate(1.1deg)}75%{transform:rotate(-.9deg) translateY(.8%)}}
