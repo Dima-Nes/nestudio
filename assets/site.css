@@ -3967,3 +3967,24 @@ button.tr-item:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 .studio-prices a{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}
 .studio-prices b{font-weight:var(--fw-semibold);white-space:nowrap}
 @media (max-width:640px){.studio-prices{font-size:14px}}
+/* NY2027: holiday greeting on the portfolio page, remove after 14.01.2027 together with the block in index.html */
+.ny-greet{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;margin:18px 0;padding:20px;border-radius:var(--radius-lg);color:#fff;
+	background:radial-gradient(circle at 88% 0,rgba(255,196,120,.22),transparent 46%),linear-gradient(135deg,#0b1a38,#15305c)}
+.ny-title{margin:0 0 8px;font-size:clamp(28px,3.4vw,44px);line-height:1.05;font-weight:var(--fw-semibold);letter-spacing:var(--tracking-tight)}
+.ny-text p{max-width:44ch;margin:0 0 14px;font-size:15px;line-height:1.5;color:#d5deee}
+.ny-more{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:var(--radius-pill);background:#fff;color:#0b1a38;font-size:14px;font-weight:var(--fw-medium)}
+.ny-films{display:flex;gap:12px}
+.ny-film{display:block;color:#fff}
+.ny-pic{position:relative;display:block;height:250px;aspect-ratio:2/3;overflow:hidden;border-radius:14px;background:#0b1a38}
+.ny-wide .ny-pic{aspect-ratio:16/9}
+.ny-pic img{width:100%;height:100%;object-fit:cover;object-position:50% 14%;display:block;transition:transform .5s ease}
+.ny-wide .ny-pic img{object-position:50% 50%}
+.ny-film:hover .ny-pic img{transform:scale(1.03)}
+.ny-film:focus-visible .ny-pic,.ny-more:focus-visible{outline:2px solid #ffc478;outline-offset:3px}
+.ny-play{position:absolute;left:10px;bottom:10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.92)}
+.ny-play svg{width:22px;height:22px;fill:#111}
+.ny-cap{display:block;margin-top:8px;font-size:14px;line-height:1.3}
+.ny-cap i{font-style:normal;color:#b9c6dd;margin-left:4px}
+@media (max-width:1100px){.ny-greet{grid-template-columns:minmax(0,1fr);gap:16px}.ny-pic{height:auto}.ny-films{display:grid;grid-template-columns:3fr 8fr}.ny-pic{width:100%}}
+@media (max-width:760px){.ny-greet{padding:16px;margin:16px 0}.ny-films{grid-template-columns:2fr 3fr;gap:10px}.ny-wide .ny-pic{aspect-ratio:1}.ny-wide .ny-pic img{object-position:49.5% 50%}.ny-play{left:8px;bottom:8px}.ny-cap i{display:block;margin:2px 0 0}}
+@media (prefers-reduced-motion:reduce){.ny-pic img{transition:none}.ny-film:hover .ny-pic img{transform:none}}
