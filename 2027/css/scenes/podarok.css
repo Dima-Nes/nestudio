@@ -182,7 +182,7 @@
   .scene-podarok .podarok-btns{gap:8px}
   .scene-podarok .podarok-btns .btn{min-height:44px;padding:8px 14px;font-size:15px}
   .scene-podarok .podarok-badge{display:none}
-  .scene-podarok .podarok-sign{margin-top:6px;font-size:13px}
+  .scene-podarok .podarok-sign{margin-top:5px;font-size:14.2px}
   .scene-podarok .finish-wrap{padding:10px 16px}
   .scene-podarok .finish{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-content:center;width:min(640px,100%);padding:18px 26px;text-align:left}
   .scene-podarok .finish>*{grid-column:2}
@@ -201,7 +201,7 @@
 
 @media (max-height:700px) and (max-aspect-ratio:1/1){
   .scene-podarok .podarok-badge{display:none}
-  .scene-podarok .podarok-text{padding:15px 14px 13px}.scene-podarok .podarok-sign{margin-top:7px;font-size:13px}
+  .scene-podarok .podarok-text{padding:15px 14px 13px}.scene-podarok .podarok-sign{margin-top:6px;font-size:14.2px}
   .scene-podarok .podarok-text p{font-size:17px;line-height:1.28}
   .scene-podarok .podarok--locked .podarok-garland{height:50px}.scene-podarok .podarok--locked .podarok-head h2{font-size:36px}}
 @media (max-height:480px) and (orientation:landscape){
@@ -220,3 +220,5 @@
   .scene-podarok .podarok-text{padding:11px 16px 9px}.scene-podarok .podarok-rod{height:12px}.scene-podarok .podarok-rod::before,.scene-podarok .podarok-rod::after{height:18px}
   .scene-podarok .podarok-told{padding-top:6px;padding-bottom:8px}
 }
+
+@media (max-width:359px){.scene-podarok .podarok-task{font-size:16px}}

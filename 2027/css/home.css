@@ -10,7 +10,7 @@
 .top-logo{display:flex;align-items:center;min-height:44px;margin-right:auto;border-radius:10px}
 .top .logo{height:42px}
 .top-play{min-height:46px;padding:10px 26px}
-.garland{position:absolute;left:0;right:0;top:78px;height:74px;pointer-events:none}
+.garland{position:absolute;left:calc(env(safe-area-inset-left)*.5);right:calc(env(safe-area-inset-right)*.5);top:78px;height:74px;pointer-events:none}
 .garland svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .garland path{fill:none;stroke:#0a2119;stroke-width:3;vector-effect:non-scaling-stroke}
 .bulb{position:absolute;width:44px;height:52px;margin:-6px 0 0 -22px;pointer-events:auto;display:grid;justify-items:center;border-radius:14px}
@@ -46,11 +46,20 @@
 .it::before{content:"";position:absolute;z-index:-1;left:6%;right:6%;bottom:-3%;height:12%;border-radius:50%;background:radial-gradient(closest-side,rgba(40,58,74,.5),transparent);animation:fade .8s 1s both}
 .it--air::before,.it--glow::before{display:none}
 @keyframes fade{from{opacity:0}}
-a.it,button.it{cursor:pointer;-webkit-touch-callout:none}
+/* городок повёрнут в глубину: сама плоскость касаний не ловит, иначе перехватывает их у фигур */
+.world{pointer-events:none}
+a.it,button.it{cursor:pointer;-webkit-touch-callout:none;pointer-events:auto}
 a.it .hop,button.it .hop{display:block;transform-origin:50% 100%;transition:transform .45s var(--back)}
 a.it:hover .hop,button.it:hover .hop,a.it:focus-visible .hop,button.it:focus-visible .hop{transform:translateY(-3%) scale(1.045)}
 .tag{position:absolute;left:50%;top:0;translate:-50% calc(-100% - 6px);scale:.7;opacity:0;padding:5px 14px;border-radius:999px;background:var(--cream);color:var(--ink);font-weight:600;font-size:15px;line-height:1.3;white-space:nowrap;box-shadow:0 8px 18px -6px rgba(0,0,0,.6);transition:scale .3s var(--back),opacity .2s;pointer-events:none}
-.it:hover .tag,.it:focus-visible .tag{scale:1;opacity:1}
+.it:focus-visible .tag{scale:1;opacity:1}
+@media (hover:hover){.it:hover .tag{scale:1;opacity:1}}
+/* палец: одна табличка поверх всех фигур, всегда целиком в экране; открывается и закрывается касанием */
+.tip{position:absolute;left:0;top:0;z-index:30;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;background:var(--cream);color:var(--ink);font-weight:600;font-size:16px;line-height:1.25;white-space:nowrap;text-decoration:none;box-shadow:0 0 0 3px #d9bd8d,0 10px 22px -6px rgba(0,0,0,.65);opacity:0;visibility:hidden;transform:scale(.8);transform-origin:50% 100%;transition:transform .3s var(--back),opacity .18s,visibility .18s}
+.tip.is-on{opacity:1;visibility:visible;transform:none}
+.tip svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--terra);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tip.is-act svg{display:none}
+button.it::after,a.it::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);translate:-50% -50%}
 /* живые движения */
 .sway{display:block;transform-origin:50% 100%;animation:sway 4.6s ease-in-out infinite}
 .nod{display:block;transform-origin:62% 100%;animation:nod 5.4s ease-in-out infinite}
@@ -195,7 +204,7 @@ section{position:relative}
   .shelf{width:112%;left:-6%}
   .shelf--top{bottom:calc(var(--u)*49)}
   .shelf--low{display:block}
-  .marquee{font-size:calc(var(--u)*1.92);letter-spacing:0}
+  .marquee{font-size:calc(var(--u)*3.5);letter-spacing:.04em}
   .sign-in{transform-origin:50% -34%;animation:hang 5.2s ease-in-out infinite;padding:4.5% 9% 5%;border-radius:calc(var(--u)*1.4)}
   .sign-in::before{content:"";position:absolute;left:14%;right:14%;bottom:100%;height:calc(var(--u)*3.4);background:repeating-linear-gradient(#e9c98f 0 2px,#7c5122 2px 4px) left/2px 100% no-repeat,repeating-linear-gradient(#e9c98f 0 2px,#7c5122 2px 4px) right/2px 100% no-repeat}
   @keyframes hang{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
@@ -218,5 +227,9 @@ section{position:relative}
   .hero{--w:min(70vw,calc(100svh*1.25));padding-top:96px;min-height:0}
   .top{height:56px}.top .logo{height:28px}.garland{top:52px;height:40px}
   .hero h1{font-size:36px}
+  .stage{margin-top:26px}
   .rounds{margin-top:-20px}
 }
+
+/* телефон с видимой адресной строкой: заголовок в две строки, шпиль башни не заходит на счётчик */
+@media (max-height:800px) and (max-width:700px) and (orientation:portrait){.hero h1{font-size:min(10.1vw,6.2svh)}}

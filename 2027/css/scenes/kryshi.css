@@ -14,7 +14,7 @@
 .scene-kryshi .kryshi-h-bells img.is-off{filter:grayscale(1) brightness(1.25);opacity:.3}
 .scene-kryshi .kryshi-h-stars b{min-width:2ch}
 .scene-kryshi .kryshi-h-time b{min-width:4ch}
-.scene-kryshi .kryshi-h-time.is-late b{color:var(--terra)}
+.scene-kryshi .kryshi-h-time.is-late b{color:var(--terra-lo)}
 .scene-kryshi .kryshi-h-time.is-late .kryshi-watch{animation:kryshi-tick 1s var(--ease) infinite}
 .calm .scene-kryshi .kryshi-h-time.is-late .kryshi-watch{animation:none}
 @keyframes kryshi-tick{0%{transform:rotate(-12deg) scale(1.12)}30%{transform:rotate(9deg) scale(1.06)}60%,100%{transform:none}}
@@ -71,7 +71,7 @@
   .scene-kryshi .kryshi-jump p{font-size:16px;margin-top:8px}
   .scene-kryshi .kryshi-small{font-size:15px;margin-top:10px}
   .scene-kryshi .kryshi-go{margin-top:14px}
-  .scene-kryshi .kryshi-hint{font-size:16px;padding:10px 18px}
+  .scene-kryshi .kryshi-hint{font-size:16px;padding:10px 18px;width:max-content;max-width:calc(100% - 24px);justify-content:center;text-align:center;white-space:normal;text-wrap:balance;border-radius:22px}
   .scene-kryshi .kryshi-arc{height:80px}
   .scene-kryshi .is-high{--h:50px}
   .scene-kryshi .is-low{--h:24px}
@@ -84,7 +84,7 @@
 @media (max-width:350px){
   .scene-kryshi .kryshi-hud{gap:6px;padding:0 8px}
   .scene-kryshi .kryshi-hud .hud{padding-right:10px}
-  .scene-kryshi .kryshi-hud .hud small{font-size:11px}
+  .scene-kryshi .kryshi-hud .hud{padding-left:4px;padding-right:9px;gap:5px}
   .scene-kryshi .kryshi-h-bells img{width:21px}
 }
 /* телефон боком: карточка в две колонки, всё умещается по высоте */

@@ -53,8 +53,8 @@
       if (it.marquee) inner.append(el('span.marquee', { id: 'marquee', 'aria-hidden': 'true' }));
       const e = el(tag, { class: 'it' + (it.flip ? ' it--flip' : '') + (it.air ? ' it--air' : ''), href: it.href, type: it.act ? 'button' : null, 'aria-label': it.tag, 'aria-hidden': it.tag ? null : 'true', draggable: 'false', style: { '--d': it.z, '--zi': it.zi, '--dl': it.dl + 's', '--fl': (it.fl || 0) + 's' } }, inner);
       if (it.tag) e.append(el('span.tag', { text: it.tag, 'aria-hidden': 'true' }));
-      if (it.act) e.addEventListener('click', function () { ACT[it.act](e); });
-      if (it.href) e.addEventListener('click', function () { NY.audio.play('bell'); });
+      if (it.act) e.addEventListener('click', function () { if (tip.finger) tip.show(e, it.tag, true); ACT[it.act](e); });
+      if (it.href) e.addEventListener('click', function (ev) { if (tip.finger && tip.at !== e) { ev.preventDefault(); NY.audio.play('pop'); tip.show(e, it.tag); return; } NY.audio.play('bell'); });
       nodes.push({ it: it, e: e }); world.append(e);
     });
     GLOWS.forEach(function (g) {
@@ -62,7 +62,7 @@
       nodes.push({ it: g, e: e }); world.append(e);
     });
     // табличка студии: на полке, а на телефоне – подвесная вывеска под верхней полкой
-    const sign = el('div.it.it--air.sign', { 'aria-hidden': 'true', style: { '--d': 0, '--zi': 3 } }, el('span.sign-in', null, el('img', { src: 'assets/logo.svg?v=202612281008', alt: '', width: 4758, height: 1290 })));
+    const sign = el('div.it.it--air.sign', { 'aria-hidden': 'true', style: { '--d': 0, '--zi': 3 } }, el('span.sign-in', null, el('img', { src: 'assets/logo.svg?v=202612300810', alt: '', width: 4758, height: 1290 })));
     nodes.push({ it: { d: [50, 11.5, 14.6], m: [48, 50.6, 31] }, e: sign }); world.append(sign);
     // дым из трубы домика
     const smoke = el('div.it.it--air', { 'aria-hidden': 'true', style: { '--d': 0, '--zi': 3 } });
@@ -74,6 +74,24 @@
     Promise.race([Promise.all(nodes.filter(function (n) { return n.it.n && n.it[k]; }).map(function (n) { const i = $('img', n.e); return i.decode ? i.decode().catch(function () {}) : null; })), new Promise(function (ok) { setTimeout(ok, 4000); })]).then(ready);
     place(); portrait.addEventListener('change', place);
   }
+  // табличка для пальца: первое касание называет предмет, второе (по нему или по табличке) ведёт внутрь, касание мимо закрывает
+  const tip = (function () {
+    const e = el('span.tip', { 'aria-hidden': 'true' }), t = { finger: false, at: null }; let timer = 0;
+    t.hide = function () { t.at = null; e.classList.remove('is-on'); clearTimeout(timer); };
+    t.show = function (it, text, act) {
+      if (!e.parentNode) $('#stage').append(e);
+      clearTimeout(timer); e.innerHTML = '<span></span><svg viewBox="0 0 24 24"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg>'; e.firstChild.textContent = text; e.classList.toggle('is-act', !!act); t.at = it;
+      const S = $('#stage').getBoundingClientRect(), r = it.getBoundingClientRect(), w = e.offsetWidth, h = e.offsetHeight, wake = $('#wake'), W = document.documentElement.clientWidth;
+      const roof = (wake.hidden ? $('#count') : wake).getBoundingClientRect().bottom + 8;                 // не выше счётчика и кнопки «Оживить городок»
+      e.style.left = NY.clamp(r.left + r.width / 2 - w / 2, 10, W - w - 10) - S.left + 'px';
+      e.style.top = Math.max(r.top - h - 6, roof) - S.top + 'px'; e.classList.add('is-on');
+      if (act) timer = setTimeout(t.hide, 3000);
+    };
+    addEventListener('pointerdown', function (ev) { t.finger = ev.pointerType === 'touch'; if (t.at && !e.contains(ev.target) && !t.at.contains(ev.target)) t.hide(); }, true);
+    e.addEventListener('click', function () { const a = t.at; if (a && a.href) a.click(); });
+    addEventListener('keydown', function () { t.finger = false; }); addEventListener('resize', t.hide); NY.on('scene', t.hide);
+    return t;
+  })();
   const ACT = {
     camera: function () {
       NY.audio.play('shutter'); document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash');
@@ -135,10 +153,10 @@
         if (!NY.current() && now - NYT < 60000) { NY.confetti(null, null, 160); NY.audio.play('win'); }
       }
       const to = now < NYT ? NYT : now < XM ? XM : null;
-      if (!to) { box.textContent = now < END ? 'С Рождеством!' : 'Пусть 2027-й будет добрым'; mq.textContent = now < END ? 'РОЖДЕСТВО' : '2027'; return; }
+      if (!to) { box.textContent = now < END ? 'С Рождеством!' : 'Пусть 2027-й будет добрым'; mq.textContent = now < END && !portrait.matches ? 'РОЖДЕСТВО' : '2027'; return; }
       const s = Math.floor((to - now) / 1000), d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
       box.innerHTML = (to === NYT ? 'До Нового года ' : 'Коза уже здесь. До Рождества ') + (d ? '<b>' + d + '</b> ' + NY.plural(d, 'день', 'дня', 'дней') + ' ' : '') + '<b>' + pad(h) + ':' + pad(m) + ':' + pad(s % 60) + '</b>';
-      mq.textContent = d ? d + ' ' + NY.plural(d, 'ДЕНЬ', 'ДНЯ', 'ДНЕЙ') + ' ' + pad(h) + ':' + pad(m) : pad(h) + ':' + pad(m) + ':' + pad(s % 60);
+      mq.textContent = portrait.matches ? '2027' : d ? d + ' ' + NY.plural(d, 'ДЕНЬ', 'ДНЯ', 'ДНЕЙ') + ' ' + pad(h) + ':' + pad(m) : pad(h) + ':' + pad(m) + ':' + pad(s % 60);
     }
     tick(); setInterval(tick, 1000);
   }

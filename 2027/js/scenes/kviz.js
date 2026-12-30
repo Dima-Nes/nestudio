@@ -124,14 +124,14 @@
       const w = art.clientWidth, h = art.clientHeight; if (!w || !h) return;
       const full = h / w > 0.9 && h > 480;
       const s = full ? Math.max(w / PW, h / PH) * 1.025 : Math.max(w / PW, Math.min((h - 44) / 412, w / (w > 600 ? 860 : 760)));
-      const vw = w / s, vh = h / s;
-      const x = NY.clamp(full ? 548 - vw / 2 : 615 - 0.655 * vw, 0, PW - vw), y = full ? (PH - vh) / 2 : Math.max(0, Math.min(478, 912 + 40 / s - vh));
+      const vw = w / s, vh = h / s, notch = full ? 0 : parseFloat(getComputedStyle(art).scrollPaddingLeft) || 0;
+      const x = NY.clamp(full ? 548 - vw / 2 : 615 - 0.655 * vw - notch * 0.8 / s, 0, PW - vw), y = full ? (PH - vh) / 2 : Math.max(0, Math.min(478, 912 + 40 / s - vh));
       const box = { width: PW * s + 'px', height: PH * s + 'px', left: -x * s + 'px', top: -y * s + 'px' };
       Object.assign(still.style, box); Object.assign(pic.style, box);
       Object.assign(goat.style, { left: (505 - x) * s + 'px', top: (485 - y) * s + 'px', width: 230 * s + 'px', height: 310 * s + 'px' });
       art.classList.toggle('is-full', full);
       if (full) Object.assign(bubble.style, { left: (712 - x) * s + 'px', right: 'auto', top: 'auto', bottom: h - (512 - y) * s + 'px', maxWidth: '270px' });
-      else { const ear = (512 - x) * s; Object.assign(bubble.style, { left: 'auto', right: w - ear + 9 + 'px', bottom: 'auto', top: Math.max(10, (548 - y) * s - 26) + 'px', maxWidth: Math.min(270, ear - 17) + 'px' }); }
+      else { const ear = (512 - x) * s; Object.assign(bubble.style, { left: 'auto', right: w - ear + 9 + 'px', bottom: 'auto', top: Math.max(10, (548 - y) * s - 26) + 'px', maxWidth: Math.min(270, ear - 17 - notch) + 'px' }); }
     }
 
     function say(text, ms) {

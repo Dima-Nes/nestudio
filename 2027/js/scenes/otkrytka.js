@@ -291,9 +291,9 @@
   /* ---------- заготовки: шрифты, картинки, логотип ---------- */
   let kit = null;
   function loadLogo() {   // у svg нет своих размеров, без них Firefox не рисует его на холсте
-    const direct = function () { return new Promise(function (ok) { const i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = 'assets/logo.svg?v=202612281008'; }); };
+    const direct = function () { return new Promise(function (ok) { const i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = 'assets/logo.svg?v=202612300810'; }); };
     if (location.protocol === 'file:') return direct();
-    return fetch('assets/logo.svg?v=202612281008').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+    return fetch('assets/logo.svg?v=202612300810').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
       return new Promise(function (ok, no) { const i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t.replace('<svg ', '<svg width="1190" height="322" ')); });
     }).catch(direct);
   }
@@ -531,7 +531,7 @@
     on(st.card, 'pointerup', drop); on(st.card, 'pointercancel', drop);
 
     /* телефон: пока открыта клавиатура, сверху остаётся полоска открытки с текстом */
-    const host = root.closest('.scene'), narrow = matchMedia('(max-width:899px) and (orientation:portrait)'), fields = [inTo, inBy, area];
+    const host = root.closest('.scene'), narrow = matchMedia('(max-width:559px),(max-width:899px) and (orientation:portrait)'), fields = [inTo, inBy, area];
     let blurT = 0;
     function place(f) { const bar = host.querySelector('.scene-bar').offsetHeight, wrapTop = (f.closest('.otk-field') || f.closest('.otk-own')).getBoundingClientRect().top; host.scrollTop += wrapTop - bar - st.root.offsetHeight - 12; }
     fields.forEach(function (f) {

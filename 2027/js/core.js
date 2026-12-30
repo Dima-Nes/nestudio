@@ -11,7 +11,7 @@
   NY.config = {
     site: 'https://nestudio.by/',
     // второй сеанс в кинозале; ролик загружается только по нажатию на афишу
-    films: [{ title: 'Снеговик в бане', src: 'assets/video/snegovik.mp4?v=202612281008', img: 'film_snegovik', time: '0:42' }],
+    films: [{ title: 'Снеговик в бане', src: 'assets/video/snegovik.mp4?v=202612300810', img: 'film_snegovik', time: '0:42' }],
     giftAt: 3             // сколько лампочек открывают главный подарок
   };
 
@@ -35,7 +35,7 @@
     }
     return e;
   };
-  NY.img = function (name) { return 'assets/img/' + name + '.webp?v=202612281008'; };
+  NY.img = function (name) { return 'assets/img/' + name + '.webp?v=202612300810'; };
   NY.pic = function (name, attrs) {
     return NY.el('img', Object.assign({ src: NY.img(name), alt: '', draggable: 'false', decoding: 'async' }, attrs || {}));
   };
@@ -129,9 +129,32 @@
 
   /* ---------- подсказка внизу экрана ---------- */
   let toastTimer = 0, toastAt = 0, toastNext = [];
+  // на телефоне и планшете подсказка сама ищет полосу экрана, где она не закроет надписи и кнопки
+  function placeToast(t) {                 // свободная полоса; дверцы без номеров не считаются, шапка – запасное место
+    t.style.top = t.style.bottom = '';
+    const W = document.documentElement.clientWidth, H = innerHeight; if (W > 1100 && !NY.touch) return;
+    const w = t.offsetWidth, h = t.offsetHeight, x0 = (W - w) / 2 - 4, x1 = x0 + w + 8, inScene = document.body.classList.contains('in-scene');
+    const root = $('.otk-keep') || (inScene ? $('#scene') : $('#home')), box = [];
+    NY.$$('h1,h2,h3,p,b,small,span,label,a,button,input,textarea,.otk-card', root).forEach(function (e) {
+      const ctl = /^(A|BUTTON|INPUT|TEXTAREA)$/.test(e.tagName), own = Array.prototype.some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); }) || !!e.value;
+      if (!own && !(ctl && !e.classList.contains('it')) && !e.classList.contains('otk-card')) return;
+      const r = e.getBoundingClientRect(); if (e.closest('.pary-cell.is-open,.pary-cell.is-found') || r.width < 3 || r.bottom < 0 || r.top > H || r.right < x0 || r.left > x1) return;
+      const s = getComputedStyle(e); if (s.visibility === 'hidden' || +s.opacity < 0.2) return;
+      box.push([r.top - 4, r.bottom + 4, Math.min(x1, r.right) - Math.max(x0, r.left), e.closest('.scene-bar') ? 1 : own ? 4 : 2]);
+    });
+    const tip = inScene ? null : $('.tip.is-on');            // табличка предмета ещё только проявляется, поэтому считаем её отдельно
+    if (tip) { const r = tip.getBoundingClientRect(); box.push([r.top - 14, r.bottom + 14, w, 8]); }
+    const bar = inScene ? $('.scene-bar').offsetHeight : 0, low = H - h - 24, want = inScene ? bar + 10 : low; let best = want, cost = Infinity;
+    for (let y = 6; y <= low; y += 6) {
+      let c = Math.abs(y - want) * w * 0.02;
+      box.forEach(function (b) { const v = Math.min(y + h, b[1]) - Math.max(y, b[0]); if (v > 0) c += v * b[2] * b[3]; });
+      if (c < cost) { cost = c; best = y; }
+    }
+    t.style.top = Math.round(best) + 'px'; t.style.bottom = 'auto';
+  }
   function showToast(text) {
     const t = $('#toast'); if (!t) return;
-    t.textContent = text; t.classList.add('is-on'); toastAt = Date.now(); clearTimeout(toastTimer);
+    t.textContent = text; placeToast(t); t.classList.add('is-on'); toastAt = Date.now(); clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       if (toastNext.length) { showToast(toastNext.shift()); return; }
       t.classList.remove('is-on'); toastAt = 0;

@@ -597,6 +597,8 @@
       guests.querySelectorAll('.is-say').forEach(function (g) { g.classList.remove('is-say'); }); b.classList.add('is-say');
       say.textContent = text.replace(/(^|[\s«])([а-яё]{1,2})\s/gi, '$1$2\u00a0'); const R = room.getBoundingClientRect(), g = b.getBoundingClientRect(), w = Math.min(250, R.width - 20), cx = g.left - R.left + g.width / 2, x = clamp(cx - w / 2, 10, R.width - w - 10);
       say.style.width = w + 'px'; say.style.left = x + 'px'; say.style.bottom = R.bottom - g.top + 10 + 'px'; say.style.setProperty('--tail', clamp(cx - x, 22, w - 22) + 'px');
+      // телефон на боку: титры идут по низу кадра, поэтому реплика встаёт выше них
+      if (room.classList.contains('is-low')) { const S = screen.getBoundingClientRect(); say.style.bottom = R.bottom - (S.top + S.height * 0.64) + 'px'; }
       say.classList.remove('is-on'); void say.offsetWidth; say.classList.add('is-on'); clearTimeout(sayT); sayT = later(function () { say.classList.remove('is-on'); b.classList.remove('is-say'); }, 3000);
     }
     const guests = el('div.kino-guests', null,
@@ -623,11 +625,13 @@
     /* ---------- размеры: где экран и какой величины зал ---------- */
     function layout() {
       const W = room.clientWidth, H = room.clientHeight; if (!W || !H) return;
-      const tall = W / H < 0.95; let hw, x, y, wide = 1, dx = 0, dy = 0;
+      const tall = W / H < 0.95; room.classList.toggle('is-tall', tall); room.classList.toggle('is-low', !tall && H < 480); let hw, x, y, wide = 1, dx = 0, dy = 0;
       if (tall) { hw = Math.min(W * (W < 600 ? 0.97 : 0.94), (H - 190) * FW / FH) / HALL.w; const free = H - hw * 0.5625 - 150; y = free > 92 ? 80 + (free - 92) * 0.35 : 0; room.classList.toggle('has-sign', y > 0); }
-      else if (H < 480) { hw = Math.max(W, (H - 72) * FW / FH / HALL.w); y = 6 - HALL.t * hw * 0.5625; }
+      else if (H < 480) { hw = Math.max(W, (H - Math.max(72, plank.offsetHeight + 16 + parseFloat(getComputedStyle(ui).paddingBottom))) * FW / FH / HALL.w); y = 6 - HALL.t * hw * 0.5625; }
       else { hw = Math.max(W, H * 1.31 * 16 / 9); y = 8 - HALL.frameTop * hw * 0.5625; }
-      const hh = hw * 0.5625; x = (W - hw) / 2;
+      const hh = hw * 0.5625, ph = plank.offsetHeight + 14; x = (W - hw) / 2;
+      if (tall && y === 0) y = clamp(H - ph - (W < 381 ? 88 : 96) - hh * 0.735, -0.17 * hh, 0);     // титрам нужны три строки между экраном и пультом: зал приподнимается
+      room.style.setProperty('--ph', ph + 'px');
       if (!tall && H >= 480) { const cw = Math.max(W, H * 16 / 9), k = cw / hw; wide = k; dx = (W - cw) / 2 - x; dy = (H - cw * 0.5625) * 0.25 - y; }
       const s = room.style; s.setProperty('--hw', hw + 'px'); s.setProperty('--hh', hh + 'px'); s.setProperty('--hx', x + 'px'); s.setProperty('--hy', y + 'px');
       s.setProperty('--wide', 'translate(' + dx + 'px,' + dy + 'px) scale(' + wide + ')'); s.setProperty('--u', hw / 1920 + 'px');
@@ -778,7 +782,7 @@
     const snd = function () { const v = !!NY.audio.on, clip = screen.querySelector('video'); if (clip) clip.muted = !v; sndB.innerHTML = svg(v ? 'on' : 'off'); sndB.setAttribute('aria-pressed', String(v)); const l = v ? 'Выключить звук' : 'Включить звук'; sndB.setAttribute('aria-label', l); sndB.title = l; if (v && !dead) NY.audio.music(playing ? tuneAt(T) : film || started && !ended ? 'off' : 'auto'); };
     if (!NY._kinoSnd) { NY._kinoSnd = {}; NY.on('audio', function () { if (NY._kinoSnd.f) NY._kinoSnd.f(); }); }   // у NY.on нет отписки: один слушатель на всё время
     NY._kinoSnd.f = snd; snd(); apply(false); hud(true);
-    const lg = new Image(); lg.onload = function () { if (!lg.naturalWidth) return; const c = mk(952, 258); c.getContext('2d').drawImage(lg, 0, 0, 952, 258); LOGO = c; }; lg.src = 'assets/logo.svg?v=202612281008';
+    const lg = new Image(); lg.onload = function () { if (!lg.naturalWidth) return; const c = mk(952, 258); c.getContext('2d').drawImage(lg, 0, 0, 952, 258); LOGO = c; }; lg.src = 'assets/logo.svg?v=202612300810';
     const fonts = document.fonts && document.fonts.load ? Promise.all(['400 60px Oranienbaum', '600 40px Playfair'].map(function (f) { return document.fonts.load(f, 'Звезда 2027').catch(function () {}); })) : Promise.resolve();
     Promise.all([NY.load(IMGS), Promise.race([fonts, new Promise(function (ok) { setTimeout(ok, 2500); })])]).then(function (r) {
       if (dead) return; imgs = r[0]; ready = true; remake(); draw(); hud(true); room.classList.add('is-ready');

@@ -13,7 +13,7 @@
   --cream:#fbf3e4; --cream-2:#f1e4cc; --ink:#14372a; --ink-2:#48614f; --wood:#7a4f2c;
   --display:Oranienbaum,"Playfair Display",Georgia,serif; --serif:Playfair,Georgia,serif; --ui:Golos,"Segoe UI",system-ui,sans-serif;
   --ease:cubic-bezier(.22,1,.36,1); --back:cubic-bezier(.34,1.56,.64,1);
-  --pad:clamp(18px,4vw,56px); --bar:64px;
+  --pad:max(clamp(18px,4vw,56px),env(safe-area-inset-left),env(safe-area-inset-right)); --bar:64px;
 }
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -49,7 +49,7 @@ a{color:inherit}
 .panel{background:var(--cream);color:var(--ink);border-radius:24px;box-shadow:0 24px 60px -20px rgba(0,0,0,.6),inset 0 0 0 5px var(--cream),inset 0 0 0 6px rgba(201,138,90,.45)}
 .hud{display:inline-flex;align-items:center;gap:10px;background:var(--cream);color:var(--ink);border-radius:999px;padding:6px 18px 6px 8px;box-shadow:0 0 0 3px #d9bd8d,0 8px 20px -6px rgba(0,0,0,.5);font-variant-numeric:tabular-nums}
 .hud img{width:38px;height:38px;object-fit:contain}
-.hud small{display:block;font-size:12px;line-height:1.1;color:var(--ink-2)}
+.hud small{display:block;font-size:14px;line-height:1.1;color:var(--ink-2)}
 .hud b{display:block;font-size:20px;line-height:1.15}
 
 /* экран занятия */
@@ -68,7 +68,7 @@ a{color:inherit}
 .icon-btn[aria-pressed=false] .snd-on,.icon-btn[aria-pressed=true] .snd-off{display:none}
 
 /* итог занятия */
-.finish-wrap{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:rgba(6,28,20,.62);opacity:0;transition:opacity .35s;overflow:auto}
+.finish-wrap{position:absolute;inset:0;z-index:8;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:20px;background:rgba(6,28,20,.62);opacity:0;transition:opacity .35s;overflow:auto}
 .finish-wrap.is-on{opacity:1}
 .finish{width:min(480px,100%);padding:28px 26px 26px;text-align:center;background:var(--cream);color:var(--ink);border-radius:26px;box-shadow:0 30px 70px -20px rgba(0,0,0,.7),inset 0 0 0 6px var(--cream),inset 0 0 0 7px rgba(201,138,90,.5);transform:translateY(24px) scale(.96);transition:transform .5s var(--back)}
 .finish-wrap.is-on .finish{transform:none}
@@ -81,11 +81,12 @@ a{color:inherit}
 .finish .btn-row{margin-top:20px}
 
 /* подсказка и залп */
-#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:90;width:max-content;max-width:min(92vw,520px);padding:13px 22px;border-radius:18px;background:var(--cream);color:var(--ink);font-weight:600;font-size:16px;line-height:1.35;text-align:center;box-shadow:0 16px 40px -10px rgba(0,0,0,.6);transform:translate(-50%,30px);opacity:0;visibility:hidden;transition:transform .45s var(--back),opacity .25s,visibility .25s;pointer-events:none}
+#toast{pointer-events:none;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:90;width:max-content;max-width:min(92vw,520px);padding:13px 22px;border-radius:18px;background:var(--cream);color:var(--ink);font-weight:600;font-size:16px;line-height:1.35;text-align:center;box-shadow:0 16px 40px -10px rgba(0,0,0,.6);transform:translate(-50%,30px);opacity:0;visibility:hidden;transition:transform .45s var(--back),opacity .25s,visibility .25s;pointer-events:none}
 #toast.is-on{transform:translate(-50%,0);opacity:1;visibility:visible}
 /* внутри занятия подсказка приходит сверху, чтобы не закрывать кнопки */
 .in-scene #toast{bottom:auto;top:calc(var(--bar) + 10px);transform:translate(-50%,-26px)}
 .in-scene #toast.is-on{transform:translate(-50%,0)}
+@media (max-width:359px){#toast{padding:7px 14px;line-height:1.3}}
 @media (max-height:500px) and (orientation:landscape){.in-scene #toast{top:6px;max-width:58vw;padding:9px 18px;font-size:15px}}
 #fx{position:fixed;inset:0;z-index:80;pointer-events:none;display:none}
 
@@ -100,4 +101,12 @@ a{color:inherit}
   .finish .btn-row .btn{padding-inline:10px}
   .finish .btn-row .btn:first-child:nth-last-child(odd){grid-column:1/-1}
   .hud{padding:4px 14px 4px 6px;gap:8px}.hud img{width:30px;height:30px}.hud b{font-size:17px}
+}
+
+/* узкий телефон: заголовок и кнопки итога не шире карточки */
+@media (max-width:359px){
+  .finish{padding-inline:18px}
+  .finish-title{font-size:24px}
+  .finish .btn-row{gap:8px}
+  .finish .btn-row .btn{padding-inline:6px;font-size:15px;white-space:normal}
 }

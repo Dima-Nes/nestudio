@@ -249,9 +249,11 @@
       /* ----- что написано на листе ----- */
       function fill(s, kids, cls) { s.body.className = 'viktorina-body ' + cls; s.body.replaceChildren.apply(s.body, kids); fit(s); }
       function fit(s) {                        // длинный текст на маленьком экране чуть уменьшается, но не обрезается
-        const b = s.body; let k = 1; b.style.setProperty('--fit', 1);
+        const b = s.body; let k = 1; b.style.setProperty('--fit', 1); b.classList.remove('is-tight', 'is-tiny');
         if (!b.clientHeight) return;
-        while (k > 0.72 && over(b)) { k -= 0.04; b.style.setProperty('--fit', k.toFixed(2)); }
+        const min = Math.min(1, Math.max(0.72, 14.7 / parseFloat(getComputedStyle(b).fontSize)));      // мельче 14px не уменьшаем
+        const shrink = function () { while (k > min && over(b)) { k = Math.max(min, k - 0.04); b.style.setProperty('--fit', k.toFixed(3)); } };
+        shrink(); if (over(b)) b.classList.add('is-tight'); if (over(b)) b.classList.add('is-tiny');
       }
       function over(b) {                       // задел ли текст рисунок, подпись или край листа
         if (b.classList.contains('is-title')) return b.scrollHeight > b.clientHeight + 1;
