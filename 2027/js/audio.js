@@ -2,7 +2,8 @@
    Правило звука: чистые синусы, плавное начало, один голос мелодии и редкий бас, без звона выше 3 кГц.
    NY.audio = { on, toggle(), play(name, step), music(name) }
    music: 'auto' – мелодии по очереди, 'jingle' | 'silent' | 'shchedryk' – одна по кругу, 'off' – пауза.
-   Звук включён по умолчанию. Браузер разрешает его только после первого касания, поэтому до касания on = false
+   Звук включён по умолчанию: пробуем сразу, как готова страница, при возврате на вкладку и при первом касании.
+   Большинство браузеров разрешает звук только после касания (прокрутка им не считается), до этого on = false
    и значок показывает «выключено». Выбор гостя хранится в ny27_state: sound = false – сам звук больше не включается. */
 (function () {
   'use strict';
@@ -183,9 +184,9 @@
     if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { const v = p.value; p.cancelScheduledValues(t); p.setValueAtTime(v, t); }
     p.linearRampToValueAtTime(to, t + sec);
   }
-  function wake() {                                    // разбудить контекст и плавно поднять громкость
+  function wake(sec) {                                 // разбудить контекст и плавно поднять громкость
     clearTimeout(sleep); ready = true;
-    const go = function () { if (!A.on || document.hidden) return; fade(1, 1.4); clearInterval(timer); timer = setInterval(pump, 110); pump(); };
+    const go = function () { if (!A.on || document.hidden) return; fade(1, sec || 1.4); clearInterval(timer); timer = setInterval(pump, 110); pump(); };
     const r = D.ctx.state !== 'running' && D.ctx.resume ? D.ctx.resume() : null;
     if (r && r.then) r.then(go, function () { /* дождёмся следующего касания */ }); else go();
   }
@@ -197,9 +198,14 @@
   /* ---------- включение ---------- */
   function begin() {
     if (!D) { D = desk(ctx || (ctx = new AC())); D.master.gain.value = 0; }
-    auto = false; A.on = true; wake(); NY.emit('audio', true);
+    auto = false; A.on = true; unhook(); wake(0.5); NY.emit('audio', true);
   }
   const OWN = '.js-sound,.js-sound-text,.kino-snd';             // кнопки звука включают его сами
+  const HOOKS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'], ROLL = ['wheel', 'touchmove', 'scroll'], HOW = { passive: true, capture: true };
+  const roll = function () {                           // прокрутка: пробуем, только если браузер уже засчитал касание, иначе он лишь пишет замечание
+    const u = navigator.userActivation; if (u && u.hasBeenActive) tryAuto();
+  };
+  function unhook() { HOOKS.forEach(function (n) { removeEventListener(n, tryAuto, HOW); }); ROLL.forEach(function (n) { removeEventListener(n, roll, HOW); }); }
   let own = 0;
   function tryAuto(ev) {
     if (!auto || A.on || document.hidden) return;
@@ -255,10 +261,12 @@
     }
   };
   if (!AC) { auto = false; return; }
-  // где браузер разрешает – сразу после загрузки, иначе при первом касании, щелчке или клавише
-  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(function (n) { addEventListener(n, tryAuto, { passive: true, capture: true }); });
-  addEventListener('load', function () { setTimeout(tryAuto, 400); });
-  document.addEventListener('visibilitychange', function () { if (D && A.on) { if (document.hidden) hush(0.12); else wake(); } });
+  // где браузер разрешает – сразу, не дожидаясь картинок, иначе при первом касании, щелчке или клавише в любом месте; после старта обработчики сняты
+  HOOKS.forEach(function (n) { addEventListener(n, tryAuto, HOW); }); ROLL.forEach(function (n) { addEventListener(n, roll, HOW); });
+  const first = function () { setTimeout(function () { tryAuto(); }, 60); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', first); else first();
+  addEventListener('load', function () { setTimeout(function () { tryAuto(); }, 400); });
+  document.addEventListener('visibilitychange', function () { if (auto && !A.on) { tryAuto(); return; } if (D && A.on) { if (document.hidden) hush(0.12); else wake(); } });
   addEventListener('pagehide', function () { if (D && A.on) hush(0.05); });
   addEventListener('pageshow', function (e) { if (e.persisted && D && A.on) wake(); });
   // телефон мог усыпить звук (звонок, блокировка): следующее касание его вернёт

@@ -12,8 +12,8 @@
     site: 'https://nestudio.by/',
     // сеансы после «Звезды»; ролик загружается только по нажатию на афишу. tall – ролик вертикальный, still – его первый кадр
     films: [
-      { title: 'Snowman in the Sauna', src: '../assets/video/snegovik.mp4?v=202612311152', img: 'film_snegovik', time: '0:42' },
-      { title: 'Keep the Cat', src: '../assets/video/kot.mp4?v=202612311152', img: 'film_kot', still: 'film_kot_kadr', time: '1:01, in Russian', tall: true }
+      { title: 'Snowman in the Sauna', src: '../assets/video/snegovik.mp4?v=202612311221', img: 'film_snegovik', time: '0:42' },
+      { title: 'Keep the Cat', src: '../assets/video/kot.mp4?v=202612311221', img: 'film_kot', still: 'film_kot_kadr', time: '1:01, in Russian', tall: true }
     ],
     giftAt: 3             // сколько лампочек открывают главный подарок
   };
@@ -38,7 +38,7 @@
     }
     return e;
   };
-  NY.img = function (name) { return '../assets/img/' + name + '.webp?v=202612311152'; };
+  NY.img = function (name) { return '../assets/img/' + name + '.webp?v=202612311221'; };
   NY.pic = function (name, attrs) {
     return NY.el('img', Object.assign({ loading: null, src: NY.img(name), alt: '', draggable: 'false', decoding: 'async' }, attrs || {}));
   };

@@ -786,7 +786,7 @@
     const snd = function () { const v = !!NY.audio.on, clip = room.querySelector('.kino-video'); if (clip) clip.muted = !v; sndB.innerHTML = svg(v ? 'on' : 'off'); sndB.setAttribute('aria-pressed', String(v)); const l = v ? 'Turn sound off' : 'Turn sound on'; sndB.setAttribute('aria-label', l); sndB.title = l; if (v && !dead) NY.audio.music(playing ? tuneAt(T) : film || started && !ended ? 'off' : 'auto'); };
     if (!NY._kinoSnd) { NY._kinoSnd = {}; NY.on('audio', function () { if (NY._kinoSnd.f) NY._kinoSnd.f(); }); }   // у NY.on нет отписки: один слушатель на всё время
     NY._kinoSnd.f = snd; snd(); apply(false); hud(true);
-    const lg = new Image(); lg.onload = function () { if (!lg.naturalWidth) return; const c = mk(952, 258); c.getContext('2d').drawImage(lg, 0, 0, 952, 258); LOGO = c; }; lg.src = '../assets/logo.svg?v=202612311152';
+    const lg = new Image(); lg.onload = function () { if (!lg.naturalWidth) return; const c = mk(952, 258); c.getContext('2d').drawImage(lg, 0, 0, 952, 258); LOGO = c; }; lg.src = '../assets/logo.svg?v=202612311221';
     const fonts = document.fonts && document.fonts.load ? Promise.all(['400 60px Oranienbaum', '600 40px Playfair'].map(function (f) { return document.fonts.load(f, 'The Star 2027').catch(function () {}); })) : Promise.resolve();
     Promise.all([NY.load(IMGS), Promise.race([fonts, new Promise(function (ok) { setTimeout(ok, 2500); })])]).then(function (r) {
       if (dead) return; imgs = r[0]; ready = true; remake(); draw(); hud(true); room.classList.add('is-ready');

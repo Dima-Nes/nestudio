@@ -276,9 +276,9 @@
   /* ---------- заготовки: шрифты, картинки, логотип ---------- */
   let kit = null;
   function loadLogo() {   // у svg нет своих размеров, без них Firefox не рисует его на холсте
-    const direct = function () { return new Promise(function (ok) { const i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = '../assets/logo.svg?v=202612311152'; }); };
+    const direct = function () { return new Promise(function (ok) { const i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = '../assets/logo.svg?v=202612311221'; }); };
     if (location.protocol === 'file:') return direct();
-    return fetch('../assets/logo.svg?v=202612311152').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+    return fetch('../assets/logo.svg?v=202612311221').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
       return new Promise(function (ok, no) { const i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t.replace('<svg ', '<svg width="1190" height="322" ')); });
     }).catch(direct);
   }
