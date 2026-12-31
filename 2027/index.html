@@ -2,10 +2,13 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script id="lang-go">(function(){var s={},q=/[?&]lang=(en|ru)\b/.exec(location.search);try{s=JSON.parse(localStorage.getItem('ny27_state')||'{}')||{}}catch(e){}if(q){s.lang=q[1];try{localStorage.setItem('ny27_state',JSON.stringify(s))}catch(e){}}if(s.lang==='en')location.replace((location.protocol==='file:'?'en/index.html':'en/')+location.hash)})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>С Рождеством и Новым 2027 годом! Новогодний городок nestudio</title>
 <meta name="description" content="Игрушечный городок на снежной полке: квизы, три игры, мультфильм и открытка, которую можно подписать и отправить друзьям.">
 <meta name="theme-color" content="#0c3324">
+<link rel="alternate" hreflang="ru" href="https://nestudio.by/2027/">
+<link rel="alternate" hreflang="en" href="https://nestudio.by/2027/en/">
 <link rel="canonical" href="https://nestudio.by/2027/">
 <meta property="og:url" content="https://nestudio.by/2027/">
 <meta property="og:type" content="website">
@@ -21,27 +24,28 @@
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/oranienbaum-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/img/shelf.webp?v=202612301033" as="image" type="image/webp">
-<link rel="preload" href="assets/img/b_cinema.webp?v=202612301033" as="image" type="image/webp">
-<link rel="preload" href="assets/img/b_tower.webp?v=202612301033" as="image" type="image/webp">
-<link rel="preload" href="assets/img/b_house.webp?v=202612301033" as="image" type="image/webp">
-<link rel="preload" href="assets/img/horse_stand.webp?v=202612301033" as="image" type="image/webp">
-<link rel="preload" href="assets/img/goat_lantern.webp?v=202612301033" as="image" type="image/webp">
-<link rel="stylesheet" href="css/base.css?v=202612301033">
-<link rel="stylesheet" href="css/home.css?v=202612301033">
-<link rel="stylesheet" href="css/scenes/kviz.css?v=202612301033">
-<link rel="stylesheet" href="css/scenes/viktorina.css?v=202612301033">
-<link rel="stylesheet" href="css/scenes/kryshi.css?v=202612301033">
-<link rel="stylesheet" href="css/scenes/sani.css?v=202612301033">
-<link rel="stylesheet" href="css/scenes/pary.css?v=202612301033">
-<link rel="stylesheet" href="css/scenes/kino.css?v=202612301033">
-<link rel="stylesheet" href="css/scenes/otkrytka.css?v=202612301033">
-<link rel="stylesheet" href="css/scenes/podarok.css?v=202612301033">
+<link rel="preload" href="assets/img/shelf.webp?v=202612311152" as="image" type="image/webp">
+<link rel="preload" href="assets/img/b_cinema.webp?v=202612311152" as="image" type="image/webp">
+<link rel="preload" href="assets/img/b_tower.webp?v=202612311152" as="image" type="image/webp">
+<link rel="preload" href="assets/img/b_house.webp?v=202612311152" as="image" type="image/webp">
+<link rel="preload" href="assets/img/horse_stand.webp?v=202612311152" as="image" type="image/webp">
+<link rel="preload" href="assets/img/goat_lantern.webp?v=202612311152" as="image" type="image/webp">
+<link rel="stylesheet" href="css/base.css?v=202612311152">
+<link rel="stylesheet" href="css/home.css?v=202612311152">
+<link rel="stylesheet" href="css/scenes/kviz.css?v=202612311152">
+<link rel="stylesheet" href="css/scenes/viktorina.css?v=202612311152">
+<link rel="stylesheet" href="css/scenes/kryshi.css?v=202612311152">
+<link rel="stylesheet" href="css/scenes/sani.css?v=202612311152">
+<link rel="stylesheet" href="css/scenes/pary.css?v=202612311152">
+<link rel="stylesheet" href="css/scenes/kino.css?v=202612311152">
+<link rel="stylesheet" href="css/scenes/otkrytka.css?v=202612311152">
+<link rel="stylesheet" href="css/scenes/podarok.css?v=202612311152">
 </head>
 <body>
 <div id="home">
   <header class="top">
-    <a class="top-logo" href="https://nestudio.by/?utm_source=ny2027&amp;utm_medium=site" target="_blank" rel="noopener"><img class="logo" src="assets/logo.svg?v=202612301033" alt="nestudio" width="4758" height="1290"></a>
+    <a class="top-logo" href="https://nestudio.by/?utm_source=ny2027&amp;utm_medium=site" target="_blank" rel="noopener"><img class="logo" src="assets/logo.svg?v=202612311152" alt="nestudio" width="4758" height="1290"></a>
+    <a class="lang" href="en/" hreflang="en" lang="en" data-lang="en" aria-label="English version" title="English version"><span class="is-on">RU</span><span>EN</span></a>
     <button class="icon-btn js-sound" type="button" aria-pressed="false" aria-label="Звук"></button>
     <a class="btn btn--main top-play" href="#igry">Играть</a>
     <div class="garland" id="garland"></div>
@@ -58,15 +62,15 @@
       </div>
       <div class="stage" id="stage"><noscript><img src="assets/og.jpg" alt="Новогодний городок на снежной полке: Лошадь, Коза, кинотеатр и домики" style="width:100%;border-radius:24px"></noscript></div>
       <nav class="rounds" aria-label="Чем заняться в городке">
-        <a class="round" href="#/kviz"><span class="round-ic"><img src="assets/img/ic_goat.webp?v=202612301033" alt="" width="150" height="262"></span><span>Квиз</span></a>
-        <a class="round" href="#igry"><span class="round-ic"><img src="assets/img/ic_horse.webp?v=202612301033" alt="" width="220" height="176"></span><span>Игры</span></a>
-        <a class="round" href="#/otkrytka"><span class="round-ic"><img src="assets/img/ic_gift.webp?v=202612301033" alt="" width="180" height="196"></span><span>Открытка</span></a>
-        <a class="round" href="#/kino"><span class="round-ic"><img src="assets/img/ic_clapper.webp?v=202612301033" alt="" width="180" height="185"></span><span>Кино</span></a>
+        <a class="round" href="#/kviz"><span class="round-ic"><img src="assets/img/ic_goat.webp?v=202612311152" alt="" width="150" height="262"></span><span>Квиз</span></a>
+        <a class="round" href="#igry"><span class="round-ic"><img src="assets/img/ic_horse.webp?v=202612311152" alt="" width="220" height="176"></span><span>Игры</span></a>
+        <a class="round" href="#/otkrytka"><span class="round-ic"><img src="assets/img/ic_gift.webp?v=202612311152" alt="" width="180" height="196"></span><span>Открытка</span></a>
+        <a class="round" href="#/kino"><span class="round-ic"><img src="assets/img/ic_clapper.webp?v=202612311152" alt="" width="180" height="185"></span><span>Кино</span></a>
       </nav>
     </section>
 
     <section class="duo" id="kvizy">
-      <a class="duo-pic" href="#/kviz" tabindex="-1" aria-hidden="true"><img data-src="assets/img/sc_window.webp?v=202612301033" alt="" loading="lazy" width="1080" height="1125"></a>
+      <a class="duo-pic" href="#/kviz" tabindex="-1" aria-hidden="true"><img data-src="assets/img/sc_window.webp?v=202612311152" alt="" loading="lazy" width="1080" height="1125"></a>
       <div class="duo-text">
         <h2>Кто вы в&nbsp;новогоднем городке?</h2>
         <p>Коза задаст пять вопросов: про оливье, сани и&nbsp;свет в&nbsp;окне. А&nbsp;потом скажет, какая роль ждёт вас в&nbsp;2027&nbsp;году.</p>
@@ -75,7 +79,7 @@
     </section>
 
     <section class="duo duo--flip">
-      <a class="duo-pic" href="#/viktorina" tabindex="-1" aria-hidden="true"><img data-src="assets/img/sc_trivia.webp?v=202612301033" alt="" loading="lazy" width="1080" height="810"></a>
+      <a class="duo-pic" href="#/viktorina" tabindex="-1" aria-hidden="true"><img data-src="assets/img/sc_trivia.webp?v=202612311152" alt="" loading="lazy" width="1080" height="810"></a>
       <div class="duo-text">
         <h2>Правда или выдумка?</h2>
         <p>За свой год Лошадь собрала восемь историй о&nbsp;ёлках, курантах и&nbsp;козах. Часть из&nbsp;них она придумала. Угадаете какие?</p>
@@ -90,8 +94,8 @@
 
     <section class="film" id="kino-anons">
       <a class="film-hall" href="#/kino">
-        <img class="film-bg" data-src="assets/img/sc_hall.webp?v=202612301033" alt="" loading="lazy" width="1920" height="1080">
-        <span class="film-screen"><img data-src="assets/img/sc_friends.webp?v=202612301033" alt="" loading="lazy" width="1920" height="1080"><span class="film-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.6-6.8c.6-.4.6-1.3 0-1.7L9.6 4.3c-.7-.4-1.6.1-1.6.9z"/></svg></span></span>
+        <img class="film-bg" data-src="assets/img/sc_hall.webp?v=202612311152" alt="" loading="lazy" width="1920" height="1080">
+        <span class="film-screen"><img data-src="assets/img/sc_friends.webp?v=202612311152" alt="" loading="lazy" width="1920" height="1080"><span class="film-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.6-6.8c.6-.4.6-1.3 0-1.7L9.6 4.3c-.7-.4-1.6.1-1.6.9z"/></svg></span></span>
         <span class="sr">Смотреть кино: «Звезда», «Снеговик в бане» и «Кота оставьте»</span>
       </a>
       <div class="film-text">
@@ -103,9 +107,9 @@
 
     <section class="cards" id="otkrytki">
       <div class="cards-fan" aria-hidden="true">
-        <figure><img data-src="assets/img/sc_lamp.webp?v=202612301033" alt="" loading="lazy" width="1080" height="810"></figure>
-        <figure><img data-src="assets/img/sc_captain.webp?v=202612301033" alt="" loading="lazy" width="1080" height="810"></figure>
-        <figure><img data-src="assets/img/sc_hearth.webp?v=202612301033" alt="" loading="lazy" width="1080" height="810"></figure>
+        <figure><img data-src="assets/img/sc_lamp.webp?v=202612311152" alt="" loading="lazy" width="1080" height="810"></figure>
+        <figure><img data-src="assets/img/sc_captain.webp?v=202612311152" alt="" loading="lazy" width="1080" height="810"></figure>
+        <figure><img data-src="assets/img/sc_hearth.webp?v=202612311152" alt="" loading="lazy" width="1080" height="810"></figure>
       </div>
       <div class="cards-text">
         <h2>Открытка с&nbsp;вашим именем</h2>
@@ -115,14 +119,14 @@
     </section>
 
     <section class="prize" id="podarok">
-      <button class="prize-box" id="prize-box" type="button" aria-label="Главный подарок"><img data-src="assets/img/gift_big.webp?v=202612301033" alt="" loading="lazy" width="728" height="751"></button>
+      <button class="prize-box" id="prize-box" type="button" aria-label="Главный подарок"><img data-src="assets/img/gift_big.webp?v=202612311152" alt="" loading="lazy" width="728" height="751"></button>
       <h2>Главный подарок</h2>
       <p id="prize-text"></p>
       <div class="btn-row"><button class="btn btn--main" id="prize-btn" type="button">Открыть подарок</button></div>
     </section>
 
     <section class="bye">
-      <img class="bye-bg" data-src="assets/img/sc_friends.webp?v=202612301033" alt="Коза и Лошадь вместе держат звезду над заснеженным городком" loading="lazy" width="1920" height="1080">
+      <img class="bye-bg" data-src="assets/img/sc_friends.webp?v=202612311152" alt="Коза и Лошадь вместе держат звезду над заснеженным городком" loading="lazy" width="1920" height="1080">
       <div class="bye-text">
         <h2>До&nbsp;встречи в&nbsp;2027&nbsp;году!</h2>
         <p>Городок придумала и&nbsp;собрала nestudio, студия из&nbsp;Минска. Весь год мы&nbsp;снимаем видео, делаем графику и&nbsp;сайты. И&nbsp;любим, когда получается волшебно.</p>
@@ -132,7 +136,7 @@
   </main>
 
   <footer class="foot">
-    <img class="logo" src="assets/logo.svg?v=202612301033" alt="nestudio" loading="lazy" width="4758" height="1290">
+    <img class="logo" src="assets/logo.svg?v=202612311152" alt="nestudio" loading="lazy" width="4758" height="1290">
     <p>ООО «Нестудио», УНП&nbsp;194055643, Минск</p>
     <p>Ваши ответы и&nbsp;рекорды хранятся только в&nbsp;вашем браузере. <a href="https://nestudio.by/politika-konfidentsialnosti/" target="_blank" rel="noopener">Политика конфиденциальности</a></p>
     <div class="foot-ctl">
@@ -144,7 +148,8 @@
 
 <div class="scene" id="scene" role="dialog" aria-modal="true" tabindex="-1" hidden>
   <div class="scene-bar">
-    <a href="#/" class="scene-logo" aria-label="В городок"><img class="logo" src="assets/logo.svg?v=202612301033" alt="" width="4758" height="1290"></a>
+    <a href="#/" class="scene-logo" aria-label="В городок"><img class="logo" src="assets/logo.svg?v=202612311152" alt="" width="4758" height="1290"></a>
+    <a class="lang" href="en/" hreflang="en" lang="en" data-lang="en" aria-label="English version" title="English version"><span class="is-on">RU</span><span>EN</span></a>
     <button class="icon-btn js-sound" type="button" aria-pressed="false" aria-label="Звук"></button>
     <button class="icon-btn" id="scene-close" type="button" aria-label="Вернуться в городок"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
@@ -155,16 +160,16 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript><style>#kvizy,.duo--flip,.games,.film,.cards,.prize,.rounds,.top-play,.foot-ctl,#home .count,.garland,.icon-btn{display:none}</style></noscript>
 
-<script src="js/core.js?v=202612301033"></script>
-<script src="js/audio.js?v=202612301033"></script>
-<script src="js/scenes/kviz.js?v=202612301033"></script>
-<script src="js/scenes/viktorina.js?v=202612301033"></script>
-<script src="js/scenes/kryshi.js?v=202612301033"></script>
-<script src="js/scenes/sani.js?v=202612301033"></script>
-<script src="js/scenes/pary.js?v=202612301033"></script>
-<script src="js/scenes/kino.js?v=202612301033"></script>
-<script src="js/scenes/otkrytka.js?v=202612301033"></script>
-<script src="js/scenes/podarok.js?v=202612301033"></script>
-<script src="js/home.js?v=202612301033"></script>
+<script src="js/core.js?v=202612311152"></script>
+<script src="js/audio.js?v=202612311152"></script>
+<script src="js/scenes/kviz.js?v=202612311152"></script>
+<script src="js/scenes/viktorina.js?v=202612311152"></script>
+<script src="js/scenes/kryshi.js?v=202612311152"></script>
+<script src="js/scenes/sani.js?v=202612311152"></script>
+<script src="js/scenes/pary.js?v=202612311152"></script>
+<script src="js/scenes/kino.js?v=202612311152"></script>
+<script src="js/scenes/otkrytka.js?v=202612311152"></script>
+<script src="js/scenes/podarok.js?v=202612311152"></script>
+<script src="js/home.js?v=202612311152"></script>
 </body>
 </html>

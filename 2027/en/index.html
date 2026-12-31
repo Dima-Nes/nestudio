@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Happy Holidays and Happy New Year 2027! New Year Town by nestudio</title>
+<meta name="description" content="A toy town on a snowy shelf: quizzes, three games, a cartoon and a greeting card you can sign and send to your friends.">
+<meta name="theme-color" content="#0c3324">
+<link rel="alternate" hreflang="ru" href="https://nestudio.by/2027/">
+<link rel="alternate" hreflang="en" href="https://nestudio.by/2027/en/">
+<link rel="canonical" href="https://nestudio.by/2027/en/">
+<meta property="og:url" content="https://nestudio.by/2027/en/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="nestudio">
+<meta property="og:title" content="Happy Holidays and Happy New Year 2027!">
+<meta property="og:description" content="The Horse trots off, the Goat hops in. Drop by our little town: quizzes, games, cinema and a card for your friends.">
+<meta property="og:image" content="https://nestudio.by/2027/assets/og_en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/oranienbaum-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/img/shelf.webp?v=202612311152" as="image" type="image/webp">
+<link rel="preload" href="../assets/img/b_cinema.webp?v=202612311152" as="image" type="image/webp">
+<link rel="preload" href="../assets/img/b_tower.webp?v=202612311152" as="image" type="image/webp">
+<link rel="preload" href="../assets/img/b_house.webp?v=202612311152" as="image" type="image/webp">
+<link rel="preload" href="../assets/img/horse_stand.webp?v=202612311152" as="image" type="image/webp">
+<link rel="preload" href="../assets/img/goat_lantern.webp?v=202612311152" as="image" type="image/webp">
+<link rel="stylesheet" href="../css/base.css?v=202612311152">
+<link rel="stylesheet" href="../css/home.css?v=202612311152">
+<link rel="stylesheet" href="../css/scenes/kviz.css?v=202612311152">
+<link rel="stylesheet" href="../css/scenes/viktorina.css?v=202612311152">
+<link rel="stylesheet" href="../css/scenes/kryshi.css?v=202612311152">
+<link rel="stylesheet" href="../css/scenes/sani.css?v=202612311152">
+<link rel="stylesheet" href="../css/scenes/pary.css?v=202612311152">
+<link rel="stylesheet" href="../css/scenes/kino.css?v=202612311152">
+<link rel="stylesheet" href="../css/scenes/otkrytka.css?v=202612311152">
+<link rel="stylesheet" href="../css/scenes/podarok.css?v=202612311152">
+<link rel="stylesheet" href="../css/en.css?v=202612311152">
+</head>
+<body>
+<div id="home">
+  <header class="top">
+    <a class="top-logo" href="https://nestudio.by/?utm_source=ny2027&amp;utm_medium=site" target="_blank" rel="noopener"><img class="logo" src="../assets/logo.svg?v=202612311152" alt="nestudio" width="4758" height="1290"></a>
+    <a class="lang" href="../" hreflang="ru" lang="ru" data-lang="ru" aria-label="Русская версия" title="Русская версия"><span>RU</span><span class="is-on">EN</span></a>
+    <button class="icon-btn js-sound" type="button" aria-pressed="false" aria-label="Sound"></button>
+    <a class="btn btn--main top-play" href="#igry">Play</a>
+    <div class="garland" id="garland"></div>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+      <div class="hero-text">
+        <h1>Happy Holidays and&nbsp;Happy New&nbsp;Year&nbsp;2027!</h1>
+        <p class="hero-sub">The Horse trots off, the Goat hops in</p>
+        <p class="count" id="count" role="timer" aria-live="off"></p>
+        <button class="wake" id="wake" type="button" hidden>Wake up the town</button>
+      </div>
+      <div class="stage" id="stage"><noscript><img src="../assets/og_en.jpg" alt="New Year town on a snowy shelf: the Horse, the Goat, a cinema and little houses" style="width:100%;border-radius:24px"></noscript></div>
+      <nav class="rounds" aria-label="Things to do in town">
+        <a class="round" href="#/kviz"><span class="round-ic"><img src="../assets/img/ic_goat.webp?v=202612311152" alt="" width="150" height="262"></span><span>Quiz</span></a>
+        <a class="round" href="#igry"><span class="round-ic"><img src="../assets/img/ic_horse.webp?v=202612311152" alt="" width="220" height="176"></span><span>Games</span></a>
+        <a class="round" href="#/otkrytka"><span class="round-ic"><img src="../assets/img/ic_gift.webp?v=202612311152" alt="" width="180" height="196"></span><span>Card</span></a>
+        <a class="round" href="#/kino"><span class="round-ic"><img src="../assets/img/ic_clapper.webp?v=202612311152" alt="" width="180" height="185"></span><span>Cinema</span></a>
+      </nav>
+    </section>
+
+    <section class="duo" id="kvizy">
+      <a class="duo-pic" href="#/kviz" tabindex="-1" aria-hidden="true"><img data-src="../assets/img/sc_window.webp?v=202612311152" alt="" loading="lazy" width="1080" height="1125"></a>
+      <div class="duo-text">
+        <h2>Who are you in&nbsp;New Year Town?</h2>
+        <p>The Goat has five questions: about holiday salad, sleighs and the light in&nbsp;your window. Then she’ll tell you which role awaits you in&nbsp;2027.</p>
+        <a class="btn btn--main" href="#/kviz">Start the quiz</a>
+      </div>
+    </section>
+
+    <section class="duo duo--flip">
+      <a class="duo-pic" href="#/viktorina" tabindex="-1" aria-hidden="true"><img data-src="../assets/img/sc_trivia.webp?v=202612311152" alt="" loading="lazy" width="1080" height="810"></a>
+      <div class="duo-text">
+        <h2>Fact or fib?</h2>
+        <p>Over her year the Horse collected eight stories about Christmas trees, midnight clocks and&nbsp;goats. Some of them she made up. Can you tell which?</p>
+        <a class="btn btn--main" href="#/viktorina">Test yourself</a>
+      </div>
+    </section>
+
+    <section class="games" id="igry">
+      <h2>Games on&nbsp;the snowy shelves</h2>
+      <div class="games-row" id="games"></div>
+    </section>
+
+    <section class="film" id="kino-anons">
+      <a class="film-hall" href="#/kino">
+        <img class="film-bg" data-src="../assets/img/sc_hall.webp?v=202612311152" alt="" loading="lazy" width="1920" height="1080">
+        <span class="film-screen"><img data-src="../assets/img/sc_friends.webp?v=202612311152" alt="" loading="lazy" width="1920" height="1080"><span class="film-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.6-6.8c.6-.4.6-1.3 0-1.7L9.6 4.3c-.7-.4-1.6.1-1.6.9z"/></svg></span></span>
+        <span class="sr">Watch at the cinema: “The Star”, “Snowman in the Sauna” and “Keep the Cat”</span>
+      </a>
+      <div class="film-text">
+        <h2>Three films showing today</h2>
+        <p>“The Star” is about the Horse handing the year over to the Goat. “Snowman in the Sauna” is about a&nbsp;New Year and a&nbsp;new nose. “Keep the Cat” is about who’s really in charge on a&nbsp;film set.</p>
+        <a class="btn btn--main" href="#/kino">Watch</a>
+      </div>
+    </section>
+
+    <section class="cards" id="otkrytki">
+      <div class="cards-fan" aria-hidden="true">
+        <figure><img data-src="../assets/img/sc_lamp.webp?v=202612311152" alt="" loading="lazy" width="1080" height="810"></figure>
+        <figure><img data-src="../assets/img/sc_captain.webp?v=202612311152" alt="" loading="lazy" width="1080" height="810"></figure>
+        <figure><img data-src="../assets/img/sc_hearth.webp?v=202612311152" alt="" loading="lazy" width="1080" height="810"></figure>
+      </div>
+      <div class="cards-text">
+        <h2>A card with a&nbsp;personal touch</h2>
+        <p>Pick a picture, add your friend’s name and&nbsp;a&nbsp;wish. You’ll get a card to download or send as a link.</p>
+        <a class="btn btn--main" href="#/otkrytka">Sign a card</a>
+      </div>
+    </section>
+
+    <section class="prize" id="podarok">
+      <button class="prize-box" id="prize-box" type="button" aria-label="The big present"><img data-src="../assets/img/gift_big.webp?v=202612311152" alt="" loading="lazy" width="728" height="751"></button>
+      <h2>The big present</h2>
+      <p id="prize-text"></p>
+      <div class="btn-row"><button class="btn btn--main" id="prize-btn" type="button">Open the present</button></div>
+    </section>
+
+    <section class="bye">
+      <img class="bye-bg" data-src="../assets/img/sc_friends.webp?v=202612311152" alt="The Goat and the Horse together holding a star above the snowy town" loading="lazy" width="1920" height="1080">
+      <div class="bye-text">
+        <h2>See you in&nbsp;2027!</h2>
+        <p>This town was dreamed up and built by nestudio, a studio from Minsk, Belarus. All year round we make videos, graphics and&nbsp;websites. And we love it when they turn out magical.</p>
+        <a class="btn btn--light" href="https://nestudio.by/?utm_source=ny2027&amp;utm_medium=site" target="_blank" rel="noopener">Visit the studio</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <img class="logo" src="../assets/logo.svg?v=202612311152" alt="nestudio" loading="lazy" width="4758" height="1290">
+    <p>Nestudio LLC, UNP&nbsp;194055643, Minsk, Belarus</p>
+    <p>Your answers and high scores are stored only in your browser. <a href="https://nestudio.by/politika-konfidentsialnosti/" target="_blank" rel="noopener">Privacy policy</a></p>
+    <div class="foot-ctl">
+      <button type="button" class="foot-btn js-motion"></button>
+      <button type="button" class="foot-btn js-sound-text"></button>
+    </div>
+  </footer>
+</div>
+
+<div class="scene" id="scene" role="dialog" aria-modal="true" tabindex="-1" hidden>
+  <div class="scene-bar">
+    <a href="#/" class="scene-logo" aria-label="Back to town"><img class="logo" src="../assets/logo.svg?v=202612311152" alt="" width="4758" height="1290"></a>
+    <a class="lang" href="../" hreflang="ru" lang="ru" data-lang="ru" aria-label="Русская версия" title="Русская версия"><span>RU</span><span class="is-on">EN</span></a>
+    <button class="icon-btn js-sound" type="button" aria-pressed="false" aria-label="Sound"></button>
+    <button class="icon-btn" id="scene-close" type="button" aria-label="Back to town"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="scene-body" id="scene-body"></div>
+</div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><style>#kvizy,.duo--flip,.games,.film,.cards,.prize,.rounds,.top-play,.foot-ctl,#home .count,.garland,.icon-btn{display:none}</style></noscript>
+
+<script src="js/core.js?v=202612311152"></script>
+<script src="../js/audio.js?v=202612311152"></script>
+<script src="js/scenes/kviz.js?v=202612311152"></script>
+<script src="js/scenes/viktorina.js?v=202612311152"></script>
+<script src="js/scenes/kryshi.js?v=202612311152"></script>
+<script src="js/scenes/sani.js?v=202612311152"></script>
+<script src="js/scenes/pary.js?v=202612311152"></script>
+<script src="js/scenes/kino.js?v=202612311152"></script>
+<script src="js/scenes/otkrytka.js?v=202612311152"></script>
+<script src="js/scenes/podarok.js?v=202612311152"></script>
+<script src="js/home.js?v=202612311152"></script>
+</body>
+</html>

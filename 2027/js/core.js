@@ -12,8 +12,8 @@
     site: 'https://nestudio.by/',
     // сеансы после «Звезды»; ролик загружается только по нажатию на афишу. tall – ролик вертикальный, still – его первый кадр
     films: [
-      { title: 'Снеговик в бане', src: 'assets/video/snegovik.mp4?v=202612301033', img: 'film_snegovik', time: '0:42' },
-      { title: 'Кота оставьте', src: 'assets/video/kot.mp4?v=202612301033', img: 'film_kot', still: 'film_kot_kadr', time: '1:01', tall: true }
+      { title: 'Снеговик в бане', src: 'assets/video/snegovik.mp4?v=202612311152', img: 'film_snegovik', time: '0:42' },
+      { title: 'Кота оставьте', src: 'assets/video/kot.mp4?v=202612311152', img: 'film_kot', still: 'film_kot_kadr', time: '1:01', tall: true }
     ],
     giftAt: 3             // сколько лампочек открывают главный подарок
   };
@@ -38,7 +38,7 @@
     }
     return e;
   };
-  NY.img = function (name) { return 'assets/img/' + name + '.webp?v=202612301033'; };
+  NY.img = function (name) { return 'assets/img/' + name + '.webp?v=202612311152'; };
   NY.pic = function (name, attrs) {
     return NY.el('img', Object.assign({ loading: null, src: NY.img(name), alt: '', draggable: 'false', decoding: 'async' }, attrs || {}));
   };
@@ -273,6 +273,15 @@
 
   NY.start = function () {
     NY.homeTitle = document.title;
+    // язык: русская страница – здесь, английская – в en/. Переходим в тот же раздел и запоминаем выбор; без записи в историю, чтобы «Назад» не возвращал к прежнему языку
+    NY.$$('.lang').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        NY.store.set('lang', a.dataset.lang);
+        a.href = a.getAttribute('href').split('#')[0].replace(/\/$/, location.protocol === 'file:' ? '/index.html' : '/') + location.hash;
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault(); location.replace(a.href);
+      });
+    });
     addEventListener('hashchange', route);
     $('#scene-close').addEventListener('click', function () { NY.audio.play('page'); NY.home(); });
     addEventListener('keydown', function (e) { if (e.key === 'Escape' && current) NY.home(); });

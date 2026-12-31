@@ -64,6 +64,12 @@ a{color:inherit}
 .icon-btn{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--cream);transition:background-color .2s,color .2s}
 .icon-btn:hover{background:rgba(251,243,228,.12);color:var(--gold-hi)}
 .icon-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lang{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;font:600 13px/1 Golos,sans-serif;letter-spacing:.04em;color:var(--cream);text-decoration:none;border-radius:22px;-webkit-tap-highlight-color:transparent}
+.lang span{display:grid;place-items:center;min-width:34px;height:30px;padding:0 8px;border:1px solid rgba(251,243,228,.42);background:rgba(8,37,26,.42);transition:background-color .2s,color .2s}
+.lang span:first-child{border-radius:15px 0 0 15px;border-right:0}
+.lang span:last-child{border-radius:0 15px 15px 0;border-left:0}
+.lang .is-on{background:var(--cream);color:#0c3324;border-color:var(--cream)}
+.lang:hover span:not(.is-on){background:rgba(251,243,228,.2);color:var(--gold-hi)}
 .icon-btn[aria-pressed=true]{color:var(--gold)}
 .icon-btn[aria-pressed=false] .snd-on,.icon-btn[aria-pressed=true] .snd-off{display:none}
 

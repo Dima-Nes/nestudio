@@ -64,7 +64,7 @@
       nodes.push({ it: g, e: e }); world.append(e);
     });
     // табличка студии: на полке, а на телефоне – подвесная вывеска под верхней полкой
-    const sign = el('div.it.it--air.sign', { 'aria-hidden': 'true', style: { '--d': 0, '--zi': 3 } }, el('span.sign-in', null, el('img', { src: 'assets/logo.svg?v=202612301033', alt: '', width: 4758, height: 1290 })));
+    const sign = el('div.it.it--air.sign', { 'aria-hidden': 'true', style: { '--d': 0, '--zi': 3 } }, el('span.sign-in', null, el('img', { src: 'assets/logo.svg?v=202612311152', alt: '', width: 4758, height: 1290 })));
     nodes.push({ it: { d: [50, 11.5, 14.6], m: [48, 50.6, 31] }, e: sign }); world.append(sign);
     // дым из трубы домика
     const smoke = el('div.it.it--air', { 'aria-hidden': 'true', style: { '--d': 0, '--zi': 3 } });
